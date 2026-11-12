@@ -1,0 +1,41 @@
+[
+  {
+    "id": "leger",
+    "nom": "Léger",
+    "poidsMin": 20,
+    "poidsMax": 150,
+    "pm": 5,
+    "res": -3
+  },
+  {
+    "id": "standard",
+    "nom": "Standard",
+    "poidsMin": 151,
+    "poidsMax": 300,
+    "pm": 4,
+    "res": -1
+  },
+  {
+    "id": "lourd",
+    "nom": "Lourd",
+    "poidsMin": 301,
+    "poidsMax": 600,
+    "pm": 3,
+    "res": 0
+  },
+  {
+    "id": "gigantesque",
+    "nom": "Gigantesque",
+    "poidsMin": 601,
+    "poidsMax": 1200,
+    "pm": 2,
+    "res": 1
+  },
+  {
+    "id": "mastodonte",
+    "nom": "Mastodonte",
+    "poidsMin": 1201,
+    "pm": 1,
+    "res": 3
+  }
+]

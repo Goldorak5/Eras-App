@@ -1,0 +1,40 @@
+[
+  {
+    "id": "petit",
+    "nom": "Petit",
+    "tailleMin": 2,
+    "tailleMax": 5,
+    "etendu": 1,
+    "accrobatie": -1
+  },
+  {
+    "id": "standard",
+    "nom": "Standard",
+    "tailleMin": 5.1,
+    "tailleMax": 7,
+    "etendu": 1,
+    "accrobatie": 0
+  },
+  {
+    "id": "grand",
+    "nom": "Grand",
+    "tailleMin": 7.1,
+    "tailleMax": 10,
+    "etendu": 2,
+    "accrobatie": 1
+  },
+  {
+    "id": "colossal",
+    "nom": "Colossal",
+    "tailleMin": 10.1,
+    "tailleMax": 25,
+    "etendu": 3,
+    "accrobatie": 2
+  },
+  {
+    "id": "titanesque",
+    "nom": "Titanesque",
+    "tailleMin": 25.1,
+    "etendu": 5
+  }
+]
