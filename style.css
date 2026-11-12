@@ -75,3 +75,53 @@ h1 {
   font-size: 18px;
   margin: 0;
 }
+/* ----- L'accueil ----- */
+.titre-accueil {
+  text-align: center;
+}
+
+.section-accueil {
+  width: 100%;
+  max-width: 420px;
+}
+
+.section-accueil h2 {
+  font-size: 28px;
+  margin: 0 0 8px 0;
+}
+
+.rangee {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background-color: #2a2531;
+  overflow-x: auto;
+  text-decoration: none;
+  font-size: 22px;
+}
+
+.carte {
+  flex: none;
+  width: 64px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #4a4354;
+  font-size: 14px;
+}
+
+.bouton-ajouter {
+  margin-left: auto;
+  font-size: 44px;
+  line-height: 1;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.etiquette {
+  margin-left: auto;
+  border: 2px solid #ffffff;
+  padding: 2px 8px;
+}

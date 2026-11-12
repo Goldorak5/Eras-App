@@ -19,7 +19,7 @@ formulaire.addEventListener("submit", function (evenement) {
     messageErreur.textContent =
       "Les deux adresses courriel ne sont pas identiques.";
   } else {
-    messageErreur.textContent = "";
-    console.log("Tout est bon ! Le compte pourra être créé.");
+    // va a la page d'accueil si tout est correct
+    window.location.href = "accueil.html";
   }
 });
