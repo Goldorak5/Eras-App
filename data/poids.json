@@ -2,6 +2,7 @@
   {
     "id": "leger",
     "nom": "Léger",
+    "description": "Rapide et agile, mais plus fragile face aux coups et aux obstacles.",
     "poidsMin": 20,
     "poidsMax": 150,
     "pm": 5,
@@ -10,6 +11,7 @@
   {
     "id": "standard",
     "nom": "Standard",
+    "description": "Equilibre, legere fragilite face aux coups et aux obstacles.",
     "poidsMin": 151,
     "poidsMax": 300,
     "pm": 4,
@@ -18,6 +20,7 @@
   {
     "id": "lourd",
     "nom": "Lourd",
+    "description": "pas de faiblesse au blessure mais, Plus lent et lourd.",
     "poidsMin": 301,
     "poidsMax": 600,
     "pm": 3,
@@ -26,6 +29,7 @@
   {
     "id": "gigantesque",
     "nom": "Gigantesque",
+    "description": "résistant, lent et lourd.",
     "poidsMin": 601,
     "poidsMax": 1200,
     "pm": 2,
@@ -34,6 +38,7 @@
   {
     "id": "mastodonte",
     "nom": "Mastodonte",
+    "description": "Puissant et résistant, mais lent et lourd.",
     "poidsMin": 1201,
     "pm": 1,
     "res": 3

@@ -1,22 +1,26 @@
 [
   {
     "id": "fmr",
-    "nom": "Féderation Mondial Réplion ",
-    "sigle": "FMR"
+    "nom": "Féderation mondial réplion ",
+    "sigle": "FMR",
+    "resume": "Fiere mascotte patriotique de la fédération mondial réplion"
   },
   {
     "id": "empire-lunaire",
     "nom": "Empire Lunaire",
-    "sigle": "EMPIRE"
+    "sigle": "EMPIRE",
+    "resume": "Enemi de la FMR ayant une base sur la lune"
   },
   {
     "id": "resistance-du-choix-humain",
     "nom": "Résistance du choix humain",
-    "sigle": "Resistance"
+    "sigle": "Resistance",
+    "resume": "Groupe de résistance contre la FMR sur la terre"
   },
   {
     "id": "coalition-martienne",
     "nom": "Coalition Martienne",
-    "sigle": "Mars"
+    "sigle": "Mars",
+    "resume": "Gestion de voyage spaciaux et de colonisation de la planète Mars"
   }
 ]

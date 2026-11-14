@@ -27,7 +27,7 @@ index.html         écran de connexion (fausse connexion : connexion.js mène à
 creer-compte.html  création de compte + creer-compte.js (vérifications du formulaire)
 accueil.html       écran d'accueil « Player Connex » (manuel, personnages, registres de combat)
 style.css          style commun : fond sombre, police Bebas Neue, classe .ecran
-creer-personnage.html  création de personnage (EN COURS, voir « Où on en est »)
+creer-personnage.html  à transformer en page de choix du peuple (leçon 9, voir « Où on en est »)
 data/faction.json  les 4 factions (id, nom, sigle) ; le champ "resume" est à ajouter
 data/poids.json    catégories de poids (pm, res)
 data/taille.json   catégories de taille (etendu, accrobatie)
@@ -37,27 +37,59 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
 ## Où on en est
 
 - Leçons 1 à 8 terminées : HTML, CSS, JSON, plusieurs pages, premier JavaScript, console, GitHub, écran d'accueil.
-- **Leçon 9 (en cours) : page de création de personnage.** But : sur l'accueil, le « + » de la section Personnages mène à `creer-personnage.html`. Sur cette page : un champ pour le nom du personnage, puis le choix d'**une** faction parmi les 4 (boutons radio), chacune avec un petit résumé, puis un bouton « Suivant ».
-  - Notion enseignée : les boutons radio (`type="radio"`, même `name="faction"` pour les 4, `value` = l'`id` du JSON, le `<label class="choix">` enveloppe tout pour qu'on touche toute la carte).
-  - Mini défi donné : styler `.choix` comme une carte (fond `#2a2531`, padding, résumé `.choix span` plus petit avec `display: block`).
-  - **Fait** : `data/faction.json` créé avec les 4 factions ; `creer-personnage.html` créé (copie de `creer-compte.html`, avec le titre et le champ du nom).
-  - **Reste à faire** (constaté le 14 novembre 2026, à donner en indices au prochain « check », pas en réponse toute faite) :
-    - Ajouter un `"resume"` à chaque faction (résumés à demander à mon ami). Vérifier l'orthographe des `"nom"` (ex. « Fédération Mondiale Replion », sans espace à la fin) et les sigles (FMR, RCH…).
-    - Dans `creer-personnage.html` : enlever les champs Poids et Taille copiés de `creer-compte.html` (ils viendront à l'étape Physiologie), ajouter les 4 boutons radio, mettre « Suivant », corriger le lien de retour (vers l'accueil) et le script (`creer-compte.js` ne convient pas ici). Revoir l'`autocomplete` du champ du nom.
-    - Dans `accueil.html` : le « + » des Personnages a encore `href="#"` ; les 4 cartes de la section Personnages contiennent maintenant les noms des factions (elles devraient montrer les personnages, pas les factions).
-    - Le mini défi `.choix` dans `style.css`.
-    - Faire un commit après l'étape.
-- **Leçon 10** : installer l'extension **Live Server** dans VS Code, puis lire `data/faction.json` avec JavaScript (`fetch`) pour fabriquer les 4 choix de faction tout seul (au lieu de les écrire à la main dans le HTML).
-- Mon ami a changé des choses dans les identités, les peuples, etc. : attendre sa permission et ses nouvelles règles avant d'aller plus loin dans ces parties.
-- Ensuite : suite de la création de personnage (Peuple, Physiologie, ADN…), calculs, fiche finale, sauvegarde, registre de combat, puis comptes et partie en temps réel.
+### Le parcours de création voulu (décidé le 14 novembre 2026)
+
+Chaque étape est **une page**, avec un bouton **« Suivant »** en bas. Tout est empilé en une colonne (mobile).
+
+1. **Choix du peuple** (le « + » des Personnages sur l'accueil mène ici)
+   - Peuples : Humain, Lunestrien, Stellarien, Pseumalion, Replion, Diem Ancestra.
+   - Une carte par peuple, l'une sous l'autre. On touche une carte pour la choisir : elle reçoit un **contour** (outline).
+   - Sous chaque peuple, un lien vers une **page de description complète** du peuple (comme la page « Terrien » du manuel). Une seule page modèle, remplie à partir du JSON selon le peuple choisi, plutôt qu'une page écrite à la main par peuple.
+2. **Choix de la faction** : même principe que le peuple. **En haut, un petit récapitulatif avec une icône** montre ce que le joueur a déjà choisi (son peuple).
+3. **Nom, taille, poids et sexe** (sur la même page), avec des **restrictions** selon le peuple et la faction :
+   - Taille et poids : seulement les catégories permises par le peuple (ex. les humains ne peuvent pas être Colossal ni Titanesque). Chaque catégorie affiche sa description et ses bonus/malus (Poids : PM et RES ; Taille : étendue et acro ; « aucune » pour l'acro des Titanesques).
+   - Sexe : options permises par le peuple (ex. les robots ne peuvent pas être homme ou femme).
+   - Nom : il peut y avoir des restrictions selon le peuple et la faction (règle à préciser).
+4. Ensuite : ADN, profession, identités, protocole, fiche finale (à préciser plus tard).
+
+**Sur chaque page de création** : un lien **« Ma fiche »** toujours présent (en haut, avec le récapitulatif) qui ouvre la fiche du personnage. La fiche se remplit après chaque « Suivant » ; ce qui n'est pas encore choisi est marqué « À choisir ». Une seule page `fiche.html` sert pour la fiche en cours **et** pour la fiche finale ; elle ressemblera plus tard à la « Fiche de personnage » papier. Depuis la fiche, un bouton ramène à l'étape où le joueur était, sans perdre ses choix.
+
+La fiche contient aussi :
+- **Les 7 branches d'ADN**, avec leur modificateur, mises à jour à chaque choix, car **chaque choix peut modifier l'ADN** (peuple, faction, etc.). Les bonus sont écrits dans le JSON de chaque choix (ex. `"bonusAdn": { "force": 1 }`, ou `"adnADistribuer": 5` pour un bonus que le joueur répartit lui-même), et l'application les additionne. Prévoir de pouvoir voir d'où vient chaque point (jet de dés, peuple, niveau…).
+- **Les valeurs calculées** (Armure, Vitalité, Regen, Dura, Res, DMG, JDC, PM, étendue, acro), dès que les choix nécessaires sont faits.
+- **Les identités** (scénaristiques et de combat, y compris celles données gratuitement par le peuple) et **les professions**.
+- **L'inventaire** : nombre de places (donné par le peuple, ex. 20 pour les Terriens) et les objets.
+
+**Qui donne quoi (confirmé le 14 novembre 2026)** :
+- Seul le **peuple** modifie l'ADN, pour l'instant.
+- La **faction** peut donner des **identités**, des **professions** et des **objets d'inventaire** (pas d'ADN).
+- Donc dans le JSON, un même genre de champ pour tous les choix qui donnent quelque chose, ex. `"identitesDonnees": [...]`, `"professionsDonnees": [...]`, `"objetsDonnes": [...]`.
+
+**Comment le faire (choix techniques)** :
+- Les restrictions sont dans le JSON de chaque peuple, sous forme de listes d'`id` permis (ex. `"taillesPermises": ["petit", "standard"]`). Le code ne contient aucune règle de peuple.
+- Les choix faits à une étape sont gardés en mémoire dans le navigateur (`localStorage`) pour les pages suivantes.
+- Le contour de la carte choisie : un bouton radio caché + `.choix:has(input:checked)` en CSS.
+- Exemple de fiche de peuple dans le manuel (« Terrien ») : description, Curiosité et cupidité (scénario, combat, difficulté, versatilité), Opposition et émotion, Physiologie et implants, Spécialité raciale (Adrénaline), puis taille moyenne (Petit à Standard), catégorie de poids (Léger à Standard), longévité, bonus à l'ADN (+5 à distribuer), origine, planète mère, couleur des yeux, accouplement, type d'entité (organique), places dans l'inventaire (20), identité gratuite (Adaptation), cycle d'éveil (16 heures), jouable.
+
+### Plan des leçons
+
+- **Leçon 9 (en cours, refaite) : la page de choix du peuple, en HTML et CSS.** Les 6 cartes écrites à la main pour l'instant (boutons radio, `name="peuple"`), contour sur la carte choisie, lien « Voir la description » sous chaque peuple, bouton « Suivant ». Le « + » de l'accueil mène à cette page.
+  - Ce qui existe déjà et sera réutilisé : `creer-personnage.html` (à transformer en page du peuple), `data/faction.json` (servira à l'étape 2 ; il manque `"resume"`, et il faut corriger les `"nom"` et les sigles).
+  - À corriger aussi : dans `accueil.html`, le « + » des Personnages a encore `href="#"`, et les cartes de Personnages contiennent les noms des factions au lieu d'exemples de personnages.
+- **Leçon 10** : Live Server, puis `fetch` : fabriquer les cartes de peuples à partir de `data/peuples.json`.
+- **Leçon 11** : la page de description d'un peuple, remplie depuis le JSON (le peuple choisi est passé dans l'adresse de la page, ex. `peuple.html?id=terrien`).
+- **Leçon 12** : retenir les choix avec `localStorage` (enregistrés à chaque « Suivant ») ; page `fiche.html` qui affiche les choix faits jusqu'ici ; lien « Ma fiche » sur chaque page de création ; page de faction avec le récapitulatif en haut.
+- **Leçon 13** : page nom, taille, poids, sexe, avec les restrictions (filtrer les listes selon le peuple) et les descriptions/bonus de `poids.json` et `taille.json` (il faut d'abord y ajouter un champ `"description"`).
+- Mon ami a changé des choses dans les identités, les peuples, etc. : attendre ses nouvelles règles avant d'écrire le contenu détaillé de ces parties.
+- Ensuite : ADN, profession, identités, protocole, calculs, fiche finale, sauvegarde, registre de combat, puis comptes et partie en temps réel.
 - Feuille de route : https://claude.ai/artifact/P5GCnkXKaFx2J956WeTsDt
 
 ## Règles d'Eras Collision utiles à l'application
 
-**Création** : Faction → Peuple → Physiologie → ADN → Profession → Identités → Protocole → Fiche finale.
+**Création** : Peuple → Faction → Nom, taille, poids, sexe → ADN → Profession → Identités → Protocole → Fiche finale.
 
 - **Factions** : Fédération Mondiale Replion (FMR), Empire Lunaire, Résistance du Choix Humain (RCH), Coalition Martienne.
-- **Peuples** : catégories d'humains, Pseumalions, Replions, Machima… (orthographe correcte : Pseumalion).
+- **Peuples jouables** : Humain, Lunestrien, Stellarien, Pseumalion, Replion, Diem Ancestra (le manuel parle aussi de « Terrien » et de Machima : à préciser).
 - **Physiologie** : âge, sexe, langue parlée, trait unique, catégorie de poids, taille.
 - **7 branches d'ADN** (les stats), chacune avec 3 professions :
   - Force : Cosmologue, Écologiste, Physicien
