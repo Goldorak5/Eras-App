@@ -7,7 +7,8 @@ Application web (HTML, CSS, JavaScript) pour créer et suivre les personnages d'
 - Je suis **débutant complet** en programmation et **j'apprends en faisant tout moi-même**.
 - **Ne code pas l'application à ma place.** Donne-moi le code morceau par morceau, explique chaque nouvelle notion simplement (avec des comparaisons), et laisse-moi l'écrire.
 - Une petite leçon à la fois, terminée par des tâches concrètes. Quand je dis **« check »**, lis mes fichiers et donne-moi un retour : ce qui est réussi, puis des **indices** pour corriger (pas la réponse toute faite).
-- Donne-moi parfois des petits défis à faire sans modèle.
+- **Pour une notion nouvelle** : instructions complètes, une étape à la fois (où cliquer, quel fichier, le code complet à écrire, ce que je dois voir à l'écran), puis attendre mon « check » avant l'étape suivante. Ne pas me demander de faire seul une chose que je n'ai jamais faite.
+- Les petits défis sans modèle : seulement sur des choses que j'ai **déjà pratiquées**.
 - On parle **en français**, et l'application est **en français**. Messages à l'utilisateur à l'infinitif (« Choisir un nom d'utilisateur. »).
 - J'utilise VS Code et GitHub Desktop sur Windows. Rappelle-moi de faire un commit après chaque étape terminée.
 
@@ -27,7 +28,7 @@ index.html         écran de connexion (fausse connexion : connexion.js mène à
 creer-compte.html  création de compte + creer-compte.js (vérifications du formulaire)
 accueil.html       écran d'accueil « Player Connex » (manuel, personnages, registres de combat)
 style.css          style commun : fond sombre, police Bebas Neue, classe .ecran
-creer-personnage.html  à transformer en page de choix du peuple (leçon 9, voir « Où on en est »)
+creation-peuple.html  étape 1 de la création : choix du peuple (6 cartes écrites à la main, à générer depuis le JSON en leçon 10)
 data/faction.json  les 4 factions (id, nom, sigle) ; le champ "resume" est à ajouter
 data/poids.json    catégories de poids (pm, res)
 data/taille.json   catégories de taille (etendu, accrobatie)
@@ -73,7 +74,7 @@ La fiche contient aussi :
 
 ### Plan des leçons
 
-- **Leçon 9 (en cours, refaite) : la page de choix du peuple, en HTML et CSS.** Les 6 cartes écrites à la main pour l'instant (boutons radio, `name="peuple"`), contour sur la carte choisie, lien « Voir la description » sous chaque peuple, bouton « Suivant ». Le « + » de l'accueil mène à cette page.
+- **Leçon 9 (terminée le 14 novembre 2026) : la page de choix du peuple, en HTML et CSS** (`creation-peuple.html`, values corrigées, contour vert avec `:has`). Les 6 cartes écrites à la main pour l'instant (boutons radio, `name="peuple"`), contour sur la carte choisie, lien « Voir la description » sous chaque peuple, bouton « Suivant ». Le « + » de l'accueil mène à cette page.
   - Ce qui existe déjà et sera réutilisé : `creer-personnage.html` (à transformer en page du peuple), `data/faction.json` (servira à l'étape 2 ; il manque `"resume"`, et il faut corriger les `"nom"` et les sigles).
   - À corriger aussi : dans `accueil.html`, le « + » des Personnages a encore `href="#"`, et les cartes de Personnages contiennent les noms des factions au lieu d'exemples de personnages.
 - **Leçon 10** : Live Server, puis `fetch` : fabriquer les cartes de peuples à partir de `data/peuples.json`.
