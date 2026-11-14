@@ -154,12 +154,6 @@ h1 {
 }
 
 .carte-choix:has(input:checked) {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
-  background-color: #2a2531;
   outline: 3px solid #29f745;
 }
 
