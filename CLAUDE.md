@@ -27,6 +27,8 @@ index.html         écran de connexion (fausse connexion : connexion.js mène à
 creer-compte.html  création de compte + creer-compte.js (vérifications du formulaire)
 accueil.html       écran d'accueil « Player Connex » (manuel, personnages, registres de combat)
 style.css          style commun : fond sombre, police Bebas Neue, classe .ecran
+creer-personnage.html  création de personnage (EN COURS, voir « Où on en est »)
+data/faction.json  les 4 factions (id, nom, sigle) ; le champ "resume" est à ajouter
 data/poids.json    catégories de poids (pm, res)
 data/taille.json   catégories de taille (etendu, accrobatie)
 images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
@@ -35,8 +37,19 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
 ## Où on en est
 
 - Leçons 1 à 8 terminées : HTML, CSS, JSON, plusieurs pages, premier JavaScript, console, GitHub, écran d'accueil.
-- **Prochaine leçon (9)** : installer l'extension **Live Server** dans VS Code, puis lire `data/poids.json` avec JavaScript (`fetch`) pour remplir un menu `<select>` tout seul.
-- Ensuite : écrans de création de personnage, calculs, fiche finale, sauvegarde, registre de combat, puis comptes et partie en temps réel.
+- **Leçon 9 (en cours) : page de création de personnage.** But : sur l'accueil, le « + » de la section Personnages mène à `creer-personnage.html`. Sur cette page : un champ pour le nom du personnage, puis le choix d'**une** faction parmi les 4 (boutons radio), chacune avec un petit résumé, puis un bouton « Suivant ».
+  - Notion enseignée : les boutons radio (`type="radio"`, même `name="faction"` pour les 4, `value` = l'`id` du JSON, le `<label class="choix">` enveloppe tout pour qu'on touche toute la carte).
+  - Mini défi donné : styler `.choix` comme une carte (fond `#2a2531`, padding, résumé `.choix span` plus petit avec `display: block`).
+  - **Fait** : `data/faction.json` créé avec les 4 factions ; `creer-personnage.html` créé (copie de `creer-compte.html`, avec le titre et le champ du nom).
+  - **Reste à faire** (constaté le 14 novembre 2026, à donner en indices au prochain « check », pas en réponse toute faite) :
+    - Ajouter un `"resume"` à chaque faction (résumés à demander à mon ami). Vérifier l'orthographe des `"nom"` (ex. « Fédération Mondiale Replion », sans espace à la fin) et les sigles (FMR, RCH…).
+    - Dans `creer-personnage.html` : enlever les champs Poids et Taille copiés de `creer-compte.html` (ils viendront à l'étape Physiologie), ajouter les 4 boutons radio, mettre « Suivant », corriger le lien de retour (vers l'accueil) et le script (`creer-compte.js` ne convient pas ici). Revoir l'`autocomplete` du champ du nom.
+    - Dans `accueil.html` : le « + » des Personnages a encore `href="#"` ; les 4 cartes de la section Personnages contiennent maintenant les noms des factions (elles devraient montrer les personnages, pas les factions).
+    - Le mini défi `.choix` dans `style.css`.
+    - Faire un commit après l'étape.
+- **Leçon 10** : installer l'extension **Live Server** dans VS Code, puis lire `data/faction.json` avec JavaScript (`fetch`) pour fabriquer les 4 choix de faction tout seul (au lieu de les écrire à la main dans le HTML).
+- Mon ami a changé des choses dans les identités, les peuples, etc. : attendre sa permission et ses nouvelles règles avant d'aller plus loin dans ces parties.
+- Ensuite : suite de la création de personnage (Peuple, Physiologie, ADN…), calculs, fiche finale, sauvegarde, registre de combat, puis comptes et partie en temps réel.
 - Feuille de route : https://claude.ai/artifact/P5GCnkXKaFx2J956WeTsDt
 
 ## Règles d'Eras Collision utiles à l'application
