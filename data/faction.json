@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fmr",
+    "nom": "Féderation Mondial Réplion ",
+    "sigle": "FMR"
+  },
+  {
+    "id": "empire-lunaire",
+    "nom": "Empire Lunaire",
+    "sigle": "EMPIRE"
+  },
+  {
+    "id": "resistance-du-choix-humain",
+    "nom": "Résistance du choix humain",
+    "sigle": "Resistance"
+  },
+  {
+    "id": "coalition-martienne",
+    "nom": "Coalition Martienne",
+    "sigle": "Mars"
+  }
+]
