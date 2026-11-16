@@ -2,17 +2,17 @@
   {
     "id": "humain",
     "nom": "Humain",
-    "resume": "Peuple renpendu sur terre."
+    "resume": "race renpendu sur terre."
   },
   {
     "id": "lunestrien",
     "nom": "Lunestrien",
-    "resume": "Peuple vivant sur la lune."
+    "resume": "race vivant sur la lune."
   },
   {
     "id": "stellarien",
     "nom": "Stellarien",
-    "resume": "Peuple vivant sur les planètes stellaires."
+    "resume": "race vivant sur les planètes stellaires."
   },
   {
     "id": "diem-ancestra",

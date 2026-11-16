@@ -28,7 +28,9 @@ index.html         écran de connexion (fausse connexion : connexion.js mène à
 creer-compte.html  création de compte + creer-compte.js (vérifications du formulaire)
 accueil.html       écran d'accueil « Player Connex » (manuel, personnages, registres de combat)
 style.css          style commun : fond sombre, police Bebas Neue, classe .ecran
-creation-peuple.html  étape 1 de la création : choix du peuple (6 cartes écrites à la main, à générer depuis le JSON en leçon 10)
+creation-peuple.html  à renommer creation-race.html : choix de la race (6 cartes écrites à la main, à générer depuis le JSON en leçon 10B)
+creation-peuple.js    à renommer creation-race.js : lit le JSON des races (leçon 10A)
+data/peuple.json      à renommer data/race.json : les 6 races (id, nom, resume)
 data/faction.json  les 4 factions (id, nom, sigle) ; le champ "resume" est à ajouter
 data/poids.json    catégories de poids (pm, res)
 data/taille.json   catégories de taille (etendu, accrobatie)
@@ -38,6 +40,12 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
 ## Où on en est
 
 - Leçons 1 à 8 terminées : HTML, CSS, JSON, plusieurs pages, premier JavaScript, console, GitHub, écran d'accueil.
+### ⚠️ Changements décidés le 16 novembre 2026 (priment sur le reste de ce fichier)
+
+- **« Peuple » devient « Race »** partout : textes affichés, noms de fichiers (`creation-race.html`, `creation-race.js`, `data/race.json`), `name="race"`, noms de variables et de fonctions. Dans le reste de ce fichier, lire « race » là où il est écrit « peuple ».
+- **Nouvel ordre** : **Faction d'abord, puis Race**, puis nom/taille/poids/sexe, etc. La page de faction (`creation-faction.html`) devient l'étape 1, et la race l'étape 2 (avec le récapitulatif de la faction en haut).
+- Plan : (1) renommer peuple → race (fait par moi, avec instructions) ; (2) leçon 10B sur la page des races : fabriquer les cartes avec JavaScript ; (3) créer la page de faction en réutilisant le même code ; (4) le « + » de l'accueil mènera alors à la page de faction.
+
 ### Le parcours de création voulu (décidé le 14 novembre 2026)
 
 Chaque étape est **une page**, avec un bouton **« Suivant »** en bas. Tout est empilé en une colonne (mobile).
@@ -90,7 +98,7 @@ La fiche contient aussi :
 
 ## Règles d'Eras Collision utiles à l'application
 
-**Création** : Peuple → Faction → Nom, taille, poids, sexe → ADN → Profession → Identités → Protocole → Fiche finale.
+**Création** : Faction → Race → Nom, taille, poids, sexe → ADN → Profession → Identités → Protocole → Fiche finale.
 
 - **Factions** : Fédération Mondiale Replion (FMR), Empire Lunaire, Résistance du Choix Humain (RCH), Coalition Martienne.
 - **Peuples jouables** : Humain, Lunestrien, Stellarien, Pseumalion, Replion, Diem Ancestra (le manuel parle aussi de « Terrien » et de Machima : à préciser).
