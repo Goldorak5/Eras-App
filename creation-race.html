@@ -17,6 +17,11 @@
         <span>Étape 2 : Race</span>
         <a href="#">Ma fiche ›</a>
       </div>
+      <!-- Le récapitulatif : ce que le joueur a déjà choisi -->
+      <div class="recap">
+        <span id="recap-sigle" class="sigle">?</span>
+        <span id="recap-nom">Faction : À choisir</span>
+      </div>
 
       <h1>Choisir une race</h1>
 
@@ -24,7 +29,11 @@
         <!-- Les cartes fabriquées par JavaScript -->
         <div id="liste-races" class="liste-choix"></div>
 
+        <p id="message-erreur" class="erreur"></p>
         <button type="submit">Suivant</button>
+        <!-- lien pour revenir au autre page -->
+        <a href="creation-faction.html">‹ Retour à la faction</a>
+        <a href="accueil.html">Retour à l'accueil</a>
       </form>
 
       <a href="accueil.html">Retour à l'accueil</a>

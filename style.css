@@ -183,3 +183,27 @@ h1 {
 .lien-description {
   font-size: 18px;
 }
+
+/* ----- Le récapitulatif des choix ----- */
+.recap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 8px 12px;
+  background-color: #2a2531;
+  border-radius: 20px;
+  font-size: 20px;
+}
+
+.sigle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 3px solid #29f745;
+  border-radius: 50%;
+  font-size: 18px;
+}

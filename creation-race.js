@@ -55,3 +55,55 @@ async function chargerRaces() {
 
 // On lance la fonction
 chargerRaces();
+
+// ----------------------------------- Le récapitulatif de la faction ---------------------------------
+
+// On trouve les deux bouts de texte du récapitulatif
+const recapSigle = document.getElementById("recap-sigle");
+const recapNom = document.getElementById("recap-nom");
+
+// Cette fonction affiche la faction choisie à l'étape 1
+async function afficherFaction() {
+  // 1. On lit le carnet du navigateur : quelle faction a été choisie ?
+  const idFaction = localStorage.getItem("faction");
+
+  // 2. On va chercher la liste des factions
+  const reponse = await fetch("data/faction.json");
+  const factions = await reponse.json();
+
+  // 3. On passe chaque faction, et on garde celle qui a le bon id
+  for (const faction of factions) {
+    if (faction.id === idFaction) {
+      recapSigle.textContent = faction.sigle;
+      recapNom.textContent = "Faction : " + faction.nom;
+    }
+  }
+}
+
+// On lance la fonction
+afficherFaction();
+
+// ----------------------------------- Le bouton « Suivant » ---------------------------------
+
+// On trouve le formulaire et le paragraphe d'erreur
+const formulaire = document.querySelector("form");
+const messageErreur = document.getElementById("message-erreur");
+
+// Quand le joueur appuie sur « Suivant »...
+formulaire.addEventListener("submit", function (evenement) {
+  // ...on empêche la page de se recharger
+  evenement.preventDefault();
+
+  // On cherche le bouton radio coché
+  const choix = document.querySelector('input[name="race"]:checked');
+
+  if (choix === null) {
+    // Aucune race n'est choisie
+    messageErreur.textContent = "Choisir une race.";
+  } else {
+    // On écrit la race dans le carnet du navigateur
+    localStorage.setItem("race", choix.value);
+    // Pour l'instant, on va voir la fiche (la page de l'étape 3 n'existe pas encore)
+    window.location.href = "fiche.html";
+  }
+});
