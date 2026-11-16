@@ -45,7 +45,7 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
 
 - **« Peuple » devient « Race »** partout : textes affichés, noms de fichiers (`creation-race.html`, `creation-race.js`, `data/race.json`), `name="race"`, noms de variables et de fonctions. Dans le reste de ce fichier, lire « race » là où il est écrit « peuple ».
 - **Nouvel ordre** : **Faction d'abord, puis Race**, puis nom/taille/poids/sexe, etc. La page de faction (`creation-faction.html`) devient l'étape 1, et la race l'étape 2 (avec le récapitulatif de la faction en haut).
-- Plan : (1) renommer peuple → race (fait par moi, avec instructions) ; (2) leçon 10B sur la page des races : fabriquer les cartes avec JavaScript ; (3) créer la page de faction en réutilisant le même code ; (4) le « + » de l'accueil mènera alors à la page de faction.
+- Plan : (1) renommer peuple → race ✅ ; (2) leçon 10B sur la page des races : fabriquer les cartes avec JavaScript ✅ (terminée le 16 novembre 2026 : `creation-race.js` fabrique les cartes depuis `data/race.json` avec `for...of`, `createElement`, `className`, `textContent`, `appendChild` ; plus aucune carte écrite à la main) ; (3) **prochaine leçon (11)** : créer la page de faction (`creation-faction.html` + `creation-faction.js`) en copiant celle des races, et compléter `data/faction.json` (ajouter `"resume"`, corriger les `"nom"` : « Fédération Mondiale Replion » sans espace à la fin, « Résistance du Choix Humain » ; sigles FMR, RCH, `null` si pas de sigle) ; (4) le « + » de l'accueil mènera alors à la page de faction. La page de description d'une race et `localStorage` viennent après.
 
 ### Le parcours de création voulu (décidé le 14 novembre 2026)
 
