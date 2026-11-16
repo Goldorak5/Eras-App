@@ -8,10 +8,6 @@ async function chargerRaces() {
   // 2. On transforme le texte du fichier en données JavaScript
   const races = await reponse.json();
 
-  // 3. On regarde ce qu'on a reçu
-  console.log(races);
-  console.log("Nombre de races : " + races.length);
-  console.log("La première race : " + races[0].nom);
   // 4. On passe chaque race, une par une
   for (const race of races) {
     // 1. La carte (la boîte extérieure)

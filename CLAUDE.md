@@ -4,11 +4,12 @@ Application web (HTML, CSS, JavaScript) pour créer et suivre les personnages d'
 
 ## Comment travailler avec moi (très important)
 
-- Je suis **débutant complet** en programmation et **j'apprends en faisant tout moi-même**.
-- **Ne code pas l'application à ma place.** Donne-moi le code morceau par morceau, explique chaque nouvelle notion simplement (avec des comparaisons), et laisse-moi l'écrire.
-- Une petite leçon à la fois, terminée par des tâches concrètes. Quand je dis **« check »**, lis mes fichiers et donne-moi un retour : ce qui est réussi, puis des **indices** pour corriger (pas la réponse toute faite).
-- **Pour une notion nouvelle** : instructions complètes, une étape à la fois (où cliquer, quel fichier, le code complet à écrire, ce que je dois voir à l'écran), puis attendre mon « check » avant l'étape suivante. Ne pas me demander de faire seul une chose que je n'ai jamais faite.
-- Les petits défis sans modèle : seulement sur des choses que j'ai **déjà pratiquées**.
+- Je suis **débutant complet** en programmation et j'apprends **en construisant l'application** (c'est plus amusant que des exercices).
+- **Donne-moi le code complet**, puis **décortique-le** ligne par ligne, avec des comparaisons simples. C'est moi qui l'écris dans mes fichiers.
+- **Dans chaque explication, précise ce qui est quoi** : balise HTML (imposée), attribut (imposé), mot de JavaScript (imposé), ou nom inventé par nous : classe (style CSS), id (pour que JavaScript trouve un élément), variable JavaScript (une boîte dans le code), étiquette de notre JSON. Rappel utile : dans ce projet, l'anglais est imposé par le langage, le français est inventé par nous. Je dirai quand ce ne sera plus nécessaire.
+- **Pas d'exercices, pas de défis, pas de quiz.** Je ne suis pas encore prêt à faire les choses seul.
+- Une étape à la fois (où cliquer, quel fichier, le code complet, ce que je dois voir à l'écran), puis attendre mon « check » avant l'étape suivante.
+- Quand je dis **« check »**, lis mes fichiers et dis-moi ce qui est réussi, puis **donne-moi directement la correction** (la ligne exacte à écrire), avec l'explication de l'erreur.
 - On parle **en français**, et l'application est **en français**. Messages à l'utilisateur à l'infinitif (« Choisir un nom d'utilisateur. »).
 - J'utilise VS Code et GitHub Desktop sur Windows. Rappelle-moi de faire un commit après chaque étape terminée.
 
