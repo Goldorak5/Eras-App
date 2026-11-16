@@ -37,7 +37,7 @@ async function chargerFactions() {
     const sigle = document.createElement("span");
     sigle.textContent = faction.sigle;
 
-    // 6. Le lien vers la description
+    // 7. Le lien vers la description
     const lien = document.createElement("a");
     lien.className = "lien-description";
     lien.href = "#";
@@ -60,3 +60,28 @@ async function chargerFactions() {
 
 // On lance la fonction
 chargerFactions();
+
+// ----------------------------------- Le bouton « Suivant » ---------------------------------
+
+// On trouve le formulaire et le paragraphe d'erreur
+const formulaire = document.querySelector("form");
+const messageErreur = document.getElementById("message-erreur");
+
+// Quand le joueur appuie sur « Suivant »...
+formulaire.addEventListener("submit", function (evenement) {
+  // ...on empêche la page de se recharger
+  evenement.preventDefault();
+
+  // On cherche le bouton radio coché
+  const choix = document.querySelector('input[name="faction"]:checked');
+
+  if (choix === null) {
+    // Aucune faction n'est choisie
+    messageErreur.textContent = "Choisir une faction.";
+  } else {
+    // On écrit la faction dans le carnet du navigateur
+    localStorage.setItem("faction", choix.value);
+    // On passe à l'étape suivante
+    window.location.href = "creation-race.html";
+  }
+});
