@@ -46,7 +46,13 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
 - **« Peuple » devient « Race »** partout : textes affichés, noms de fichiers (`creation-race.html`, `creation-race.js`, `data/race.json`), `name="race"`, noms de variables et de fonctions. Dans le reste de ce fichier, lire « race » là où il est écrit « peuple ».
 - **Nouvel ordre** : **Faction d'abord, puis Race**, puis nom/taille/poids/sexe, etc. La page de faction (`creation-faction.html`) devient l'étape 1, et la race l'étape 2 (avec le récapitulatif de la faction en haut).
 - Plan : (1) renommer peuple → race ✅ ; (2) leçon 10B sur la page des races : fabriquer les cartes avec JavaScript ✅ (terminée le 16 novembre 2026 : `creation-race.js` fabrique les cartes depuis `data/race.json` avec `for...of`, `createElement`, `className`, `textContent`, `appendChild` ; plus aucune carte écrite à la main) ; (3) leçon 11 ✅ (terminée le 16 novembre 2026) : `creation-faction.html` + `creation-faction.js` (copie adaptée du code des races, fait en bonne partie seul), `data/faction.json` complet (sigles FMR, EL, RCH, CM) ; le « + » de l'accueil mène à la page de faction ; « Suivant » de la faction est pour l'instant un lien `<a href="creation-race.html" class="bouton-ajouter">` (à remettre en `<button>` en leçon 12, car il devra d'abord enregistrer le choix).
-- **Prochaine leçon (12)** : retenir les choix avec `localStorage` à chaque « Suivant » (faction, puis race), récapitulatif de la faction en haut de la page des races, et `fiche.html` (lien « Ma fiche ») qui affiche les choix faits. La page de description d'une race vient après.
+- **Leçon 12 (en cours)** : retenir les choix avec `localStorage` à chaque « Suivant ».
+  - Étape 1 ✅ : la faction est enregistrée (clé `"faction"`), avec le message « Choisir une faction. ».
+  - Étape 2 ✅ : récapitulatif en haut de la page des races (classes `recap` et `sigle`, rond vert avec le sigle).
+  - Étape 3 ✅ : lien « ‹ Retour à la faction », et la race est enregistrée (clé `"race"`). Pour l'instant, « Suivant » mène à `fiche.html`. À corriger : le lien « Retour à l'accueil » est en double dans `creation-race.html` (supprimer celui qui est dans le `<form>`).
+  - **Étape 4 (donnée le 16 novembre 2026, attendre le « check »)** : `fiche.html` + `fiche.js` (fonctions `afficherFaction` et `afficherRace`, id `fiche-faction` et `fiche-race`, liens « Modifier »), le CSS `.fiche`, `.ligne-fiche` et `.titre-ligne`, et les liens « Ma fiche › » vers `fiche.html`.
+  - Ensuite : cocher d'avance la carte déjà choisie quand on revient sur une page, ou la leçon 13. La page de description d'une race vient après.
+  - La fiche grandira section par section, vers la « Fiche de personnage » papier, empilée en une colonne : en-tête avec le sigle de la faction, niveaux, valeurs calculées, physiologie, ADN (7 couleurs de branches), identités, actions rapide et mineure.
 
 ### Le parcours de création voulu (décidé le 14 novembre 2026)
 
