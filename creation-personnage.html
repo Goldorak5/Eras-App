@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Créer le personnage – Eras Collision</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="ecran">
+      <!-- La barre du haut : l'étape et le lien vers la fiche -->
+      <div class="barre-etapes">
+        <span>Étape 3 : Personnage</span>
+        <a href="fiche.html">Ma fiche ›</a>
+      </div>
+
+      <h1>Créer le personnage</h1>
+
+      <form class="liste-choix">
+        <!-- Le nom -->
+        <label for="nom">Nom du personnage</label>
+        <input type="text" id="nom" name="nom" autocomplete="off" />
+        <p id="conseil-nom" class="conseil"></p>
+
+        <!-- La taille : cartes fabriquées par JavaScript -->
+        <h2>Taille</h2>
+        <div id="liste-tailles" class="liste-choix"></div>
+
+        <p id="message-erreur" class="erreur"></p>
+        <button type="submit">Suivant</button>
+
+        <a href="creation-race.html">‹ Retour à la race</a>
+      </form>
+
+      <a href="accueil.html">Retour à l'accueil</a>
+    </main>
+    <script src="creation-personnage.js"></script>
+  </body>
+</html>

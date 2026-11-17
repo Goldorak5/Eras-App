@@ -237,3 +237,20 @@ h1 {
 .ligne-fiche a {
   font-size: 18px;
 }
+
+/* ----- La page du personnage ----- */
+h2 {
+  font-size: 32px;
+  margin: 12px 0 0;
+}
+
+.conseil {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  color: #c9c3cf;
+}
+
+.choix .bonus {
+  color: #29f745;
+}
