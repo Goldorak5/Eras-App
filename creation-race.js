@@ -1,5 +1,8 @@
 // On trouve la boîte où poser les cartes
 const listeRaces = document.getElementById("liste-races");
+
+const raceChoisie = localStorage.getItem("race");
+
 // Cette fonction va chercher le fichier des races
 async function chargerRaces() {
   // 1. On demande le fichier, et on attend qu'il arrive
@@ -24,6 +27,9 @@ async function chargerRaces() {
     bouton.type = "radio";
     bouton.name = "race";
     bouton.value = race.id;
+    if (race.id === raceChoisie) {
+      bouton.checked = true;
+    }
 
     // 4. Le nom de la race
     const nom = document.createElement("strong");

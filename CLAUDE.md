@@ -50,8 +50,8 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
   - Étape 1 ✅ : la faction est enregistrée (clé `"faction"`), avec le message « Choisir une faction. ».
   - Étape 2 ✅ : récapitulatif en haut de la page des races (classes `recap` et `sigle`, rond vert avec le sigle).
   - Étape 3 ✅ : lien « ‹ Retour à la faction », et la race est enregistrée (clé `"race"`). Pour l'instant, « Suivant » mène à `fiche.html`. À corriger : le lien « Retour à l'accueil » est en double dans `creation-race.html` (supprimer celui qui est dans le `<form>`).
-  - **Étape 4 (donnée le 16 novembre 2026, attendre le « check »)** : `fiche.html` + `fiche.js` (fonctions `afficherFaction` et `afficherRace`, id `fiche-faction` et `fiche-race`, liens « Modifier »), le CSS `.fiche`, `.ligne-fiche` et `.titre-ligne`, et les liens « Ma fiche › » vers `fiche.html`.
-  - Ensuite : cocher d'avance la carte déjà choisie quand on revient sur une page, ou la leçon 13. La page de description d'une race vient après.
+  - Étape 4 ✅ (17 novembre 2026) : `fiche.html` + `fiche.js` (fonctions `afficherFaction` et `afficherRace`, id `fiche-faction` et `fiche-race`, liens « Modifier »), le CSS `.fiche`, `.ligne-fiche` et `.titre-ligne`, et les liens « Ma fiche › » vers `fiche.html`.
+  - **Étape 5 (donnée le 17 novembre 2026, attendre le « check »)** : cocher d'avance la carte déjà choisie (`localStorage.getItem` avant la boucle, puis `bouton.checked = true`) sur les pages de faction et de race. Ensuite : la leçon 13. La page de description d'une race vient après.
   - La fiche grandira section par section, vers la « Fiche de personnage » papier, empilée en une colonne : en-tête avec le sigle de la faction, niveaux, valeurs calculées, physiologie, ADN (7 couleurs de branches), identités, actions rapide et mineure.
 
 ### Le parcours de création voulu (décidé le 14 novembre 2026)

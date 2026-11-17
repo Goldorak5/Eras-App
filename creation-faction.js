@@ -7,6 +7,8 @@ async function chargerFactions() {
 
   // 2. On transforme le texte du fichier en données JavaScript
   const factions = await reponse.json();
+  // On lit le carnet : une faction a-t-elle déjà été choisie ?
+  const factionChoisie = localStorage.getItem("faction");
 
   // 3. On passe chaque faction, une par une
   for (const faction of factions) {
@@ -24,6 +26,10 @@ async function chargerFactions() {
     bouton.type = "radio";
     bouton.name = "faction";
     bouton.value = faction.id;
+    // Si c'est la faction déjà choisie, on coche son bouton
+    if (faction.id === factionChoisie) {
+      bouton.checked = true;
+    }
 
     // 4. Le nom de la faction
     const nom = document.createElement("strong");
