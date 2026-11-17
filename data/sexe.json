@@ -1,0 +1,14 @@
+[
+  {
+    "id": "homme",
+    "nom": "Homme"
+  },
+  {
+    "id": "femme",
+    "nom": "Femme"
+  },
+  {
+    "id": "aucun",
+    "nom": "Aucun"
+  }
+]

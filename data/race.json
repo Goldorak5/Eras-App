@@ -2,31 +2,61 @@
   {
     "id": "humain",
     "nom": "Humain",
+    "taillesPermises": ["petit", "standard", "grand"],
+    "poidsPermis": ["leger", "lourd", "standard"],
+    "sexesPermis": ["homme", "femme"],
+    "nomMotsMin": 1,
+    "conseilNom": null,
     "resume": "race renpendu sur terre."
   },
   {
     "id": "lunestrien",
     "nom": "Lunestrien",
+    "taillesPermises": ["petit", "standard", "grand"],
+    "poidsPermis": ["leger", "standard", "lourd"],
+    "sexesPermis": ["homme", "femme"],
+    "nomMotsMin": 1,
+    "conseilNom": null,
     "resume": "race vivant sur la lune."
   },
   {
     "id": "stellarien",
     "nom": "Stellarien",
+    "taillesPermises": ["petit", "standard", "grand"],
+    "poidsPermis": ["leger", "standard", "lourd"],
+    "sexesPermis": ["homme", "femme"],
+    "nomMotsMin": 1,
+    "conseilNom": null,
     "resume": "race vivant sur les planètes stellaires."
   },
   {
     "id": "diem-ancestra",
     "nom": "Diem Ancestra",
+    "taillesPermises": ["petit", "standard", "grand"],
+    "poidsPermis": ["leger", "standard", "lourd"],
+    "sexesPermis": ["homme", "femme"],
+    "nomMotsMin": 1,
+    "conseilNom": null,
     "resume": "Humain avec une gene de mutant."
   },
   {
     "id": "pseumalion",
     "nom": "Pseumalion",
+    "taillesPermises": ["petit", "standard", "grand", "colossal"],
+    "poidsPermis": ["leger", "standard", "lourd", "gigantesque", "mastodonte"],
+    "sexesPermis": ["aucun"],
+    "nomMotsMin": 2,
+    "conseilNom": "Ajouter un deuxième mot qui qualifie le personnage (ex. Ghost Ape, Casem la Forteresse, Lethal Fangwolf).",
     "resume": "Entite robotique avec apprenrence de creature mytique."
   },
   {
     "id": "replion",
     "nom": "Replion",
+    "taillesPermises": ["petit", "standard", "grand", "colossal", "titanesque"],
+    "poidsPermis": ["leger", "standard", "lourd", "gigantesque", "mastodonte"],
+    "sexesPermis": ["aucun"],
+    "nomMotsMin": 1,
+    "conseilNom": null,
     "resume": "Entite robotique pur."
   }
 ]

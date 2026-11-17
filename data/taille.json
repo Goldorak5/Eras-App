@@ -2,7 +2,7 @@
   {
     "id": "petit",
     "nom": "Petit",
-    "description": "tres petit, difficile à atteindre les endroit plus eleves mais passe facilement dans les endroit etroit.",
+    "description": "Très petit : a du mal à atteindre les endroits élevés, mais passe facilement dans les endroits étroits.",
     "tailleMin": 2,
     "tailleMax": 5,
     "etendu": 1,
@@ -11,7 +11,7 @@
   {
     "id": "standard",
     "nom": "Standard",
-    "description": "Taille la plus rependue.",
+    "description": "La taille la plus répandue.",
     "tailleMin": 5.1,
     "tailleMax": 7,
     "etendu": 1,
@@ -20,7 +20,7 @@
   {
     "id": "grand",
     "nom": "Grand",
-    "description": "Considerer comme plus grand que la moyenne, Donne une etendu de plus",
+    "description": "Plus grand que la moyenne : donne une étendue de plus.",
     "tailleMin": 7.1,
     "tailleMax": 10,
     "etendu": 2,
@@ -29,7 +29,7 @@
   {
     "id": "colossal",
     "nom": "Colossal",
-    "description": "Tres grand etendu mais occupe 3x3 case sur le terrain de guerre",
+    "description": "Très grande étendue, mais occupe 3 × 3 cases sur le terrain de guerre.",
     "tailleMin": 10.1,
     "tailleMax": 25,
     "etendu": 3,
@@ -38,8 +38,10 @@
   {
     "id": "titanesque",
     "nom": "Titanesque",
-    "description": "Immense monstre pour combat spacial ou mission particuliere.",
+    "description": "Immense monstre pour les combats spatiaux ou les missions particulières.",
     "tailleMin": 25.1,
-    "etendu": 5
+    "tailleMax": null,
+    "etendu": 5,
+    "accrobatie": null
   }
 ]

@@ -1,13 +1,12 @@
 // On trouve la boîte où poser les cartes
 const listeRaces = document.getElementById("liste-races");
 
-const raceChoisie = localStorage.getItem("race");
-
 // Cette fonction va chercher le fichier des races
 async function chargerRaces() {
   // 1. On demande le fichier, et on attend qu'il arrive
   const reponse = await fetch("data/race.json");
-
+  //race deja sauvegarde
+  const raceChoisie = localStorage.getItem("race");
   // 2. On transforme le texte du fichier en données JavaScript
   const races = await reponse.json();
 
