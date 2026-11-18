@@ -109,6 +109,6 @@ formulaire.addEventListener("submit", function (evenement) {
     // On écrit la race dans le carnet du navigateur
     localStorage.setItem("race", choix.value);
     // Pour l'instant, on va voir la fiche (la page de l'étape 3 n'existe pas encore)
-    window.location.href = "fiche.html";
+    window.location.href = "creation-personnage.html";
   }
 });
