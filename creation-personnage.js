@@ -3,6 +3,10 @@ const conseilNom = document.getElementById("conseil-nom");
 const listeTailles = document.getElementById("liste-tailles");
 const listePoids = document.getElementById("liste-poids");
 const listeSexes = document.getElementById("liste-sexes");
+const champNom = document.getElementById("nom");
+
+// Le nombre de mots minimum du nom (1 tant qu'on n'a pas lu la race)
+let nomMotsMin = 1;
 
 // ----------------------------------- Le conseil pour le nom ---------------------------------
 
@@ -17,6 +21,9 @@ async function afficherConseilNom() {
   // 3. On cherche la bonne race, et on affiche son conseil s'il y en a un
   for (const race of races) {
     if (race.id === idRace) {
+      // On retient le nombre de mots minimum pour la vérification du « Suivant »
+      nomMotsMin = race.nomMotsMin;
+
       if (race.conseilNom !== null) {
         conseilNom.textContent = race.conseilNom;
       }
@@ -231,3 +238,45 @@ afficherConseilNom();
 chargerTailles();
 chargerSexes();
 chargerPoids();
+
+// ----------------------------------- Le bouton « Suivant » ---------------------------------
+
+const formulaire = document.querySelector("form");
+const messageErreur = document.getElementById("message-erreur");
+
+formulaire.addEventListener("submit", function (evenement) {
+  // On empêche la page de se recharger
+  evenement.preventDefault();
+
+  // Le nom, sans les espaces au début et à la fin
+  const nom = champNom.value.trim();
+  // Le nombre de mots du nom
+  const nombreMots = nom.split(/\s+/).length;
+
+  // Les cartes cochées
+  const taille = document.querySelector('input[name="taille"]:checked');
+  const poids = document.querySelector('input[name="poids"]:checked');
+  const sexe = document.querySelector('input[name="sexe"]:checked');
+
+  // On vérifie dans l'ordre
+  if (nom === "") {
+    messageErreur.textContent = "Écrire un nom.";
+  } else if (nombreMots < nomMotsMin) {
+    messageErreur.textContent =
+      "Écrire un nom d'au moins " + nomMotsMin + " mots.";
+  } else if (taille === null) {
+    messageErreur.textContent = "Choisir une taille.";
+  } else if (poids === null) {
+    messageErreur.textContent = "Choisir un poids.";
+  } else if (sexe === null) {
+    messageErreur.textContent = "Choisir un sexe.";
+  } else {
+    // Tout est bon : on écrit les choix dans le carnet
+    localStorage.setItem("nom", nom);
+    localStorage.setItem("taille", taille.value);
+    localStorage.setItem("poids", poids.value);
+    localStorage.setItem("sexe", sexe.value);
+    // Et on va voir la fiche
+    window.location.href = "fiche.html";
+  }
+});
