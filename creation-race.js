@@ -41,7 +41,7 @@ async function chargerRaces() {
     // 6. Le lien vers la description
     const lien = document.createElement("a");
     lien.className = "lien-description";
-    lien.href = "#";
+    lien.href = "race.html?id=" + race.id;
     lien.textContent = "Voir la description ›";
 
     // On assemble : le bouton, le nom et le résumé vont dans l'étiquette
