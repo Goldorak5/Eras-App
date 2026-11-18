@@ -8,6 +8,12 @@ const champNom = document.getElementById("nom");
 // Le nombre de mots minimum du nom (1 tant qu'on n'a pas lu la race)
 let nomMotsMin = 1;
 
+// Si un nom a déjà été écrit, on le remet dans le champ
+const nomEnregistre = localStorage.getItem("nom");
+if (nomEnregistre !== null) {
+  champNom.value = nomEnregistre;
+}
+
 // ----------------------------------- Le conseil pour le nom ---------------------------------
 
 async function afficherConseilNom() {
@@ -38,6 +44,8 @@ async function chargerTailles() {
   const idRace = localStorage.getItem("race");
   const reponseRaces = await fetch("data/race.json");
   const races = await reponseRaces.json();
+  // On lit le carnet : une taille a-t-elle déjà été choisie ?
+  const tailleChoisie = localStorage.getItem("taille");
 
   let taillesPermises = [];
   for (const race of races) {
@@ -68,6 +76,10 @@ async function chargerTailles() {
     bouton.type = "radio";
     bouton.name = "taille";
     bouton.value = taille.id;
+    // Si c'est la taille déjà choisie, on coche son bouton
+    if (taille.id === tailleChoisie) {
+      bouton.checked = true;
+    }
 
     // Le nom de la taille
     const nom = document.createElement("strong");
@@ -124,7 +136,7 @@ async function chargerPoids() {
   // 2. On va chercher la liste des catégories de poids
   const reponse = await fetch("data/poids.json");
   const categoriesPoids = await reponse.json();
-
+  const poidsChoisi = localStorage.getItem("poids");
   // 3. On fabrique une carte pour chaque catégorie permise
   for (const poids of categoriesPoids) {
     // Si la race ne permet pas ce poids, on passe au suivant
@@ -145,6 +157,9 @@ async function chargerPoids() {
     bouton.type = "radio";
     bouton.name = "poids";
     bouton.value = poids.id;
+    if (poids.id === poidsChoisi) {
+      bouton.checked = true;
+    }
 
     // Le nom de la catégorie
     const nom = document.createElement("strong");
@@ -184,6 +199,7 @@ async function chargerSexes() {
   const idRace = localStorage.getItem("race");
   const reponseRaces = await fetch("data/race.json");
   const races = await reponseRaces.json();
+  const sexeChoisi = localStorage.getItem("sexe");
 
   let sexesPermis = [];
   for (const race of races) {
@@ -216,6 +232,9 @@ async function chargerSexes() {
     bouton.type = "radio";
     bouton.name = "sexe";
     bouton.value = sexe.id;
+    if (sexe.id === sexeChoisi) {
+      bouton.checked = true;
+    }
 
     // S'il n'y a qu'un seul choix possible, on le coche d'avance
     if (sexesPermis.length === 1) {

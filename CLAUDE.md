@@ -52,7 +52,14 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
   - Étape 3 ✅ : lien « ‹ Retour à la faction », et la race est enregistrée (clé `"race"`). Pour l'instant, « Suivant » mène à `fiche.html`. À corriger : le lien « Retour à l'accueil » est en double dans `creation-race.html` (supprimer celui qui est dans le `<form>`).
   - Étape 4 ✅ (17 novembre 2026) : `fiche.html` + `fiche.js` (fonctions `afficherFaction` et `afficherRace`, id `fiche-faction` et `fiche-race`, liens « Modifier »), le CSS `.fiche`, `.ligne-fiche` et `.titre-ligne`, et les liens « Ma fiche › » vers `fiche.html`.
   - Étape 5 ✅ (17 novembre 2026) : la carte déjà choisie est cochée d'avance (`localStorage.getItem`, puis `bouton.checked = true`) sur les pages de faction et de race. **Leçon 12 terminée.**
-  - **Prochaine : leçon 13** (nom, taille, poids, sexe). La page de description d'une race vient après.
+- **Leçon 13 (en cours, 17 novembre 2026)** : page `creation-personnage.html` + `creation-personnage.js` (étape 3 du parcours ; « Suivant » de la race y mène).
+  - Étape 1 ✅ : `race.json` a `taillesPermises`, `poidsPermis`, `sexesPermis` (valeurs choisies par l'utilisateur, à confirmer avec son ami), `nomMotsMin` et `conseilNom` (Pseumalion : 2 mots, ex. Ghost Ape) ; nouveau `data/sexe.json` (homme, femme, aucun) ; `null` pour tailleMax/accrobatie (Titanesque) et poidsMax (Mastodonte).
+  - Étapes 2 à 4 ✅ : champ du nom + conseil, cartes de taille, de poids et de sexe filtrées (`let`, `includes`, `continue`), choix unique coché d'avance (`length === 1`), bonus en vert (`.choix .bonus`).
+  - Étape 5 ✅ : « Suivant » vérifie (nom vide, `trim`, `split(/\s+/)`, `nomMotsMin`, taille, poids, sexe) et enregistre les clés `nom`, `taille`, `poids`, `sexe`, puis va à la fiche.
+  - Étape 6 ✅ : la fiche affiche les 6 choix ; fonction à paramètres `afficherChoix(cle, fichier, endroit)`.
+  - **Étape 7 (donnée, attendre le « check »)** : en revenant sur la page du personnage, nom pré-rempli et cartes cochées d'avance.
+  - À faire plus tard : lire `race.json` une seule fois (avec `return`) au lieu de 4 fois dans `creation-personnage.js` ; résumés de `race.json` encore avec des fautes ; récapitulatif faction/race en haut de la page du personnage.
+  - La page de description d'une race vient après.
   - La fiche grandira section par section, vers la « Fiche de personnage » papier, empilée en une colonne : en-tête avec le sigle de la faction, niveaux, valeurs calculées, physiologie, ADN (7 couleurs de branches), identités, actions rapide et mineure.
 
 ### Le parcours de création voulu (décidé le 14 novembre 2026)

@@ -4,7 +4,6 @@ const listeFactions = document.getElementById("liste-factions");
 async function chargerFactions() {
   // 1. On demande le fichier, et on attend qu'il arrive
   const reponse = await fetch("data/faction.json");
-
   // 2. On transforme le texte du fichier en données JavaScript
   const factions = await reponse.json();
   // On lit le carnet : une faction a-t-elle déjà été choisie ?
