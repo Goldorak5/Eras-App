@@ -51,20 +51,11 @@ function afficherConseilNom(race) {
 
 // ----------------------------------- Les cartes de taille ---------------------------------
 
-async function chargerTailles() {
-  // 1. On trouve les tailles permises par la race choisie
-  const idRace = localStorage.getItem("race");
-  const reponseRaces = await fetch("data/race.json");
-  const races = await reponseRaces.json();
+async function chargerTailles(race) {
+  // 1. Les tailles permises par la race (reçue en paramètre)
+  const taillesPermises = race.taillesPermises;
   // On lit le carnet : une taille a-t-elle déjà été choisie ?
   const tailleChoisie = localStorage.getItem("taille");
-
-  let taillesPermises = [];
-  for (const race of races) {
-    if (race.id === idRace) {
-      taillesPermises = race.taillesPermises;
-    }
-  }
 
   // 2. On va chercher la liste des tailles
   const reponse = await fetch("data/taille.json");
@@ -132,23 +123,14 @@ async function chargerTailles() {
 }
 // ----------------------------------- Les cartes de poids ---------------------------------
 
-async function chargerPoids() {
-  // 1. On trouve les poids permis par la race choisie
-  const idRace = localStorage.getItem("race");
-  const reponseRaces = await fetch("data/race.json");
-  const races = await reponseRaces.json();
-
-  let poidsPermis = [];
-  for (const race of races) {
-    if (race.id === idRace) {
-      poidsPermis = race.poidsPermis;
-    }
-  }
-
+async function chargerPoids(race) {
+  // 1. Les poids permis par la race (reçue en paramètre)
+  const poidsPermis = race.poidsPermis;
+  // On lit le carnet : un poids a-t-il déjà été choisi ?
+  const poidsChoisi = localStorage.getItem("poids");
   // 2. On va chercher la liste des catégories de poids
   const reponse = await fetch("data/poids.json");
   const categoriesPoids = await reponse.json();
-  const poidsChoisi = localStorage.getItem("poids");
   // 3. On fabrique une carte pour chaque catégorie permise
   for (const poids of categoriesPoids) {
     // Si la race ne permet pas ce poids, on passe au suivant
@@ -206,19 +188,11 @@ async function chargerPoids() {
 }
 // ----------------------------------- Les cartes de sexe ---------------------------------
 
-async function chargerSexes() {
-  // 1. On trouve les sexes permis par la race choisie
-  const idRace = localStorage.getItem("race");
-  const reponseRaces = await fetch("data/race.json");
-  const races = await reponseRaces.json();
+async function chargerSexes(race) {
+  // 1. Les sexes permis par la race (reçue en paramètre)
+  const sexesPermis = race.sexesPermis;
+  // On lit le carnet : un sexe a-t-il déjà été choisi ?
   const sexeChoisi = localStorage.getItem("sexe");
-
-  let sexesPermis = [];
-  for (const race of races) {
-    if (race.id === idRace) {
-      sexesPermis = race.sexesPermis;
-    }
-  }
 
   // 2. On va chercher la liste des sexes
   const reponse = await fetch("data/sexe.json");
@@ -270,11 +244,11 @@ async function demarrer() {
   // On va chercher la race UNE seule fois
   const race = await trouverRaceChoisie();
 
-  // Pour l'instant, les fonctions travaillent encore comme avant
+  // Chaque fonction reçoit la race
   afficherConseilNom(race);
-  chargerTailles();
-  chargerSexes();
-  chargerPoids();
+  chargerTailles(race);
+  chargerPoids(race);
+  chargerSexes(race);
 }
 
 // On lance le démarrage
