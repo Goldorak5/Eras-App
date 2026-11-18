@@ -233,7 +233,7 @@ async function chargerSexes() {
     listeSexes.appendChild(carte);
   }
 }
-// On lance les deux fonctions
+// On lance les fonctions
 afficherConseilNom();
 chargerTailles();
 chargerSexes();
