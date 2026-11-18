@@ -1,0 +1,37 @@
+[
+  {
+    "id": "force",
+    "nom": "Force",
+    "couleur": "#e53935"
+  },
+  {
+    "id": "dexterite",
+    "nom": "Dextérité",
+    "couleur": "#8e44ad"
+  },
+  {
+    "id": "precision",
+    "nom": "Précision",
+    "couleur": "#f57c00"
+  },
+  {
+    "id": "logique",
+    "nom": "Logique",
+    "couleur": "#2e9e3e"
+  },
+  {
+    "id": "robustesse",
+    "nom": "Robustesse",
+    "couleur": "#b0b7bf"
+  },
+  {
+    "id": "vitalite",
+    "nom": "Vitalité",
+    "couleur": "#f5b800"
+  },
+  {
+    "id": "vitesse",
+    "nom": "Vitesse",
+    "couleur": "#1e6fd9"
+  }
+]
