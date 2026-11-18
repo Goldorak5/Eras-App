@@ -25,15 +25,31 @@ async function afficherConseilNom() {
 // ----------------------------------- Les cartes de taille ---------------------------------
 
 async function chargerTailles() {
-  // 1. On va chercher la liste des tailles
+  // 1. On trouve les tailles permises par la race choisie
+  const idRace = localStorage.getItem("race");
+  const reponseRaces = await fetch("data/race.json");
+  const races = await reponseRaces.json();
+
+  let taillesPermises = [];
+  for (const race of races) {
+    if (race.id === idRace) {
+      taillesPermises = race.taillesPermises;
+    }
+  }
+
+  // 2. On va chercher la liste des tailles
   const reponse = await fetch("data/taille.json");
   const tailles = await reponse.json();
 
-  // 2. On fabrique une carte pour chaque taille
+  // 3. On fabrique une carte pour chaque taille
   for (const taille of tailles) {
+    // Si la race ne permet pas cette taille, on passe à la suivante
+    if (taillesPermises.includes(taille.id) === false) {
+      continue;
+    }
+
     // La carte
     const carte = document.createElement("div");
-    carte.className = "carte-choix";
 
     // La partie qu'on touche pour choisir
     const etiquette = document.createElement("label");
