@@ -13,6 +13,7 @@ const nomEnregistre = localStorage.getItem("nom");
 if (nomEnregistre !== null) {
   champNom.value = nomEnregistre;
 }
+
 // ----------------------------------- La race choisie ---------------------------------
 
 // Cette fonction trouve la race choisie et la RAPPORTE (avec return)
@@ -34,26 +35,17 @@ async function trouverRaceChoisie() {
   // 4. Si on arrive ici, aucune race n'a été trouvée
   return null;
 }
+
 // ----------------------------------- Le conseil pour le nom ---------------------------------
 
-async function afficherConseilNom() {
-  // 1. On lit le carnet : quelle race a été choisie ?
-  const idRace = localStorage.getItem("race");
+// Cette fonction reçoit la race (elle ne va plus la chercher)
+function afficherConseilNom(race) {
+  // On retient le nombre de mots minimum pour la vérification du « Suivant »
+  nomMotsMin = race.nomMotsMin;
 
-  // 2. On va chercher la liste des races
-  const reponse = await fetch("data/race.json");
-  const races = await reponse.json();
-
-  // 3. On cherche la bonne race, et on affiche son conseil s'il y en a un
-  for (const race of races) {
-    if (race.id === idRace) {
-      // On retient le nombre de mots minimum pour la vérification du « Suivant »
-      nomMotsMin = race.nomMotsMin;
-
-      if (race.conseilNom !== null) {
-        conseilNom.textContent = race.conseilNom;
-      }
-    }
+  // On affiche le conseil s'il y en a un
+  if (race.conseilNom !== null) {
+    conseilNom.textContent = race.conseilNom;
   }
 }
 
@@ -277,10 +269,9 @@ async function chargerSexes() {
 async function demarrer() {
   // On va chercher la race UNE seule fois
   const race = await trouverRaceChoisie();
-  console.log("Race trouvée :", race);
 
   // Pour l'instant, les fonctions travaillent encore comme avant
-  afficherConseilNom();
+  afficherConseilNom(race);
   chargerTailles();
   chargerSexes();
   chargerPoids();
