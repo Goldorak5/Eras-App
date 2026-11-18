@@ -13,7 +13,27 @@ const nomEnregistre = localStorage.getItem("nom");
 if (nomEnregistre !== null) {
   champNom.value = nomEnregistre;
 }
+// ----------------------------------- La race choisie ---------------------------------
 
+// Cette fonction trouve la race choisie et la RAPPORTE (avec return)
+async function trouverRaceChoisie() {
+  // 1. On lit le carnet : quelle race a été choisie ?
+  const idRace = localStorage.getItem("race");
+
+  // 2. On va chercher la liste des races
+  const reponse = await fetch("data/race.json");
+  const races = await reponse.json();
+
+  // 3. On cherche la bonne race, et on la rapporte
+  for (const race of races) {
+    if (race.id === idRace) {
+      return race;
+    }
+  }
+
+  // 4. Si on arrive ici, aucune race n'a été trouvée
+  return null;
+}
 // ----------------------------------- Le conseil pour le nom ---------------------------------
 
 async function afficherConseilNom() {
@@ -252,12 +272,22 @@ async function chargerSexes() {
     listeSexes.appendChild(carte);
   }
 }
-// On lance les fonctions
-afficherConseilNom();
-chargerTailles();
-chargerSexes();
-chargerPoids();
+// ----------------------------------- Le démarrage de la page ---------------------------------
 
+async function demarrer() {
+  // On va chercher la race UNE seule fois
+  const race = await trouverRaceChoisie();
+  console.log("Race trouvée :", race);
+
+  // Pour l'instant, les fonctions travaillent encore comme avant
+  afficherConseilNom();
+  chargerTailles();
+  chargerSexes();
+  chargerPoids();
+}
+
+// On lance le démarrage
+demarrer();
 // ----------------------------------- Le bouton « Suivant » ---------------------------------
 
 const formulaire = document.querySelector("form");
