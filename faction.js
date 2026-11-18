@@ -1,5 +1,6 @@
 // On lit la partie de l'adresse après le « ? » trouver adresse de la bonne description
 const parametres = new URLSearchParams(window.location.search);
+const factionDescription = document.getElementById("faction-description");
 
 // On prend la valeur du paramètre « id » (ex. "pseumalion")
 const idFaction = parametres.get("id");
@@ -19,6 +20,11 @@ async function afficherFaction() {
     if (faction.id === idFaction) {
       factionNom.textContent = faction.nom;
       factionResume.textContent = faction.resume;
+      if (faction.description === null) {
+        factionDescription.textContent = "Description à venir.";
+      } else {
+        factionDescription.textContent = faction.description;
+      }
     }
   }
 }

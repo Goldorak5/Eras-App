@@ -64,7 +64,8 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
 - **Leçon 14 (en cours, 18 novembre 2026)** : pages de description `race.html` + `race.js` (et `faction.html` + `faction.js`, faites seul par l'utilisateur sur le même modèle).
   - Principe retenu : un **choix** va dans `localStorage`, un « **montre-moi** » passe par l'adresse (`?id=...`, lu avec `URLSearchParams` et `.get("id")`), une page qui n'a besoin de rien = lien simple.
   - Étapes 1 à 3 ✅ : liens « Voir la description › » vers `race.html?id=` et `faction.html?id=` ; nom + résumé (classe `.texte`, Arial 18px) ; fonction `afficherPermis(idPermis, fichier, endroit)` avec `push` et `join(", ")` pour les tailles, poids, sexes permis ; règle du nom (`conseilNom` ou « Aucune règle particulière. »).
-  - Étape 4 (à faire) : étiquette `"description"` dans `race.json` (`null` en attendant le texte de l'ami → « Description à venir. »).
+  - Étape 4 ✅ (18 novembre 2026) : étiquette `"description"` dans `race.json` (texte de l'Humain écrit, `null` pour les autres → « Description à venir. ») ; paragraphes avec `\n\n` + `white-space: pre-line` ; classe `page-large` sur le `main` des pages de lecture (`race.html`, `faction.html`) : barre, `h1` et `.fiche` à 800px max. **Leçon 14 terminée.**
+  - À faire plus tard : `faction.json` et `faction.js` n'ont pas encore de `"description"` ; recevoir les descriptions des 5 autres races.
   - La fiche grandira section par section, vers la « Fiche de personnage » papier, empilée en une colonne : en-tête avec le sigle de la faction, niveaux, valeurs calculées, physiologie, ADN (7 couleurs de branches), identités, actions rapide et mineure.
 
 ### Le parcours de création voulu (décidé le 14 novembre 2026)
