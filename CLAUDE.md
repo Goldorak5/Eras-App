@@ -57,7 +57,9 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
   - Étapes 2 à 4 ✅ : champ du nom + conseil, cartes de taille, de poids et de sexe filtrées (`let`, `includes`, `continue`), choix unique coché d'avance (`length === 1`), bonus en vert (`.choix .bonus`).
   - Étape 5 ✅ : « Suivant » vérifie (nom vide, `trim`, `split(/\s+/)`, `nomMotsMin`, taille, poids, sexe) et enregistre les clés `nom`, `taille`, `poids`, `sexe`, puis va à la fiche.
   - Étape 6 ✅ : la fiche affiche les 6 choix ; fonction à paramètres `afficherChoix(cle, fichier, endroit)`.
-  - **Étape 7 (donnée, attendre le « check »)** : en revenant sur la page du personnage, nom pré-rempli et cartes cochées d'avance.
+  - Étape 7 ✅ : en revenant sur la page du personnage, nom pré-rempli et cartes cochées d'avance. **Leçon 13 terminée (17 novembre 2026).**
+  - Prochaine leçon possible : la page de description d'une race (`race.html?id=...`), ou lire `race.json` une seule fois avec `return`, ou l'ADN (attendre les règles de l'ami).
+  - **Décidé (17 novembre 2026) pour la description d'une race** : une page séparée `race.html` (lisible sur téléphone) remplie depuis `race.json` (résumé, description, tailles, poids et sexes permis, règle du nom) ; plus tard, quand le manuel PDF sera reçu, un lien « Lire dans le manuel (p. X) › » avec `#page=` et `"pageManuel"` dans le JSON (`#page=` marche sur ordinateur, mal sur iPhone et Android). Demander à l'ami une description courte de chaque race (pas encore prêt à commencer : l'utilisateur doit confirmer).
   - À faire plus tard : lire `race.json` une seule fois (avec `return`) au lieu de 4 fois dans `creation-personnage.js` ; résumés de `race.json` encore avec des fautes ; récapitulatif faction/race en haut de la page du personnage.
   - La page de description d'une race vient après.
   - La fiche grandira section par section, vers la « Fiche de personnage » papier, empilée en une colonne : en-tête avec le sigle de la faction, niveaux, valeurs calculées, physiologie, ADN (7 couleurs de branches), identités, actions rapide et mineure.
