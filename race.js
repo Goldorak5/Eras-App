@@ -7,6 +7,7 @@ const idRace = parametres.get("id");
 // On trouve les endroits de la page à remplir
 const raceNom = document.getElementById("race-nom");
 const raceResume = document.getElementById("race-resume");
+const raceDescription = document.getElementById("race-description");
 const raceTailles = document.getElementById("race-tailles");
 const racePoids = document.getElementById("race-poids");
 const raceSexes = document.getElementById("race-sexes");
@@ -46,6 +47,12 @@ async function afficherRace() {
     if (race.id === idRace) {
       raceNom.textContent = race.nom;
       raceResume.textContent = race.resume;
+      // La description complète (pas encore écrite pour toutes les races)
+      if (race.description === null) {
+        raceDescription.textContent = "Description à venir.";
+      } else {
+        raceDescription.textContent = race.description;
+      }
 
       // 3. Les listes permises (les noms viennent des autres fichiers)
       afficherPermis(race.taillesPermises, "data/taille.json", raceTailles);

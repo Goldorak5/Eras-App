@@ -61,7 +61,10 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
   - Prochaine leçon possible : la page de description d'une race (`race.html?id=...`), ou lire `race.json` une seule fois avec `return`, ou l'ADN (attendre les règles de l'ami).
   - **Décidé (17 novembre 2026) pour la description d'une race** : une page séparée `race.html` (lisible sur téléphone) remplie depuis `race.json` (résumé, description, tailles, poids et sexes permis, règle du nom) ; plus tard, quand le manuel PDF sera reçu, un lien « Lire dans le manuel (p. X) › » avec `#page=` et `"pageManuel"` dans le JSON (`#page=` marche sur ordinateur, mal sur iPhone et Android). Demander à l'ami une description courte de chaque race (pas encore prêt à commencer : l'utilisateur doit confirmer).
   - À faire plus tard : lire `race.json` une seule fois (avec `return`) au lieu de 4 fois dans `creation-personnage.js` ; résumés de `race.json` encore avec des fautes ; récapitulatif faction/race en haut de la page du personnage.
-  - La page de description d'une race vient après.
+- **Leçon 14 (en cours, 18 novembre 2026)** : pages de description `race.html` + `race.js` (et `faction.html` + `faction.js`, faites seul par l'utilisateur sur le même modèle).
+  - Principe retenu : un **choix** va dans `localStorage`, un « **montre-moi** » passe par l'adresse (`?id=...`, lu avec `URLSearchParams` et `.get("id")`), une page qui n'a besoin de rien = lien simple.
+  - Étapes 1 à 3 ✅ : liens « Voir la description › » vers `race.html?id=` et `faction.html?id=` ; nom + résumé (classe `.texte`, Arial 18px) ; fonction `afficherPermis(idPermis, fichier, endroit)` avec `push` et `join(", ")` pour les tailles, poids, sexes permis ; règle du nom (`conseilNom` ou « Aucune règle particulière. »).
+  - Étape 4 (à faire) : étiquette `"description"` dans `race.json` (`null` en attendant le texte de l'ami → « Description à venir. »).
   - La fiche grandira section par section, vers la « Fiche de personnage » papier, empilée en une colonne : en-tête avec le sigle de la faction, niveaux, valeurs calculées, physiologie, ADN (7 couleurs de branches), identités, actions rapide et mineure.
 
 ### Le parcours de création voulu (décidé le 14 novembre 2026)

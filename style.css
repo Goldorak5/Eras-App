@@ -261,4 +261,11 @@ h2 {
   font-family: Arial, sans-serif;
   font-size: 18px;
   line-height: 1.5;
+  white-space: pre-line;
+}
+/* Les pages de lecture peuvent être plus larges */
+.page-large .barre-etapes,
+.page-large h1,
+.page-large .fiche {
+  max-width: 800px;
 }
