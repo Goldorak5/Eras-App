@@ -45,7 +45,7 @@ async function chargerFactions() {
     // 7. Le lien vers la description
     const lien = document.createElement("a");
     lien.className = "lien-description";
-    lien.href = "#";
+    lien.href = "faction.html?id=" + faction.id;
     lien.textContent = "Voir la description ›";
 
     // On assemble : le bouton, le nom et le résumé vont dans l'étiquette
