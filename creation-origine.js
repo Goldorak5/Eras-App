@@ -2,6 +2,16 @@
 
 const listeGroupes = document.getElementById("liste-groupes");
 const raceOrigine = document.getElementById("race-origine");
+
+// Le formulaire et le message d'erreur
+const formulaire = document.querySelector("form");
+const messageErreur = document.getElementById("message-erreur");
+
+// Les groupes de la race (remplis plus bas, pour le bouton « Suivant »)
+let groupesOrigine = [];
+
+// L'origine déjà enregistrée ({} = rien encore)
+let origineEnregistree = {};
 // La liste des branches d'ADN (pour leurs vrais noms, remplie plus bas)
 let branchesAdn = [];
 
@@ -33,7 +43,14 @@ async function chargerOrigines() {
   // 4. On va chercher le fichier d'origines de cette race
   const reponseOrigines = await fetch(raceChoisie.origines);
   const groupes = await reponseOrigines.json();
+  // On garde les groupes pour le bouton « Suivant »
+  groupesOrigine = groupes;
 
+  // Une origine a-t-elle déjà été enregistrée ?
+  const texteOrigine = localStorage.getItem("origine");
+  if (texteOrigine !== null) {
+    origineEnregistree = JSON.parse(texteOrigine);
+  }
   // On va chercher les branches d'ADN, pour écrire leurs vrais noms
   const reponseAdn = await fetch("data/adn.json");
   branchesAdn = await reponseAdn.json();
@@ -82,6 +99,10 @@ function fabriquerCarte(groupe, option) {
   bouton.type = "radio";
   bouton.name = groupe.id;
   bouton.value = option.id;
+  // Si c'est l'option déjà choisie pour ce groupe, on la coche
+  if (origineEnregistree[groupe.id] === option.id) {
+    bouton.checked = true;
+  }
 
   const nom = document.createElement("strong");
   nom.textContent = option.nom;
@@ -133,6 +154,39 @@ function decrireOption(option) {
 
   return parties.join(", ");
 }
+
+// ----------------------------------- Le bouton « Suivant » ---------------------------------
+
+formulaire.addEventListener("submit", function (evenement) {
+  // On empêche la page de se recharger
+  evenement.preventDefault();
+
+  // 1. Un objet vide pour ranger un choix par groupe
+  const origine = {};
+
+  // 2. On vérifie chaque groupe, un par un
+  for (const groupe of groupesOrigine) {
+    // On cherche le bouton coché DE CE GROUPE
+    const choix = document.querySelector(
+      'input[name="' + groupe.id + '"]:checked',
+    );
+
+    // Rien de coché dans ce groupe : on arrête et on le dit
+    if (choix === null) {
+      messageErreur.textContent = "Faire un choix pour « " + groupe.nom + " ».";
+      return;
+    }
+
+    // Sinon, on range l'option sous l'id du groupe
+    origine[groupe.id] = choix.value;
+  }
+
+  // 3. Tout est choisi : on écrit l'origine dans le carnet
+  localStorage.setItem("origine", JSON.stringify(origine));
+
+  // 4. Et on passe à la création du personnage
+  window.location.href = "creation-personnage.html";
+});
 // ----------------------------------- Le démarrage ---------------------------------
 
 chargerOrigines();
