@@ -29,7 +29,7 @@ async function chargerBranches() {
   // On garde la liste pour le bouton « Suivant »
   branchesAdn = branches;
 
-  //regarder si une branche dadn est deja sauvgardée dans le carnet
+  // On regarde si un ADN est déjà sauvegardé dans le carnet.
   const texteAdn = localStorage.getItem("adn");
   let adnEnregistre = null;
   if (texteAdn !== null) {
@@ -86,6 +86,14 @@ async function chargerBranches() {
   if (adnEnregistre !== null) {
     champsResultats.hidden = true;
     boutonConfirmer.hidden = true;
+  } else {
+    // Pas encore d'ADN placé : des résultats ont-ils déjà été confirmés ?
+    const texteResultats = localStorage.getItem("adnResultats");
+    if (texteResultats !== null) {
+      champsResultats.hidden = true;
+      boutonConfirmer.hidden = true;
+      fabriquerJetons(JSON.parse(texteResultats));
+    }
   }
 }
 
@@ -174,6 +182,9 @@ boutonConfirmer.addEventListener("click", function () {
   erreurResultats.textContent = "";
   champsResultats.hidden = true;
   boutonConfirmer.hidden = true;
+
+  // On enregistre tout de suite les totaux : ils ne pourront plus changer
+  localStorage.setItem("adnResultats", JSON.stringify(resultats));
 
   // 5. On fabrique les jetons
   fabriquerJetons(resultats);
