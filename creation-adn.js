@@ -3,16 +3,21 @@
 const listeAdn = document.getElementById("liste-adn");
 const consigneAdn = document.getElementById("consigne-adn");
 const champsResultats = document.getElementById("champs-resultats");
-const erreurResultats = document.getElementById("erreur-resultats"); // NOUVEAU
-const boutonConfirmer = document.getElementById("bouton-confirmer"); // NOUVEAU
-const jetons = document.getElementById("jetons"); // NOUVEAU
+const erreurResultats = document.getElementById("erreur-resultats");
+const boutonConfirmer = document.getElementById("bouton-confirmer");
+const jetons = document.getElementById("jetons");
+const formulaire = document.querySelector("form");
+const messageErreur = document.getElementById("message-erreur");
 
-// NOUVEAU : les limites des totaux (remplies quand on lit regle.json)
+// Les limites des totaux (remplies quand on lit regle.json)
 let adnMin = 0;
 let adnMax = 0;
 
 // Le jeton que le joueur a « en main » (null = aucun)
 let jetonEnMain = null;
+
+// La liste des branches (remplie quand on lit adn.json)
+let branchesAdn = [];
 
 // ----------------------------------- Les cartes des branches ---------------------------------
 
@@ -21,6 +26,8 @@ async function chargerBranches() {
   // 1. On va chercher la liste des branches
   const reponse = await fetch("data/adn.json");
   const branches = await reponse.json();
+  // On garde la liste pour le bouton « Suivant »
+  branchesAdn = branches;
 
   // 2. On fabrique une carte pour chaque branche
   for (const branche of branches) {
@@ -83,7 +90,7 @@ async function afficherConsigne() {
     regles.adnMin +
     " doit être relancé.";
 
-  // NOUVEAU : on retient les limites pour la vérification
+  // on retient les limites pour la vérification
   adnMin = regles.adnMin;
   adnMax = regles.adnMax;
 
@@ -153,7 +160,7 @@ boutonConfirmer.addEventListener("click", function () {
   fabriquerJetons(resultats);
 });
 
-// ----------------------------------- NOUVEAU : les jetons ---------------------------------
+// -----------------------------------  les jetons ---------------------------------
 
 // Cette fonction fabrique un jeton pour chaque total(fabriquerjetons au pluriel)
 // resultats : la liste des totaux (ex. [21, 15, 18, ...])
@@ -226,6 +233,37 @@ function toucherBranche(caseAdn, modAdn) {
   jetonEnMain.remove();
   jetonEnMain = null;
 }
+
+// ----------------------------------- Le bouton « Suivant » ---------------------------------
+
+formulaire.addEventListener("submit", function (evenement) {
+  // On empêche la page de se recharger
+  evenement.preventDefault();
+
+  // 1. Un objet vide, pour ranger l'ADN de chaque branche
+  const adn = {};
+
+  // 2. On vérifie chaque branche, une par une
+  for (const branche of branchesAdn) {
+    const caseAdn = document.getElementById("case-" + branche.id);
+
+    // Si la case est vide, on arrête et on affiche un message
+    if (caseAdn.textContent === "") {
+      messageErreur.textContent =
+        "Placer un résultat dans la " + branche.nom + ".";
+      return;
+    }
+
+    // Sinon, on range le nombre sous l'id de la branche
+    adn[branche.id] = Number(caseAdn.textContent);
+  }
+
+  // 3. Tout est placé : on écrit l'ADN dans le carnet
+  localStorage.setItem("adn", JSON.stringify(adn));
+
+  // 4. Et on va voir la fiche
+  window.location.href = "fiche.html";
+});
 // ----------------------------------- Le démarrage ---------------------------------
 
 chargerBranches();
