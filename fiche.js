@@ -63,20 +63,36 @@ async function afficherAdn() {
   if (texteAdn === null) {
     return;
   }
-
-  // 2. On retransforme le texte en objet
   const adn = JSON.parse(texteAdn);
 
-  // 3. On va chercher les branches (noms et couleurs)
+  // 2. Les points distribués (ex. les 5 de l'Humain), ou un sac vide
+  const textePoints = localStorage.getItem("pointsRace");
+  let pointsRace = {};
+  if (textePoints !== null) {
+    pointsRace = JSON.parse(textePoints);
+  }
+
+  // 3. Les bonus fixes de la race et de l'origine (l'outil partagé)
+  const bonus = await calculerBonusRace();
+
+  // 4. On va chercher les branches (noms et couleurs)
   const reponse = await fetch("data/adn.json");
   const branches = await reponse.json();
 
-  // 4. On efface « À lancer »
+  // 5. On efface « À lancer »
   ficheAdn.textContent = "";
 
-  // 5. Une ligne par branche
+  // 6. Une ligne par branche
   for (const branche of branches) {
-    const valeur = adn[branche.id];
+    // Les 3 catégories (0 si la branche n'a rien)
+    const des = adn[branche.id];
+    const distribues = pointsRace[branche.id] || 0;
+    const bonusBranche = bonus[branche.id] || 0;
+    const total = des + distribues + bonusBranche;
+
+    // Le bloc : la ligne, puis le détail en dessous
+    const bloc = document.createElement("div");
+    bloc.className = "branche-bloc";
 
     const ligne = document.createElement("div");
     ligne.className = "branche-fiche";
@@ -89,17 +105,29 @@ async function afficherAdn() {
     nomBranche.textContent = branche.nom;
 
     const chiffre = document.createElement("strong");
-    chiffre.textContent = valeur;
+    chiffre.textContent = total;
 
     const mod = document.createElement("span");
     mod.className = "mod-adn";
-    mod.textContent = "Mod. " + Math.floor(valeur / 10);
+    mod.textContent = "Mod. " + Math.floor(total / 10);
+
+    const detail = document.createElement("span");
+    detail.className = "detail-adn";
+    detail.textContent =
+      "Dés " +
+      des +
+      " · Distribués +" +
+      distribues +
+      " · Bonus +" +
+      bonusBranche;
 
     ligne.appendChild(boule);
     ligne.appendChild(nomBranche);
     ligne.appendChild(chiffre);
     ligne.appendChild(mod);
-    ficheAdn.appendChild(ligne);
+    bloc.appendChild(ligne);
+    bloc.appendChild(detail);
+    ficheAdn.appendChild(bloc);
   }
 }
 
