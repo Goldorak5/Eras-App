@@ -1,0 +1,71 @@
+[
+  {
+    "id": "armure",
+    "nom": "Armure",
+    "description": "ADN Robustesse + mod. Robustesse.",
+    "calcul": [
+      { "source": "adn", "branche": "robustesse" },
+      { "source": "mod", "branche": "robustesse" }
+    ]
+  },
+  {
+    "id": "vitalite",
+    "nom": "Vitalité",
+    "description": "ADN Vitalité + mod. Vitalité.",
+    "calcul": [
+      { "source": "adn", "branche": "vitalite" },
+      { "source": "mod", "branche": "vitalite" }
+    ]
+  },
+  {
+    "id": "regen",
+    "nom": "Régénération",
+    "description": "Vitalité regagnée au début de son tour.",
+    "calcul": [{ "source": "mod", "branche": "vitalite" }]
+  },
+  {
+    "id": "dura",
+    "nom": "Durabilité",
+    "description": "Points pour bloquer.",
+    "calcul": [{ "source": "mod", "branche": "robustesse" }]
+  },
+  {
+    "id": "res",
+    "nom": "Résistance",
+    "description": "Mod. Robustesse + RES de la catégorie de poids.",
+    "calcul": [
+      { "source": "mod", "branche": "robustesse" },
+      { "source": "poids", "etiquette": "res" }
+    ]
+  },
+  {
+    "id": "dmg",
+    "nom": "Dommages de force",
+    "description": "Mod. Force × 2.",
+    "calcul": [{ "source": "mod", "branche": "force", "fois": 2 }]
+  },
+  {
+    "id": "jdc",
+    "nom": "Jeton de connaissance",
+    "description": "Questions au DM par tour.",
+    "calcul": [{ "source": "mod", "branche": "logique" }]
+  },
+  {
+    "id": "pm",
+    "nom": "Points de Mouvement",
+    "description": "Points de mouvement, selon la catégorie de poids.",
+    "calcul": [{ "source": "poids", "etiquette": "pm" }]
+  },
+  {
+    "id": "etendue",
+    "nom": "Étendue",
+    "description": "Selon la taille.",
+    "calcul": [{ "source": "taille", "etiquette": "etendu" }]
+  },
+  {
+    "id": "acro",
+    "nom": "Acrobatie",
+    "description": "Acrobatie, selon la taille.",
+    "calcul": [{ "source": "taille", "etiquette": "acrobatie" }]
+  }
+]
