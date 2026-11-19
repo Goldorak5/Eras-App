@@ -447,3 +447,9 @@ h2 {
   font-size: 14px;
   color: #c9c3cf;
 }
+/* ----- Les valeurs calculées sur la fiche ----- */
+.detail-valeur {
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  color: #c9c3cf;
+}

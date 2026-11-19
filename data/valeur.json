@@ -53,8 +53,11 @@
   {
     "id": "pm",
     "nom": "Points de mouvement",
-    "description": "Points de mouvement, selon la catégorie de poids.",
-    "calcul": [{ "source": "poids", "etiquette": "pm" }]
+    "description": "PM de la catégorie de poids + mod. Vitesse.",
+    "calcul": [
+      { "source": "poids", "etiquette": "pm" },
+      { "source": "mod", "branche": "vitesse" }
+    ]
   },
   {
     "id": "etendue",

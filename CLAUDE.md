@@ -158,7 +158,7 @@ La fiche contient aussi :
 | Res | mod. Robustesse + RES de la catégorie de poids |
 | DMG | mod. Force × 2 |
 | JDC | mod. Logique (questions au DM par tour) |
-| PM | selon la catégorie de poids |
+| PM | PM de la catégorie de poids + mod. Vitesse (précisé le 19 novembre 2026) |
 | Étendue, Acro | selon la taille |
 
 **Charges de succès** : 3 cases par branche. À 3 jets réussis dans une branche, on ajoute 3 × l'ADN de cette branche à l'expérience scénaristique, puis on efface les charges.
