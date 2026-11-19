@@ -29,6 +29,13 @@ async function chargerBranches() {
   // On garde la liste pour le bouton « Suivant »
   branchesAdn = branches;
 
+  //regarder si une branche dadn est deja sauvgardée dans le carnet
+  const texteAdn = localStorage.getItem("adn");
+  let adnEnregistre = null;
+  if (texteAdn !== null) {
+    adnEnregistre = JSON.parse(texteAdn);
+  }
+
   // 2. On fabrique une carte pour chaque branche
   for (const branche of branches) {
     // La carte
@@ -55,6 +62,13 @@ async function chargerBranches() {
     const modAdn = document.createElement("span");
     modAdn.className = "mod-adn";
 
+    // Si un ADN est enregistré, on remet son nombre dans la case
+    if (adnEnregistre !== null) {
+      const valeur = adnEnregistre[branche.id];
+      caseAdn.textContent = valeur;
+      modAdn.textContent = "Mod. " + Math.floor(valeur / 10);
+    }
+
     // Quand on touche la carte, on pose (ou on rend) un jeton
     carte.addEventListener("click", function () {
       toucherBranche(caseAdn, modAdn);
@@ -67,6 +81,11 @@ async function chargerBranches() {
     entete.appendChild(caseAdn);
     carte.appendChild(entete);
     listeAdn.appendChild(carte);
+  }
+  // Si l'ADN est déjà placé, plus besoin d'écrire les résultats
+  if (adnEnregistre !== null) {
+    champsResultats.hidden = true;
+    boutonConfirmer.hidden = true;
   }
 }
 

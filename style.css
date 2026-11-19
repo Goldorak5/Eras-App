@@ -368,3 +368,20 @@ h2 {
   font-size: 16px;
   color: #29f745;
 }
+/* ----- L'ADN sur la fiche ----- */
+.adn-fiche {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.branche-fiche {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+}
+
+.branche-fiche strong {
+  margin-left: auto;
+}

@@ -5,6 +5,7 @@ const ficheNom = document.getElementById("fiche-nom");
 const ficheTaille = document.getElementById("fiche-taille");
 const fichePoids = document.getElementById("fiche-poids");
 const ficheSexe = document.getElementById("fiche-sexe");
+const ficheAdn = document.getElementById("fiche-adn");
 
 // ----------------------------------- La faction (avec son sigle) ---------------------------------
 
@@ -52,7 +53,53 @@ const nom = localStorage.getItem("nom");
 if (nom !== null) {
   ficheNom.textContent = nom;
 }
+// ----------------------------------- L'ADN ---------------------------------
 
+async function afficherAdn() {
+  // 1. On lit le carnet : l'ADN a-t-il été enregistré ?
+  const texteAdn = localStorage.getItem("adn");
+  if (texteAdn === null) {
+    return;
+  }
+
+  // 2. On retransforme le texte en objet
+  const adn = JSON.parse(texteAdn);
+
+  // 3. On va chercher les branches (noms et couleurs)
+  const reponse = await fetch("data/adn.json");
+  const branches = await reponse.json();
+
+  // 4. On efface « À lancer »
+  ficheAdn.textContent = "";
+
+  // 5. Une ligne par branche
+  for (const branche of branches) {
+    const valeur = adn[branche.id];
+
+    const ligne = document.createElement("div");
+    ligne.className = "branche-fiche";
+
+    const boule = document.createElement("span");
+    boule.className = "boule";
+    boule.style.backgroundColor = branche.couleur;
+
+    const nomBranche = document.createElement("span");
+    nomBranche.textContent = branche.nom;
+
+    const chiffre = document.createElement("strong");
+    chiffre.textContent = valeur;
+
+    const mod = document.createElement("span");
+    mod.className = "mod-adn";
+    mod.textContent = "Mod. " + Math.floor(valeur / 10);
+
+    ligne.appendChild(boule);
+    ligne.appendChild(nomBranche);
+    ligne.appendChild(chiffre);
+    ligne.appendChild(mod);
+    ficheAdn.appendChild(ligne);
+  }
+}
 // ----------------------------------- On remplit la fiche ---------------------------------
 
 afficherFaction();
@@ -60,3 +107,4 @@ afficherChoix("race", "data/race.json", ficheRace);
 afficherChoix("taille", "data/taille.json", ficheTaille);
 afficherChoix("poids", "data/poids.json", fichePoids);
 afficherChoix("sexe", "data/sexe.json", ficheSexe);
+afficherAdn();
