@@ -18,7 +18,16 @@ let jetonEnMain = null;
 
 // La liste des branches (remplie quand on lit adn.json)
 let branchesAdn = [];
+// La boîte des points de race
+const boitePoints = document.getElementById("boite-points");
+const pointsRestants = document.getElementById("points-restants");
+const listePoints = document.getElementById("liste-points");
 
+// Combien de points la race donne à distribuer (0 = aucun)
+let pointsADistribuer = 0;
+
+// Les points placés dans chaque branche (ex. { force: 2, vitesse: 3, ... })
+let pointsRace = {};
 // ----------------------------------- Les cartes des branches ---------------------------------
 
 // Cette fonction fabrique une carte pour chaque branche d'ADN
@@ -140,7 +149,7 @@ function fabriquerChampsResultats(nombre) {
   }
 }
 
-// ----------------------------------- NOUVEAU : le bouton « Confirmer » ---------------------------------
+// -----------------------------------  le bouton « Confirmer » ---------------------------------
 
 boutonConfirmer.addEventListener("click", function () {
   // 1. On trouve TOUS les champs des résultats
@@ -264,6 +273,123 @@ function toucherBranche(caseAdn, modAdn) {
   jetonEnMain = null;
 }
 
+// ----------------------------------- Les points de race ---------------------------------
+
+// Cette fonction montre la boîte des points, si la race en donne
+async function chargerPointsRace() {
+  // 1. On cherche la race choisie
+  const idRace = localStorage.getItem("race");
+  const reponse = await fetch("data/race.json");
+  const races = await reponse.json();
+
+  let raceChoisie = null;
+  for (const race of races) {
+    if (race.id === idRace) {
+      raceChoisie = race;
+    }
+  }
+
+  // 2. Pas de race, ou aucun point à distribuer : la boîte reste cachée
+  if (raceChoisie === null || raceChoisie.adnADistribuer === 0) {
+    return;
+  }
+  pointsADistribuer = raceChoisie.adnADistribuer;
+
+  // 3. Une ligne par branche
+  const reponseAdn = await fetch("data/adn.json");
+  const branches = await reponseAdn.json();
+  for (const branche of branches) {
+    fabriquerLignePoints(branche);
+  }
+
+  // 4. On écrit le compteur et on montre la boîte
+  afficherRestants();
+  boitePoints.hidden = false;
+}
+
+// Cette fonction fabrique la ligne d'une branche : boule, nom, −, chiffre, +
+function fabriquerLignePoints(branche) {
+  // Au départ, 0 point dans cette branche
+  pointsRace[branche.id] = 0;
+
+  const ligne = document.createElement("div");
+  ligne.className = "ligne-points";
+
+  const boule = document.createElement("span");
+  boule.className = "boule";
+  boule.style.backgroundColor = branche.couleur;
+
+  const nom = document.createElement("span");
+  nom.className = "nom-branche";
+  nom.textContent = branche.nom;
+
+  const moins = document.createElement("button");
+  moins.type = "button";
+  moins.className = "bouton-points";
+  moins.textContent = "−";
+
+  const valeur = document.createElement("strong");
+  valeur.textContent = "+0";
+
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.className = "bouton-points";
+  plus.textContent = "+";
+
+  // Toucher − enlève un point, toucher + en ajoute un
+  moins.addEventListener("click", function () {
+    changerPoints(branche.id, -1, valeur);
+  });
+  plus.addEventListener("click", function () {
+    changerPoints(branche.id, 1, valeur);
+  });
+
+  ligne.appendChild(boule);
+  ligne.appendChild(nom);
+  ligne.appendChild(moins);
+  ligne.appendChild(valeur);
+  ligne.appendChild(plus);
+  listePoints.appendChild(ligne);
+}
+
+// Cette fonction ajoute ou enlève un point dans une branche
+// idBranche : la branche touchée (ex. "force")
+// changement : 1 pour ajouter, -1 pour enlever
+// valeur : le chiffre affiché à mettre à jour
+function changerPoints(idBranche, changement, valeur) {
+  const nouveau = pointsRace[idBranche] + changement;
+
+  // On ne descend jamais sous 0
+  if (nouveau < 0) {
+    return;
+  }
+
+  // On n'ajoute pas s'il ne reste plus de points
+  if (changement === 1 && totalPoints() === pointsADistribuer) {
+    return;
+  }
+
+  pointsRace[idBranche] = nouveau;
+  valeur.textContent = "+" + nouveau;
+  afficherRestants();
+}
+
+// Cette fonction additionne tous les points placés
+function totalPoints() {
+  let total = 0;
+  for (const idBranche in pointsRace) {
+    total = total + pointsRace[idBranche];
+  }
+  return total;
+}
+
+// Cette fonction écrit combien de points il reste
+function afficherRestants() {
+  const restants = pointsADistribuer - totalPoints();
+  pointsRestants.textContent =
+    "Points à distribuer : " + restants + " sur " + pointsADistribuer + ".";
+}
+
 // ----------------------------------- Le bouton « Suivant » ---------------------------------
 
 formulaire.addEventListener("submit", function (evenement) {
@@ -298,3 +424,4 @@ formulaire.addEventListener("submit", function (evenement) {
 
 chargerBranches();
 afficherConsigne();
+chargerPointsRace();

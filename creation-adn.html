@@ -35,6 +35,12 @@
       <form class="liste-choix">
         <!-- Les cartes des 7 branches, fabriquées par JavaScript -->
         <div id="liste-adn" class="liste-choix"></div>
+        <!-- Les points donnés par la race (ex. l'Humain), cachés si aucun -->
+        <section id="boite-points" class="boite-resultats" hidden>
+          <h2>Points de race</h2>
+          <p id="points-restants" class="conseil"></p>
+          <div id="liste-points" class="liste-points"></div>
+        </section>
 
         <p id="message-erreur" class="erreur"></p>
         <button type="submit">Suivant</button>

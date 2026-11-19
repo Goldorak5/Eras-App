@@ -401,3 +401,35 @@ h2 {
   font-size: 16px;
   color: #29f745;
 }
+/* ----- Les points de race (page de l'ADN) ----- */
+.liste-points {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ligne-points {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+}
+
+.ligne-points .nom-branche {
+  flex: 1;
+}
+
+.ligne-points strong {
+  min-width: 40px;
+  text-align: center;
+  font-weight: normal;
+}
+
+.bouton-points {
+  align-self: auto;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 30px;
+}
