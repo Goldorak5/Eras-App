@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choisir une origine – Eras Collision</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="ecran">
+      <!-- La barre du haut : l'étape et le lien vers la fiche -->
+      <div class="barre-etapes">
+        <span>Étape 2 : Origine</span>
+        <a href="fiche.html">Ma fiche ›</a>
+      </div>
+
+      <h1>Choisir une origine</h1>
+      <p id="race-origine" class="conseil"></p>
+
+      <form class="liste-choix">
+        <!-- Les groupes de cartes, fabriqués par JavaScript -->
+        <div id="liste-groupes" class="liste-choix"></div>
+
+        <p id="message-erreur" class="erreur"></p>
+        <button type="submit">Suivant</button>
+
+        <a href="creation-race.html">‹ Retour aux choix de race</a>
+      </form>
+
+      <a href="accueil.html">Retour à l'accueil</a>
+    </main>
+    <script src="creation-origine.js"></script>
+  </body>
+</html>

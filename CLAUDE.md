@@ -187,7 +187,7 @@ La fiche contient aussi :
   - Membre inférieur (2 jambes) : Jambe bio-organique (+3 Vitalité), Échasse fibreuse de carbone (+3 Vitesse), Jambière blindée de tungstène (+3 Robustesse).
   - Dispositif dorsal : Détecteur de mouvement (identité Garde), Bouclier énergétique (identité Incassable), Système aimanté AHBAB (identité Initiative).
   - Composite : langagier (identité Polyglotte), de développement social (identité Tandem), de médiation (1 point de compétence dans la profession Politicien).
-  - **Confirmé** : le bonus des bras et des jambes compte **2 fois** (Bras de carbone = +4 Dextérité, Jambe bio-organique = +6 Vitalité). Dans le JSON, écrire directement le total (le code ne multiplie pas).
+  - **Corrigé (19 novembre 2026)** : le Replion choisit **bras gauche, bras droit, jambe gauche, jambe droite séparément** (4 groupes, peuvent être différents) ; chaque pièce donne son bonus écrit (+2 par bras, +3 par jambe). Remplace l'ancien « compte 2 fois ».
 - **Décidé** : la sous-catégorie (lignée du Pseumalion, pièces du Replion, dieu du Diem) se choisit sur une **page après la race** (`creation-origine.html`, une seule page modèle), sautée pour les races sans sous-choix.
 - **Décidé : l'ADN en 3 catégories + total** (fiche : Dés | Distribués | Bonus | Total, par branche) :
   - **Dés** : résultats bruts placés (clé `"adn"`, déjà fait).
@@ -196,6 +196,10 @@ La fiche contient aussi :
   - Changer de race : au « Suivant » de la race, si la race est différente de l'ancienne, `removeItem("pointsRace")` et `removeItem("origine")`.
 - **Leçon 17 (en cours, 19 novembre 2026) : les bonus de race.** Plan : (1) `race.json` ; (2) les 3 fichiers d'origines ; (3) page `creation-origine.html` ; (4) « Suivant » de la race vers l'origine ou le personnage, et effacer `pointsRace`/`origine` si la race change ; (5) l'origine sur la fiche ; (6) l'Humain distribue ses 5 points sur la page de l'ADN ; (7) la fiche affiche Dés | Distribués | Bonus | Total.
   - Étape 1 ✅ : chaque race de `race.json` a `"adnADistribuer"` (5 pour l'Humain, 0 sinon), `"bonusAdn"` (`{}` = aucun ; Lunestrien `{"vitesse":3}`, Stellarien `{"dexterite":3}`) et `"origines"` (`null`, ou `"data/origine-diem.json"`, `-pseumalion`, `-replion`).
+  - Étape 2 ✅ : `data/origine-pseumalion.json` (groupe `lignee`), `origine-diem.json` (groupe `dieu`, 8 dieux, bonus `{}` en attente), `origine-replion.json` (5 groupes). Forme : liste de groupes `{id, nom, options: [...]}`, chaque option `{id, nom, bonusAdn, identitesDonnees, pointsProfession}`. 
+  - Étape 3A ✅ : `creation-origine.html` + `creation-origine.js` (`chargerOrigines`, `fabriquerGroupe(groupe)`, `fabriquerCarte(groupe, option)` avec `return carte`, `bouton.name = groupe.id` = un choix par groupe) ; sans origines → `window.location.replace("creation-personnage.html")`.
+  - Étape 4 ✅ (faite avant 3B) : le « Suivant » de la race va toujours à `creation-origine.html` (elle fait le tri) et, si la race change, `removeItem("origine")` et `removeItem("pointsRace")`.
+  - En cours : séparer bras gauche/droit et jambe gauche/droite dans `origine-replion.json`. **Ensuite : 3B** (le bonus écrit sous chaque carte), **3C** (« Suivant » enregistre `"origine"`).
 - **Identités réservées** (ex. propres à une lignée de Pseumalion, liste pas encore reçue) : à faire à l'étape des identités, **du côté de l'identité** dans un futur `data/identite.json` (ex. `"reserveeA": ["felin"]`, des `id` de race ou d'origine ; `[]` = tout le monde). Ne pas confondre avec `identitesDonnees` (gratuites, données automatiquement).
 - Diem Ancestra : descendant d'un dieu grec (Eras Collision 3.0 : Zeus, Hadès, Héphaïstos ?, Poséidon, Arès, Apollon, Dionysos, Artémis, Athéna ; l'utilisateur dit 7) ; bonus à décider par l'ami.
 

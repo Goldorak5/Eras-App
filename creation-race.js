@@ -106,9 +106,17 @@ formulaire.addEventListener("submit", function (evenement) {
     // Aucune race n'est choisie
     messageErreur.textContent = "Choisir une race.";
   } else {
+    // Si le joueur change de race, les choix liés à l'ancienne race ne valent plus
+    const ancienneRace = localStorage.getItem("race");
+    if (choix.value !== ancienneRace) {
+      localStorage.removeItem("origine");
+      localStorage.removeItem("pointsRace");
+    }
+
     // On écrit la race dans le carnet du navigateur
     localStorage.setItem("race", choix.value);
-    // Pour l'instant, on va voir la fiche (la page de l'étape 3 n'existe pas encore)
-    window.location.href = "creation-personnage.html";
+
+    // La page Origine décide : elle s'affiche, ou elle passe au personnage
+    window.location.href = "creation-origine.html";
   }
 });

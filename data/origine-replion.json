@@ -27,54 +27,108 @@
     ]
   },
   {
-    "id": "membre-superieur",
-    "nom": "Membre supérieur (2 bras)",
+    "id": "bras-gauche",
+    "nom": "Bras gauche",
     "options": [
       {
         "id": "polycarbonate",
         "nom": "Bras mécanique de polycarbonate",
-        "bonusAdn": { "force": 4 },
+        "bonusAdn": { "force": 2 },
         "identitesDonnees": [],
         "pointsProfession": {}
       },
       {
         "id": "carbone",
         "nom": "Bras de carbone",
-        "bonusAdn": { "dexterite": 4 },
+        "bonusAdn": { "dexterite": 2 },
         "identitesDonnees": [],
         "pointsProfession": {}
       },
       {
         "id": "phenol",
         "nom": "Bras Phénol",
-        "bonusAdn": { "precision": 4 },
+        "bonusAdn": { "precision": 2 },
         "identitesDonnees": [],
         "pointsProfession": {}
       }
     ]
   },
   {
-    "id": "membre-inferieur",
-    "nom": "Membre inférieur (2 jambes)",
+    "id": "bras-droit",
+    "nom": "Bras droit",
+    "options": [
+      {
+        "id": "polycarbonate",
+        "nom": "Bras mécanique de polycarbonate",
+        "bonusAdn": { "force": 2 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "carbone",
+        "nom": "Bras de carbone",
+        "bonusAdn": { "dexterite": 2 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "phenol",
+        "nom": "Bras Phénol",
+        "bonusAdn": { "precision": 2 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      }
+    ]
+  },
+  {
+    "id": "jambe-gauche",
+    "nom": "Jambe gauche",
     "options": [
       {
         "id": "bio-organique",
         "nom": "Jambe bio-organique",
-        "bonusAdn": { "vitalite": 6 },
+        "bonusAdn": { "vitalite": 3 },
         "identitesDonnees": [],
         "pointsProfession": {}
       },
       {
         "id": "echasse-carbone",
         "nom": "Échasse fibreuse de carbone",
-        "bonusAdn": { "vitesse": 6 },
+        "bonusAdn": { "vitesse": 3 },
         "identitesDonnees": [],
         "pointsProfession": {}
       },
       {
         "id": "tungstene",
         "nom": "Jambière blindée de tungstène",
-        "bonusAdn": { "robustesse": 6 },
+        "bonusAdn": { "robustesse": 3 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      }
+    ]
+  },
+  {
+    "id": "jambe-droite",
+    "nom": "Jambe droite",
+    "options": [
+      {
+        "id": "bio-organique",
+        "nom": "Jambe bio-organique",
+        "bonusAdn": { "vitalite": 3 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "echasse-carbone",
+        "nom": "Échasse fibreuse de carbone",
+        "bonusAdn": { "vitesse": 3 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "tungstene",
+        "nom": "Jambière blindée de tungstène",
+        "bonusAdn": { "robustesse": 3 },
         "identitesDonnees": [],
         "pointsProfession": {}
       }
