@@ -110,7 +110,7 @@ function fabriquerCarte(groupe, option) {
   // Ce que donne cette option, en vert
   const bonus = document.createElement("span");
   bonus.className = "bonus";
-  bonus.textContent = decrireOption(option);
+  bonus.textContent = decrireOption(option, branchesAdn);
 
   etiquette.appendChild(bouton);
   etiquette.appendChild(nom);
@@ -119,40 +119,6 @@ function fabriquerCarte(groupe, option) {
 
   // On rapporte la carte à celui qui l'a demandée
   return carte;
-}
-
-// ----------------------------------- Ce que donne une option ---------------------------------
-
-// option : l'article à décrire (ex. « Félin »)
-// Rapporte un texte comme « +3 Dextérité, +3 Vitesse »
-function decrireOption(option) {
-  const parties = [];
-
-  // 1. Les bonus d'ADN, dans l'ordre des branches
-  for (const branche of branchesAdn) {
-    const points = option.bonusAdn[branche.id];
-    if (points !== undefined) {
-      parties.push("+" + points + " " + branche.nom);
-    }
-  }
-
-  // 2. Les identités données
-  for (const identite of option.identitesDonnees) {
-    parties.push("Identité : " + identite);
-  }
-
-  // 3. Les points de profession
-  for (const idProfession in option.pointsProfession) {
-    const points = option.pointsProfession[idProfession];
-    parties.push("+" + points + " point de profession : " + idProfession);
-  }
-
-  // 4. Rien du tout ? (ex. les dieux, en attendant les règles)
-  if (parties.length === 0) {
-    return "Bonus à venir.";
-  }
-
-  return parties.join(", ");
 }
 
 // ----------------------------------- Le bouton « Suivant » ---------------------------------
