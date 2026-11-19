@@ -1,0 +1,29 @@
+[
+  {
+    "id": "lignee",
+    "nom": "Lignée",
+    "options": [
+      {
+        "id": "felin",
+        "nom": "Félin",
+        "bonusAdn": { "dexterite": 3, "vitesse": 3 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "ruminant",
+        "nom": "Ruminant",
+        "bonusAdn": { "force": 3, "robustesse": 3 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "volatile",
+        "nom": "Volatile",
+        "bonusAdn": { "precision": 3, "logique": 3 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      }
+    ]
+  }
+]

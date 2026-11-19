@@ -194,6 +194,9 @@ La fiche contient aussi :
   - **Points distribués** : choisis par le joueur, rangés **par source** pour pouvoir en effacer une seule : clé `"pointsRace"` (les +5 de l'Humain), plus tard les niveaux (+3 scénaristique, +3 combat, etc.).
   - **Bonus** : fixes, **jamais enregistrés, toujours recalculés** depuis le JSON (race, origine) ; plus tard armes et bonus donnés par le DM.
   - Changer de race : au « Suivant » de la race, si la race est différente de l'ancienne, `removeItem("pointsRace")` et `removeItem("origine")`.
+- **Leçon 17 (en cours, 19 novembre 2026) : les bonus de race.** Plan : (1) `race.json` ; (2) les 3 fichiers d'origines ; (3) page `creation-origine.html` ; (4) « Suivant » de la race vers l'origine ou le personnage, et effacer `pointsRace`/`origine` si la race change ; (5) l'origine sur la fiche ; (6) l'Humain distribue ses 5 points sur la page de l'ADN ; (7) la fiche affiche Dés | Distribués | Bonus | Total.
+  - Étape 1 ✅ : chaque race de `race.json` a `"adnADistribuer"` (5 pour l'Humain, 0 sinon), `"bonusAdn"` (`{}` = aucun ; Lunestrien `{"vitesse":3}`, Stellarien `{"dexterite":3}`) et `"origines"` (`null`, ou `"data/origine-diem.json"`, `-pseumalion`, `-replion`).
+- **Identités réservées** (ex. propres à une lignée de Pseumalion, liste pas encore reçue) : à faire à l'étape des identités, **du côté de l'identité** dans un futur `data/identite.json` (ex. `"reserveeA": ["felin"]`, des `id` de race ou d'origine ; `[]` = tout le monde). Ne pas confondre avec `identitesDonnees` (gratuites, données automatiquement).
 - Diem Ancestra : descendant d'un dieu grec (Eras Collision 3.0 : Zeus, Hadès, Héphaïstos ?, Poséidon, Arès, Apollon, Dionysos, Artémis, Athéna ; l'utilisateur dit 7) ; bonus à décider par l'ami.
 
 ## Questions en attente

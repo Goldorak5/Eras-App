@@ -1,0 +1,64 @@
+[
+  {
+    "id": "dieu",
+    "nom": "Dieu ancêtre",
+    "options": [
+      {
+        "id": "zeus",
+        "nom": "Zeus",
+        "bonusAdn": {},
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "hades",
+        "nom": "Hadès",
+        "bonusAdn": {},
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "poseidon",
+        "nom": "Poséidon",
+        "bonusAdn": {},
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "ares",
+        "nom": "Arès",
+        "bonusAdn": {},
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "apollon",
+        "nom": "Apollon",
+        "bonusAdn": {},
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "dionysos",
+        "nom": "Dionysos",
+        "bonusAdn": {},
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "artemis",
+        "nom": "Artémis",
+        "bonusAdn": {},
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "athena",
+        "nom": "Athéna",
+        "bonusAdn": {},
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      }
+    ]
+  }
+]

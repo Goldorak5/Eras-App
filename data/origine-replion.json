@@ -1,0 +1,137 @@
+[
+  {
+    "id": "base-donnees",
+    "nom": "Base de donnée centrale",
+    "options": [
+      {
+        "id": "locksmith",
+        "nom": "Système Locksmith",
+        "bonusAdn": { "logique": 1, "precision": 1 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "travelers",
+        "nom": "Système Traveler's",
+        "bonusAdn": { "logique": 1, "vitesse": 1 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "quadralink",
+        "nom": "Système Quadralink",
+        "bonusAdn": { "logique": 1, "vitalite": 1 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      }
+    ]
+  },
+  {
+    "id": "membre-superieur",
+    "nom": "Membre supérieur (2 bras)",
+    "options": [
+      {
+        "id": "polycarbonate",
+        "nom": "Bras mécanique de polycarbonate",
+        "bonusAdn": { "force": 4 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "carbone",
+        "nom": "Bras de carbone",
+        "bonusAdn": { "dexterite": 4 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "phenol",
+        "nom": "Bras Phénol",
+        "bonusAdn": { "precision": 4 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      }
+    ]
+  },
+  {
+    "id": "membre-inferieur",
+    "nom": "Membre inférieur (2 jambes)",
+    "options": [
+      {
+        "id": "bio-organique",
+        "nom": "Jambe bio-organique",
+        "bonusAdn": { "vitalite": 6 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "echasse-carbone",
+        "nom": "Échasse fibreuse de carbone",
+        "bonusAdn": { "vitesse": 6 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      },
+      {
+        "id": "tungstene",
+        "nom": "Jambière blindée de tungstène",
+        "bonusAdn": { "robustesse": 6 },
+        "identitesDonnees": [],
+        "pointsProfession": {}
+      }
+    ]
+  },
+  {
+    "id": "dispositif-dorsal",
+    "nom": "Dispositif dorsal",
+    "options": [
+      {
+        "id": "detecteur-mouvement",
+        "nom": "Détecteur de mouvement",
+        "bonusAdn": {},
+        "identitesDonnees": ["garde"],
+        "pointsProfession": {}
+      },
+      {
+        "id": "bouclier-energetique",
+        "nom": "Bouclier énergétique",
+        "bonusAdn": {},
+        "identitesDonnees": ["incassable"],
+        "pointsProfession": {}
+      },
+      {
+        "id": "ahbab",
+        "nom": "Système aimanté AHBAB",
+        "bonusAdn": {},
+        "identitesDonnees": ["initiative"],
+        "pointsProfession": {}
+      }
+    ]
+  },
+  {
+    "id": "composite",
+    "nom": "Composite",
+    "options": [
+      {
+        "id": "langagier",
+        "nom": "Composite langagier",
+        "bonusAdn": {},
+        "identitesDonnees": ["polyglotte"],
+        "pointsProfession": {}
+      },
+      {
+        "id": "social",
+        "nom": "Composite de développement social",
+        "bonusAdn": {},
+        "identitesDonnees": ["tandem"],
+        "pointsProfession": {}
+      },
+      {
+        "id": "mediation",
+        "nom": "Composite de médiation",
+        "bonusAdn": {},
+        "identitesDonnees": [],
+        "pointsProfession": { "politicien": 1 }
+      }
+    ]
+  }
+]
