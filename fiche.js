@@ -6,6 +6,8 @@ const ficheTaille = document.getElementById("fiche-taille");
 const fichePoids = document.getElementById("fiche-poids");
 const ficheSexe = document.getElementById("fiche-sexe");
 const ficheAdn = document.getElementById("fiche-adn");
+const ligneOrigine = document.getElementById("ligne-origine");
+const ficheOrigine = document.getElementById("fiche-origine");
 
 // ----------------------------------- La faction (avec son sigle) ---------------------------------
 
@@ -100,10 +102,67 @@ async function afficherAdn() {
     ficheAdn.appendChild(ligne);
   }
 }
+
+// ----------------------------------- L'origine ---------------------------------
+
+async function afficherOrigine() {
+  // 1. On lit le carnet : une origine a-t-elle été enregistrée ?
+  const texteOrigine = localStorage.getItem("origine");
+  if (texteOrigine === null) {
+    return;
+  }
+  const origine = JSON.parse(texteOrigine);
+
+  // 2. On cherche la race choisie, pour connaître son fichier d'origines
+  const idRace = localStorage.getItem("race");
+  const reponse = await fetch("data/race.json");
+  const races = await reponse.json();
+
+  let raceChoisie = null;
+  for (const race of races) {
+    if (race.id === idRace) {
+      raceChoisie = race;
+    }
+  }
+  if (raceChoisie === null || raceChoisie.origines === null) {
+    return;
+  }
+
+  // 3. On va chercher les groupes de cette race, et les branches d'ADN
+  const reponseOrigines = await fetch(raceChoisie.origines);
+  const groupes = await reponseOrigines.json();
+  const reponseAdn = await fetch("data/adn.json");
+  const branches = await reponseAdn.json();
+
+  // 4. Pour chaque groupe, on trouve l'option choisie et on l'affiche
+  for (const groupe of groupes) {
+    for (const option of groupe.options) {
+      if (origine[groupe.id] === option.id) {
+        const choix = document.createElement("div");
+        choix.className = "origine-fiche";
+
+        const nom = document.createElement("strong");
+        nom.textContent = groupe.nom + " : " + option.nom;
+
+        const bonus = document.createElement("span");
+        bonus.className = "bonus";
+        bonus.textContent = decrireOption(option, branches);
+
+        choix.appendChild(nom);
+        choix.appendChild(bonus);
+        ficheOrigine.appendChild(choix);
+      }
+    }
+  }
+
+  // 5. On montre la ligne de l'origine
+  ligneOrigine.hidden = false;
+}
 // ----------------------------------- On remplit la fiche ---------------------------------
 
 afficherFaction();
 afficherChoix("race", "data/race.json", ficheRace);
+afficheroigine();
 afficherChoix("taille", "data/taille.json", ficheTaille);
 afficherChoix("poids", "data/poids.json", fichePoids);
 afficherChoix("sexe", "data/sexe.json", ficheSexe);
