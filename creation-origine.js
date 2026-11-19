@@ -2,6 +2,8 @@
 
 const listeGroupes = document.getElementById("liste-groupes");
 const raceOrigine = document.getElementById("race-origine");
+// La liste des branches d'ADN (pour leurs vrais noms, remplie plus bas)
+let branchesAdn = [];
 
 // ----------------------------------- Les origines de la race choisie ---------------------------------
 
@@ -31,6 +33,10 @@ async function chargerOrigines() {
   // 4. On va chercher le fichier d'origines de cette race
   const reponseOrigines = await fetch(raceChoisie.origines);
   const groupes = await reponseOrigines.json();
+
+  // On va chercher les branches d'ADN, pour écrire leurs vrais noms
+  const reponseAdn = await fetch("data/adn.json");
+  branchesAdn = await reponseAdn.json();
 
   // 5. On fabrique chaque groupe
   for (const groupe of groupes) {
@@ -80,14 +86,53 @@ function fabriquerCarte(groupe, option) {
   const nom = document.createElement("strong");
   nom.textContent = option.nom;
 
+  // Ce que donne cette option, en vert
+  const bonus = document.createElement("span");
+  bonus.className = "bonus";
+  bonus.textContent = decrireOption(option);
+
   etiquette.appendChild(bouton);
   etiquette.appendChild(nom);
+  etiquette.appendChild(bonus);
   carte.appendChild(etiquette);
 
   // On rapporte la carte à celui qui l'a demandée
   return carte;
 }
 
+// ----------------------------------- Ce que donne une option ---------------------------------
+
+// option : l'article à décrire (ex. « Félin »)
+// Rapporte un texte comme « +3 Dextérité, +3 Vitesse »
+function decrireOption(option) {
+  const parties = [];
+
+  // 1. Les bonus d'ADN, dans l'ordre des branches
+  for (const branche of branchesAdn) {
+    const points = option.bonusAdn[branche.id];
+    if (points !== undefined) {
+      parties.push("+" + points + " " + branche.nom);
+    }
+  }
+
+  // 2. Les identités données
+  for (const identite of option.identitesDonnees) {
+    parties.push("Identité : " + identite);
+  }
+
+  // 3. Les points de profession
+  for (const idProfession in option.pointsProfession) {
+    const points = option.pointsProfession[idProfession];
+    parties.push("+" + points + " point de profession : " + idProfession);
+  }
+
+  // 4. Rien du tout ? (ex. les dieux, en attendant les règles)
+  if (parties.length === 0) {
+    return "Bonus à venir.";
+  }
+
+  return parties.join(", ");
+}
 // ----------------------------------- Le démarrage ---------------------------------
 
 chargerOrigines();
