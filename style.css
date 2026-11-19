@@ -5,6 +5,10 @@ body {
   color: #ffffff;
   font-family: "Bebas Neue", sans-serif;
 }
+/* Un élément caché (hidden) reste toujours caché */
+[hidden] {
+  display: none !important;
+}
 
 /* ----- Les écrans ----- */
 .ecran {
@@ -351,4 +355,7 @@ h2 {
   border-radius: 12px;
   background-color: #4a4354;
   font-size: 28px;
+}
+.jeton.en-main {
+  outline: 3px solid #29f745;
 }

@@ -11,6 +11,9 @@ const jetons = document.getElementById("jetons"); // NOUVEAU
 let adnMin = 0;
 let adnMax = 0;
 
+// Le jeton que le joueur a « en main » (null = aucun)
+let jetonEnMain = null;
+
 // ----------------------------------- Les cartes des branches ---------------------------------
 
 // Cette fonction fabrique une carte pour chaque branche d'ADN
@@ -150,10 +153,33 @@ function fabriquerJetons(resultats) {
     jeton.type = "button";
     jeton.className = "jeton";
     jeton.textContent = resultat;
+    // Quand on touche ce jeton, on le prend en main
+    jeton.addEventListener("click", function () {
+      prendreJeton(jeton);
+    });
     jetons.appendChild(jeton);
   }
 }
+// ----------------------------------- Prendre un jeton en main ---------------------------------
 
+// Cette fonction prend un jeton en main (ou le repose)
+// jeton : le bouton du jeton touché
+function prendreJeton(jeton) {
+  // 1. Si un jeton était déjà en main, on l'éteint
+  if (jetonEnMain !== null) {
+    jetonEnMain.classList.remove("en-main");
+  }
+
+  // 2. Si on a touché le jeton qu'on avait déjà en main, on le repose
+  if (jetonEnMain === jeton) {
+    jetonEnMain = null;
+    return;
+  }
+
+  // 3. Sinon, on prend ce jeton en main et on l'allume
+  jetonEnMain = jeton;
+  jeton.classList.add("en-main");
+}
 // ----------------------------------- Le démarrage ---------------------------------
 
 chargerBranches();
