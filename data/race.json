@@ -7,6 +7,9 @@
     "sexesPermis": ["homme", "femme"],
     "nomMotsMin": 1,
     "conseilNom": null,
+    "adnADistribuer": 5,
+    "bonusAdn": {},
+    "origines": null,
     "resume": "race renpendu sur terre.",
     "description": "Les Terriens sont principalement reconnus pour être fier patriote de la Fédération Mondiale Réplion. Divisé par les conflits politiques qui affluent sur la Terre, cette race d'individu se démarque par sa grande curiosité, sa quête de perfectionnisme et une perpétuelle motivation à atteindre leurs objectifs personnels et communs. Chaque Terrien a un sens moral personnel entremêlé à un groupe social auquel il appartient. \n\nTERRIEN L'opposition et l'adversité forme le peuple terrien à travers les conflits militaires et politiques. Le besoin d'expression et de contrôle force souvent les terriens ont à se confronter eux-mêmes. La diversité qui, au courant des derniers siècle est devenue une norme créée une forte réticence pour d'inévitables parties d'opinion opposée qui peuvent parfois mener à des conflits armés. \n\nLe terrien moyen est victime de ses propres émotions et pourra sous certain prétexte agir de manière impulsive pour rechercher un élément précis lors de situation, l'amour et la haine étaient les principaux acteurs de ces réactions subtils ou intenses."
   },
@@ -18,6 +21,9 @@
     "sexesPermis": ["homme", "femme"],
     "nomMotsMin": 1,
     "conseilNom": null,
+    "adnADistribuer": 0,
+    "bonusAdn": { "vitesse": 3 },
+    "origines": null,
     "resume": "race vivant sur la lune.",
     "description": null
   },
@@ -29,6 +35,9 @@
     "sexesPermis": ["homme", "femme"],
     "nomMotsMin": 1,
     "conseilNom": null,
+    "adnADistribuer": 0,
+    "bonusAdn": { "dexterite": 3 },
+    "origines": null,
     "resume": "race vivant sur les planètes stellaires.",
     "description": null
   },
@@ -40,6 +49,9 @@
     "sexesPermis": ["homme", "femme"],
     "nomMotsMin": 1,
     "conseilNom": null,
+    "adnADistribuer": 0,
+    "bonusAdn": {},
+    "origines": "data/origine-diem.json",
     "resume": "Humain avec une gene de mutant.",
     "description": null
   },
@@ -51,6 +63,9 @@
     "sexesPermis": ["aucun"],
     "nomMotsMin": 2,
     "conseilNom": "Ajouter un deuxième mot qui qualifie le personnage (ex. Ghost Ape, Casem la Forteresse, Lethal Fangwolf).",
+    "adnADistribuer": 0,
+    "bonusAdn": {},
+    "origines": "data/origine-pseumalion.json",
     "resume": "Entite robotique avec apprenrence de creature mytique.",
     "description": null
   },
@@ -62,6 +77,9 @@
     "sexesPermis": ["aucun"],
     "nomMotsMin": 1,
     "conseilNom": null,
+    "adnADistribuer": 0,
+    "bonusAdn": {},
+    "origines": "data/origine-replion.json",
     "resume": "Entite robotique pur.",
     "description": null
   }

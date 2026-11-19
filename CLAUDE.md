@@ -73,7 +73,8 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
   - Étape 7 ✅ (19 novembre 2026) : la fiche affiche l'ADN (`afficherAdn`, `JSON.parse`, `div#fiche-adn.adn-fiche`, lignes `.branche-fiche`, « À lancer » sinon, lien « Modifier l'ADN › »).
   - Étape 8 ✅ (19 novembre 2026) : en revenant sur `creation-adn.html`, l'ADN enregistré est remis dans les cases (`adnEnregistre`) et les champs + « Confirmer » sont cachés.
   - **Décidé (19 novembre 2026) : pas de bouton « Recommencer ».** Une fois les résultats confirmés, ils ne peuvent plus être changés (on peut seulement échanger les jetons entre les branches). Pour relancer, il faut créer un nouveau personnage.
-  - Trou à boucher (proposé, pas encore décidé) : entre « Confirmer » et « Suivant », rien n'est enregistré, donc recharger la page permet de réécrire d'autres résultats. Solution possible : enregistrer les totaux dès « Confirmer » (clé `"adnResultats"`) et refaire les jetons au retour.
+  - **Décidé (19 novembre 2026)** : les bonus d'ADN de race viendront de l'**ancien manuel** pour l'instant ; on modifiera `race.json` quand le nouveau manuel sortira. L'utilisateur doit fournir les bonus de chaque race.
+  - Étape 9 ✅ (19 novembre 2026) : les totaux sont enregistrés dès « Confirmer » (clé `"adnResultats"`, une liste) ; en revenant avant « Suivant », `if ... else` dans `chargerBranches` refait les jetons avec `fabriquerJetons(JSON.parse(...))`. Pour tester à neuf : `localStorage.removeItem("adn")` et `("adnResultats")` dans la console. **Prochaine fois : les bonus d'ADN de race** (attendre que l'utilisateur donne ceux de l'ancien manuel). Le trou bouché par l'étape 9 : entre « Confirmer » et « Suivant », rien n'est enregistré, donc recharger la page permet de réécrire d'autres résultats. Solution possible : enregistrer les totaux dès « Confirmer » (clé `"adnResultats"`) et refaire les jetons au retour.
   - **Plan choisi : « toucher, puis toucher »** (pas de glisser-déposer : il marche mal au doigt sur tablette). (2) page `creation-adn.html` + `creation-adn.js` : consigne depuis `regle.json`, boîte « Mes résultats » avec 7 champs (boucle `for` à compteur) et bouton « Confirmer mes résultats », cartes des branches avec une case vide ; (3) « Confirmer » vérifie 10 à 24 et fabrique 7 jetons ; (4) toucher un jeton le prend en main (variable + `classList`) ; (5) toucher une branche pose le jeton (et affiche le modificateur, `Math.floor`), toucher une branche remplie le rend ; (6) « Suivant » vérifie que tout est placé et enregistre (clé `"adn"`, `JSON.stringify`) ; (7) la fiche affiche l'ADN et les modificateurs. Plus tard : +3/+3 des niveaux 1, bonus de race.
   - Couleurs de la fiche papier : Force rouge, Dextérité violet, Précision orange, Logique vert, Robustesse argent, Vitalité or, Vitesse bleu.
   - La fiche grandira section par section, vers la « Fiche de personnage » papier, empilée en une colonne : en-tête avec le sigle de la faction, niveaux, valeurs calculées, physiologie, ADN (7 couleurs de branches), identités, actions rapide et mineure.
@@ -176,6 +177,24 @@ La fiche contient aussi :
 - Surchauffe : compétence 1 = 1 tour, 2 = 2 tours, 3 = 3 tours, 4 = 4 tours, Ultime = 1 fois par phase de combat.
 
 **Partage prévu (plus tard)** : les joueurs voient la fiche complète de leurs coéquipiers sans pouvoir la modifier ; le DM voit toutes les fiches en temps réel ; un onglet Bestiaire montre seulement les monstres que le DM a révélés.
+
+**Bonus d'ADN de race (ancien manuel, reçu le 19 novembre 2026)** :
+- Humain : +5 à distribuer. Lunestrien : +3 Vitesse. Stellarien : +3 Dextérité.
+- Pseumalion : selon sa **sous-catégorie** (animaux dans l'ancien manuel, créatures mythiques dans le nouveau) : Félin +3 Dextérité +3 Vitesse ; Ruminant +3 Force +3 Robustesse ; Volatile +3 Précision +3 Logique.
+- Replion : choisit **une pièce dans chaque catégorie** :
+  - Base de donnée centrale : Système Locksmith (+1 Logique +1 Précision), Système Traveler's (+1 Logique +1 Vitesse), Système Quadralink (+1 Logique +1 Vitalité).
+  - Membre supérieur (2 bras) : Bras mécanique de polycarbonate (+2 Force), Bras de carbone (+2 Dextérité), Bras Phénol (+2 Précision).
+  - Membre inférieur (2 jambes) : Jambe bio-organique (+3 Vitalité), Échasse fibreuse de carbone (+3 Vitesse), Jambière blindée de tungstène (+3 Robustesse).
+  - Dispositif dorsal : Détecteur de mouvement (identité Garde), Bouclier énergétique (identité Incassable), Système aimanté AHBAB (identité Initiative).
+  - Composite : langagier (identité Polyglotte), de développement social (identité Tandem), de médiation (1 point de compétence dans la profession Politicien).
+  - **Confirmé** : le bonus des bras et des jambes compte **2 fois** (Bras de carbone = +4 Dextérité, Jambe bio-organique = +6 Vitalité). Dans le JSON, écrire directement le total (le code ne multiplie pas).
+- **Décidé** : la sous-catégorie (lignée du Pseumalion, pièces du Replion, dieu du Diem) se choisit sur une **page après la race** (`creation-origine.html`, une seule page modèle), sautée pour les races sans sous-choix.
+- **Décidé : l'ADN en 3 catégories + total** (fiche : Dés | Distribués | Bonus | Total, par branche) :
+  - **Dés** : résultats bruts placés (clé `"adn"`, déjà fait).
+  - **Points distribués** : choisis par le joueur, rangés **par source** pour pouvoir en effacer une seule : clé `"pointsRace"` (les +5 de l'Humain), plus tard les niveaux (+3 scénaristique, +3 combat, etc.).
+  - **Bonus** : fixes, **jamais enregistrés, toujours recalculés** depuis le JSON (race, origine) ; plus tard armes et bonus donnés par le DM.
+  - Changer de race : au « Suivant » de la race, si la race est différente de l'ancienne, `removeItem("pointsRace")` et `removeItem("origine")`.
+- Diem Ancestra : descendant d'un dieu grec (Eras Collision 3.0 : Zeus, Hadès, Héphaïstos ?, Poséidon, Arès, Apollon, Dionysos, Artémis, Athéna ; l'utilisateur dit 7) ; bonus à décider par l'ami.
 
 ## Questions en attente
 
