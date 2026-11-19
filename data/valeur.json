@@ -52,7 +52,7 @@
   },
   {
     "id": "pm",
-    "nom": "Points de Mouvement",
+    "nom": "Points de mouvement",
     "description": "Points de mouvement, selon la catégorie de poids.",
     "calcul": [{ "source": "poids", "etiquette": "pm" }]
   },
@@ -66,6 +66,6 @@
     "id": "acro",
     "nom": "Acrobatie",
     "description": "Acrobatie, selon la taille.",
-    "calcul": [{ "source": "taille", "etiquette": "acrobatie" }]
+    "calcul": [{ "source": "taille", "etiquette": "accrobatie" }]
   }
 ]

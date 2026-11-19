@@ -92,3 +92,75 @@ async function calculerBonusRace() {
 
   return bonus;
 }
+
+// ----------------------------------- Le total de l'ADN ---------------------------------
+
+// Rapporte le total de chaque branche : dés + points distribués + bonus
+// (ex. { force: 26, dexterite: 18, ... }), ou null si l'ADN n'est pas encore lancé
+async function calculerAdnTotal() {
+  // 1. Les dés
+  const texteAdn = localStorage.getItem("adn");
+  if (texteAdn === null) {
+    return null;
+  }
+  const adn = JSON.parse(texteAdn);
+
+  // 2. Les points distribués (ou un sac vide)
+  const textePoints = localStorage.getItem("pointsRace");
+  let pointsRace = {};
+  if (textePoints !== null) {
+    pointsRace = JSON.parse(textePoints);
+  }
+
+  // 3. Les bonus fixes
+  const bonus = await calculerBonusRace();
+
+  // 4. On additionne, branche par branche
+  const total = {};
+  for (const idBranche in adn) {
+    const des = adn[idBranche];
+    const distribues = pointsRace[idBranche] || 0;
+    const bonusBranche = bonus[idBranche] || 0;
+    total[idBranche] = des + distribues + bonusBranche;
+  }
+  return total;
+}
+
+// ----------------------------------- Le calcul d'une valeur ---------------------------------
+
+// Suit la recette d'une valeur de valeur.json et rapporte le résultat
+// valeur : une valeur de valeur.json (ex. l'Armure)
+// adnTotal : le total de chaque branche (ex. { robustesse: 22, ... })
+// poids : la catégorie de poids choisie (de poids.json), ou {} si aucune
+// taille : la taille choisie (de taille.json), ou {} si aucune
+// Rapporte un nombre, ou null s'il manque quelque chose
+function calculerValeur(valeur, adnTotal, poids, taille) {
+  let resultat = 0;
+
+  for (const terme of valeur.calcul) {
+    // 1. On trouve le nombre de ce terme, selon sa source
+    let nombre = null;
+    if (terme.source === "adn") {
+      nombre = adnTotal[terme.branche];
+    }
+    if (terme.source === "mod") {
+      nombre = Math.floor(adnTotal[terme.branche] / 10);
+    }
+    if (terme.source === "poids") {
+      nombre = poids[terme.etiquette];
+    }
+    if (terme.source === "taille") {
+      nombre = taille[terme.etiquette];
+    }
+
+    // 2. Il manque ce nombre (ex. l'acrobatie du Titanesque) : pas de résultat
+    if (nombre === null || nombre === undefined) {
+      return null;
+    }
+
+    // 3. On l'ajoute, multiplié si la recette le demande (sinon × 1)
+    resultat = resultat + nombre * (terme.fois || 1);
+  }
+
+  return resultat;
+}
