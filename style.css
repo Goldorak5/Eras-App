@@ -269,3 +269,72 @@ h2 {
 .page-large .fiche {
   max-width: 800px;
 }
+/* ----- La page de l'ADN ----- */
+.carte-adn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background-color: #2a2531;
+  border-radius: 20px;
+}
+
+.entete-adn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.entete-adn strong {
+  font-size: 30px;
+  font-weight: normal;
+}
+
+.boule {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.case-adn {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 48px;
+  border: 2px dashed #8a7a80;
+  border-radius: 12px;
+  font-size: 30px;
+}
+
+.boite-resultats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 14px 16px;
+  background-color: #2a2531;
+  border-radius: 20px;
+  box-sizing: border-box;
+}
+
+.boite-resultats h2 {
+  margin: 0;
+}
+
+.champs-resultats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.champ-resultat {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 0;
+  padding: 12px 4px;
+  font-size: 20px;
+  text-align: center;
+}

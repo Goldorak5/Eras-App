@@ -291,6 +291,6 @@ formulaire.addEventListener("submit", function (evenement) {
     localStorage.setItem("poids", poids.value);
     localStorage.setItem("sexe", sexe.value);
     // Et on va voir la fiche
-    window.location.href = "fiche.html";
+    window.location.href = "creation-adn.html";
   }
 });

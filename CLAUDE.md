@@ -68,7 +68,8 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
   - Faction : description longue faite seul par l'utilisateur. Recevoir les descriptions des 5 autres races.
 - **Leçon 15 terminée (18 novembre 2026)** : rangement de `creation-personnage.js`. `async function trouverRaceChoisie()` lit `race.json` une seule fois et rapporte la race avec `return` (ou `return null`) ; `async function demarrer()` fait `const race = await trouverRaceChoisie();` puis passe `race` en paramètre à `afficherConseilNom(race)` (plus `async`), `chargerTailles(race)`, `chargerPoids(race)`, `chargerSexes(race)`. Pas fait : un message si aucune race n'est choisie (`race === null`).
 - **Leçon 16 (en cours, 18 novembre 2026) : l'ADN de départ** (sans les bonus de race, qui attendent l'ami).
-  - Plan : (1) `data/adn.json` : les 7 branches (`id`, `nom`, `couleur`) ; (2) page `creation-adn.html` + `creation-adn.js` (étape 4) : une carte par branche fabriquée depuis le JSON, avec les dés à lancer (4d6) et un champ nombre ; (3) le modificateur affiché en direct (ADN ÷ 10, sans décimales, `Math.floor`) ; (4) « Suivant » vérifie et enregistre l'ADN (une clé `"adn"` avec `JSON.stringify`) ; (5) la fiche affiche les 7 branches et leurs modificateurs. Plus tard : relance sous 10, +3/+3 des niveaux 1, bonus de race.
+  - Étape 1 ✅ : `data/adn.json` (7 branches : `id`, `nom`, `couleur`). Règles générales dans `data/regle.json` (objet seul : `adnDes`, `adnLancers`, `adnMin`, `adnMax`).
+  - **Plan choisi : « toucher, puis toucher »** (pas de glisser-déposer : il marche mal au doigt sur tablette). (2) page `creation-adn.html` + `creation-adn.js` : consigne depuis `regle.json`, boîte « Mes résultats » avec 7 champs (boucle `for` à compteur) et bouton « Confirmer mes résultats », cartes des branches avec une case vide ; (3) « Confirmer » vérifie 10 à 24 et fabrique 7 jetons ; (4) toucher un jeton le prend en main (variable + `classList`) ; (5) toucher une branche pose le jeton (et affiche le modificateur, `Math.floor`), toucher une branche remplie le rend ; (6) « Suivant » vérifie que tout est placé et enregistre (clé `"adn"`, `JSON.stringify`) ; (7) la fiche affiche l'ADN et les modificateurs. Plus tard : +3/+3 des niveaux 1, bonus de race.
   - Couleurs de la fiche papier : Force rouge, Dextérité violet, Précision orange, Logique vert, Robustesse argent, Vitalité or, Vitesse bleu.
   - La fiche grandira section par section, vers la « Fiche de personnage » papier, empilée en une colonne : en-tête avec le sigle de la faction, niveaux, valeurs calculées, physiologie, ADN (7 couleurs de branches), identités, actions rapide et mineure.
 
@@ -137,7 +138,7 @@ La fiche contient aussi :
   - Robustesse : Machiniste, Mécanicien, Transmétallurgien
   - Vitalité : Cuisinier, Musicien, Illustre
   - Vitesse : (aucune profession indiquée)
-- **ADN de départ** : le joueur lance 4d6 par branche ; une branche sous 10 peut être relancée. Puis +3 ADN (niveau scénaristique 1) et +3 ADN (niveau combattant 1).
+- **ADN de départ** (précisé le 18 novembre 2026) : le joueur lance 4d6 **7 fois**, puis **attribue chaque total à la branche de son choix** (ses meilleurs résultats où il veut). Un total sous 10 doit être relancé : l'application refuse un total hors de 10 à 24 au « Suivant ». Ces règles sont dans `data/regles.json` (`adnDes`, `adnLancers`, `adnMin`, `adnMax`). Puis +3 ADN (niveau scénaristique 1) et +3 ADN (niveau combattant 1).
 - **Départ** : 1 identité scénaristique, 1 identité de combat, 1 profession niveau 1, plus ce que donne le peuple.
 
 **Calculs** (modificateur = ADN ÷ 10, sans les décimales) :

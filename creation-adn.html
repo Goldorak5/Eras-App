@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>L'ADN – Eras Collision</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="ecran">
+      <!-- La barre du haut : l'étape et le lien vers la fiche -->
+      <div class="barre-etapes">
+        <span>Étape 4 : ADN</span>
+        <a href="fiche.html">Ma fiche ›</a>
+      </div>
+
+      <h1>Lancer l'ADN</h1>
+      <p id="consigne-adn" class="conseil"></p>
+      <!-- Mes résultats : le joueur écrit ses totaux -->
+      <section class="boite-resultats">
+        <h2>Mes résultats</h2>
+        <div id="champs-resultats" class="champs-resultats"></div>
+        <p id="erreur-resultats" class="erreur"></p>
+        <button type="button" id="bouton-confirmer">
+          Confirmer mes résultats
+        </button>
+
+        <!-- Les jetons, fabriqués après la confirmation -->
+        <div id="jetons" class="jetons"></div>
+      </section>
+      <form class="liste-choix">
+        <!-- Les cartes des 7 branches, fabriquées par JavaScript -->
+        <div id="liste-adn" class="liste-choix"></div>
+
+        <p id="message-erreur" class="erreur"></p>
+        <button type="submit">Suivant</button>
+
+        <a href="creation-personnage.html">‹ Retour au personnage</a>
+      </form>
+
+      <a href="accueil.html">Retour à l'accueil</a>
+    </main>
+    <script src="creation-adn.js"></script>
+  </body>
+</html>
