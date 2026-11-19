@@ -1,5 +1,17 @@
-// On trouve la boîte où poser les cartes
+// ----------------------------------- Les endroits de la page ---------------------------------
+
 const listeAdn = document.getElementById("liste-adn");
+const consigneAdn = document.getElementById("consigne-adn");
+const champsResultats = document.getElementById("champs-resultats");
+const erreurResultats = document.getElementById("erreur-resultats"); // NOUVEAU
+const boutonConfirmer = document.getElementById("bouton-confirmer"); // NOUVEAU
+const jetons = document.getElementById("jetons"); // NOUVEAU
+
+// NOUVEAU : les limites des totaux (remplies quand on lit regle.json)
+let adnMin = 0;
+let adnMax = 0;
+
+// ----------------------------------- Les cartes des branches ---------------------------------
 
 // Cette fonction fabrique une carte pour chaque branche d'ADN
 async function chargerBranches() {
@@ -38,12 +50,7 @@ async function chargerBranches() {
   }
 }
 
-// On lance la fonction
-chargerBranches();
 // ----------------------------------- La consigne ---------------------------------
-
-// On trouve le paragraphe de la consigne
-const consigneAdn = document.getElementById("consigne-adn");
 
 // Cette fonction écrit la consigne à partir des règles
 async function afficherConsigne() {
@@ -63,17 +70,15 @@ async function afficherConsigne() {
     regles.adnMin +
     " doit être relancé.";
 
+  // NOUVEAU : on retient les limites pour la vérification
+  adnMin = regles.adnMin;
+  adnMax = regles.adnMax;
+
   // On fabrique autant de champs que de lancers
   fabriquerChampsResultats(regles.adnLancers);
 }
 
-// On lance la fonction
-afficherConsigne();
-
 // ----------------------------------- Les champs des résultats ---------------------------------
-
-// On trouve la boîte des champs
-const champsResultats = document.getElementById("champs-resultats");
 
 // Cette fonction fabrique un champ par lancer
 // nombre : combien de champs fabriquer (ex. 7)
@@ -87,3 +92,69 @@ function fabriquerChampsResultats(nombre) {
     champsResultats.appendChild(champ);
   }
 }
+
+// ----------------------------------- NOUVEAU : le bouton « Confirmer » ---------------------------------
+
+boutonConfirmer.addEventListener("click", function () {
+  // 1. On trouve TOUS les champs des résultats
+  const champs = document.querySelectorAll(".champ-resultat");
+
+  // 2. Une liste vide pour ramasser les totaux
+  const resultats = [];
+
+  // 3. On vérifie chaque champ, un par un
+  let numero = 1;
+  for (const champ of champs) {
+    // On transforme le texte du champ en nombre
+    const valeur = Number(champ.value);
+
+    if (champ.value === "") {
+      erreurResultats.textContent =
+        "Écrire le résultat du lancer #" + numero + ".";
+      return;
+    }
+
+    if (valeur < adnMin || valeur > adnMax) {
+      erreurResultats.textContent =
+        "Écrire un total de " +
+        adnMin +
+        " à " +
+        adnMax +
+        " pour le lancer #" +
+        numero +
+        ".";
+      return;
+    }
+
+    // Le total est bon : on le met dans la liste
+    resultats.push(valeur);
+    numero++;
+  }
+
+  // 4. Tout est bon : on efface l'erreur et on cache les champs et le bouton
+  erreurResultats.textContent = "";
+  champsResultats.hidden = true;
+  boutonConfirmer.hidden = true;
+
+  // 5. On fabrique les jetons
+  fabriquerJetons(resultats);
+});
+
+// ----------------------------------- NOUVEAU : les jetons ---------------------------------
+
+// Cette fonction fabrique un jeton pour chaque total
+// resultats : la liste des totaux (ex. [21, 15, 18, ...])
+function fabriquerJetons(resultats) {
+  for (const resultat of resultats) {
+    const jeton = document.createElement("button");
+    jeton.type = "button";
+    jeton.className = "jeton";
+    jeton.textContent = resultat;
+    jetons.appendChild(jeton);
+  }
+}
+
+// ----------------------------------- Le démarrage ---------------------------------
+
+chargerBranches();
+afficherConsigne();

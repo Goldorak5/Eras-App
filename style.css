@@ -338,3 +338,17 @@ h2 {
   font-size: 20px;
   text-align: center;
 }
+.jetons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jeton {
+  align-self: auto;
+  min-width: 56px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background-color: #4a4354;
+  font-size: 28px;
+}
