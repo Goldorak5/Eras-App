@@ -162,7 +162,7 @@ async function afficherOrigine() {
 
 afficherFaction();
 afficherChoix("race", "data/race.json", ficheRace);
-afficheroigine();
+afficherOrigine();
 afficherChoix("taille", "data/taille.json", ficheTaille);
 afficherChoix("poids", "data/poids.json", fichePoids);
 afficherChoix("sexe", "data/sexe.json", ficheSexe);
