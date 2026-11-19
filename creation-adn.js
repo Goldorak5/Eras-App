@@ -295,6 +295,12 @@ async function chargerPointsRace() {
   }
   pointsADistribuer = raceChoisie.adnADistribuer;
 
+  // Des points ont-ils déjà été enregistrés ?
+  const textePoints = localStorage.getItem("pointsRace");
+  if (textePoints !== null) {
+    pointsRace = JSON.parse(textePoints);
+  }
+
   // 3. Une ligne par branche
   const reponseAdn = await fetch("data/adn.json");
   const branches = await reponseAdn.json();
@@ -309,8 +315,10 @@ async function chargerPointsRace() {
 
 // Cette fonction fabrique la ligne d'une branche : boule, nom, −, chiffre, +
 function fabriquerLignePoints(branche) {
-  // Au départ, 0 point dans cette branche
-  pointsRace[branche.id] = 0;
+  // Si cette branche n'a encore aucun point, elle commence à 0
+  if (pointsRace[branche.id] === undefined) {
+    pointsRace[branche.id] = 0;
+  }
 
   const ligne = document.createElement("div");
   ligne.className = "ligne-points";
@@ -329,7 +337,7 @@ function fabriquerLignePoints(branche) {
   moins.textContent = "−";
 
   const valeur = document.createElement("strong");
-  valeur.textContent = "+0";
+  valeur.textContent = "+" + pointsRace[branche.id];
 
   const plus = document.createElement("button");
   plus.type = "button";
@@ -414,8 +422,20 @@ formulaire.addEventListener("submit", function (evenement) {
     adn[branche.id] = Number(caseAdn.textContent);
   }
 
+  // Les points de race doivent tous être placés
+  if (totalPoints() < pointsADistribuer) {
+    messageErreur.textContent =
+      "Distribuer les " + pointsADistribuer + " points de race.";
+    return;
+  }
+
   // 3. Tout est placé : on écrit l'ADN dans le carnet
   localStorage.setItem("adn", JSON.stringify(adn));
+
+  // Et les points de race, si la race en donne
+  if (pointsADistribuer > 0) {
+    localStorage.setItem("pointsRace", JSON.stringify(pointsRace));
+  }
 
   // 4. Et on va voir la fiche
   window.location.href = "fiche.html";
