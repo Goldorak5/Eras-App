@@ -359,3 +359,12 @@ h2 {
 .jeton.en-main {
   outline: 3px solid #29f745;
 }
+.carte-adn {
+  cursor: pointer;
+}
+
+.mod-adn {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  color: #29f745;
+}

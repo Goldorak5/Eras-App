@@ -44,9 +44,19 @@ async function chargerBranches() {
     caseAdn.className = "case-adn";
     caseAdn.id = "case-" + branche.id;
 
+    // Le modificateur (vide au début)
+    const modAdn = document.createElement("span");
+    modAdn.className = "mod-adn";
+
+    // Quand on touche la carte, on pose (ou on rend) un jeton
+    carte.addEventListener("click", function () {
+      toucherBranche(caseAdn, modAdn);
+    });
+
     // On assemble
     entete.appendChild(boule);
     entete.appendChild(nom);
+    entete.appendChild(modAdn);
     entete.appendChild(caseAdn);
     carte.appendChild(entete);
     listeAdn.appendChild(carte);
@@ -145,20 +155,28 @@ boutonConfirmer.addEventListener("click", function () {
 
 // ----------------------------------- NOUVEAU : les jetons ---------------------------------
 
-// Cette fonction fabrique un jeton pour chaque total
+// Cette fonction fabrique un jeton pour chaque total(fabriquerjetons au pluriel)
 // resultats : la liste des totaux (ex. [21, 15, 18, ...])
 function fabriquerJetons(resultats) {
   for (const resultat of resultats) {
-    const jeton = document.createElement("button");
-    jeton.type = "button";
-    jeton.className = "jeton";
-    jeton.textContent = resultat;
-    // Quand on touche ce jeton, on le prend en main
-    jeton.addEventListener("click", function () {
-      prendreJeton(jeton);
-    });
-    jetons.appendChild(jeton);
+    fabriquerJeton(resultat);
   }
+}
+
+// Cette fonction fabrique UN jeton et le met dans la boîte
+// resultat : le nombre écrit sur le jeton
+function fabriquerJeton(resultat) {
+  const jeton = document.createElement("button");
+  jeton.type = "button";
+  jeton.className = "jeton";
+  jeton.textContent = resultat;
+
+  // Quand on touche ce jeton, on le prend en main
+  jeton.addEventListener("click", function () {
+    prendreJeton(jeton);
+  });
+
+  jetons.appendChild(jeton);
 }
 // ----------------------------------- Prendre un jeton en main ---------------------------------
 
@@ -179,6 +197,34 @@ function prendreJeton(jeton) {
   // 3. Sinon, on prend ce jeton en main et on l'allume
   jetonEnMain = jeton;
   jeton.classList.add("en-main");
+}
+
+// ----------------------------------- Poser ou rendre un jeton ---------------------------------
+
+// Cette fonction réagit quand on touche une branche
+// caseAdn : la case de la branche touchée
+// modAdn : l'endroit du modificateur de cette branche
+function toucherBranche(caseAdn, modAdn) {
+  // 1. Si la case est déjà remplie, on rend son nombre à la boîte des jetons
+  if (caseAdn.textContent !== "") {
+    fabriquerJeton(Number(caseAdn.textContent));
+    caseAdn.textContent = "";
+    modAdn.textContent = "";
+  }
+
+  // 2. Si on n'a aucun jeton en main, on s'arrête là
+  if (jetonEnMain === null) {
+    return;
+  }
+
+  // 3. On pose le jeton en main dans la case
+  const valeur = Number(jetonEnMain.textContent);
+  caseAdn.textContent = valeur;
+  modAdn.textContent = "Mod. " + Math.floor(valeur / 10);
+
+  // 4. Le jeton quitte la boîte, et la main est vide
+  jetonEnMain.remove();
+  jetonEnMain = null;
 }
 // ----------------------------------- Le démarrage ---------------------------------
 
