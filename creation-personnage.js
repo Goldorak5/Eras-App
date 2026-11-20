@@ -3,15 +3,29 @@ const conseilNom = document.getElementById("conseil-nom");
 const listeTailles = document.getElementById("liste-tailles");
 const listePoids = document.getElementById("liste-poids");
 const listeSexes = document.getElementById("liste-sexes");
-const champNom = document.getElementById("nom");
+const persoNom = document.getElementById("nom");
+const persoNiveauCombat = document.getElementById("niveau-combat");
+const persoNiveauScenario = document.getElementById("niveau-scenario");
 
+// Le niveau maximum (lu dans niveau.json au démarrage)
+let niveauMax = 1;
+
+// Si des niveaux ont déjà été écrits, on les remet dans les champs
+const niveauCombatEnregistre = localStorage.getItem("niveauCombat");
+if (niveauCombatEnregistre !== null) {
+  persoNiveauCombat.value = niveauCombatEnregistre;
+}
+const niveauScenarioEnregistre = localStorage.getItem("niveauScenario");
+if (niveauScenarioEnregistre !== null) {
+  persoNiveauScenario.value = niveauScenarioEnregistre;
+}
 // Le nombre de mots minimum du nom (1 tant qu'on n'a pas lu la race)
 let nomMotsMin = 1;
 
 // Si un nom a déjà été écrit, on le remet dans le champ
 const nomEnregistre = localStorage.getItem("nom");
 if (nomEnregistre !== null) {
-  champNom.value = nomEnregistre;
+  persoNom.value = nomEnregistre;
 }
 
 // ----------------------------------- La race choisie ---------------------------------
@@ -238,6 +252,20 @@ async function chargerSexes(race) {
     listeSexes.appendChild(carte);
   }
 }
+// ----------------------------------- Les niveaux ---------------------------------
+
+// Lit le niveau maximum dans les règles des niveaux
+async function chargerNiveaux() {
+  const reponse = await fetch("data/niveau.json");
+  const regles = await reponse.json();
+  niveauMax = regles.niveauMax;
+}
+
+// Rapporte true si le niveau est un nombre entier entre 1 et le maximum
+function niveauValide(niveau) {
+  return Number.isInteger(niveau) && niveau >= 1 && niveau <= niveauMax;
+}
+
 // ----------------------------------- Le démarrage de la page ---------------------------------
 
 async function demarrer() {
@@ -249,6 +277,7 @@ async function demarrer() {
   chargerTailles(race);
   chargerPoids(race);
   chargerSexes(race);
+  chargerNiveaux();
 }
 
 // On lance le démarrage
@@ -263,9 +292,12 @@ formulaire.addEventListener("submit", function (evenement) {
   evenement.preventDefault();
 
   // Le nom, sans les espaces au début et à la fin
-  const nom = champNom.value.trim();
+  const nom = persoNom.value.trim();
   // Le nombre de mots du nom
   const nombreMots = nom.split(/\s+/).length;
+  // Les niveaux, transformés en nombres
+  const niveauCombat = Number(persoNiveauCombat.value);
+  const niveauScenario = Number(persoNiveauScenario.value);
 
   // Les cartes cochées
   const taille = document.querySelector('input[name="taille"]:checked');
@@ -278,6 +310,12 @@ formulaire.addEventListener("submit", function (evenement) {
   } else if (nombreMots < nomMotsMin) {
     messageErreur.textContent =
       "Écrire un nom d'au moins " + nomMotsMin + " mots.";
+  } else if (niveauValide(niveauCombat) === false) {
+    messageErreur.textContent =
+      "Écrire un niveau de combat entre 1 et " + niveauMax + ".";
+  } else if (niveauValide(niveauScenario) === false) {
+    messageErreur.textContent =
+      "Écrire un niveau scénaristique entre 1 et " + niveauMax + ".";
   } else if (taille === null) {
     messageErreur.textContent = "Choisir une taille.";
   } else if (poids === null) {
@@ -290,6 +328,8 @@ formulaire.addEventListener("submit", function (evenement) {
     localStorage.setItem("taille", taille.value);
     localStorage.setItem("poids", poids.value);
     localStorage.setItem("sexe", sexe.value);
+    localStorage.setItem("niveauCombat", niveauCombat);
+    localStorage.setItem("niveauScenario", niveauScenario);
     // Et on va voir la fiche
     window.location.href = "creation-adn.html";
   }

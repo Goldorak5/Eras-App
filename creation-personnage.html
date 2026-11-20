@@ -20,11 +20,22 @@
 
       <h1>Créer le personnage</h1>
 
-      <form class="liste-choix">
+      <form class="liste-choix" novalidate>
         <!-- Le nom -->
         <label for="nom">Nom du personnage</label>
         <input type="text" id="nom" name="nom" autocomplete="off" />
         <p id="conseil-nom" class="conseil"></p>
+        <!-- Les niveaux : combat et scénaristique (ils peuvent être différents) -->
+        <label for="niveau-combat">Niveau de combat</label>
+        <input type="number" id="niveau-combat" inputmode="numeric" value="1" />
+
+        <label for="niveau-scenario">Niveau scénaristique</label>
+        <input
+          type="number"
+          id="niveau-scenario"
+          inputmode="numeric"
+          value="1"
+        />
 
         <!-- La taille : cartes fabriquées par JavaScript -->
         <h2>Taille</h2>
