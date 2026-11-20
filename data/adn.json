@@ -3,18 +3,24 @@
     "id": "force",
     "nom": "Force",
     "couleur": "#e53935",
-    "actionMineure": { "nom": "Projection", "description": null },
+    "actionMineure": {
+      "nom": "Projection",
+      "description": "Projette une cible de son mod. Force. Si la cible touche un obstacle, elle reçoit des dégâts selon la solidité de l'obstacle. Seulement à l'horizontale : pas vers le sol ni dans les airs."
+    },
     "actionRapide": {
       "nom": "Interruption",
       "description": "Inflige la moitié de la valeur totale de Force à une cible dans un rayon de 1. La cible n'a pas de réponse défensive.",
-      "activation": "Un ennemi traverse une case adjacente du personnage."
+      "activation": "Un ennemi traverse une case à côté du personnage."
     }
   },
   {
     "id": "dexterite",
     "nom": "Dextérité",
     "couleur": "#8e44ad",
-    "actionMineure": { "nom": "Finesse", "description": null },
+    "actionMineure": {
+      "nom": "Finesse",
+      "description": "Tranche en deux un obstacle qui occupe une case. Le personnage doit atteindre la case avec son étendue. Seulement les obstacles plus petits ou de la même taille que lui."
+    },
     "actionRapide": {
       "nom": "Déflexion",
       "description": "Renvoie la compétence vers une autre cible à la même distance.",
@@ -25,7 +31,10 @@
     "id": "precision",
     "nom": "Précision",
     "couleur": "#f57c00",
-    "actionMineure": { "nom": "Focalisation", "description": null },
+    "actionMineure": {
+      "nom": "Focalisation",
+      "description": "+1 au prochain jet modifié par la Précision. Peut être refaite une seconde fois dans le même tour actif, pour 1 PM."
+    },
     "actionRapide": {
       "nom": "Riposte",
       "description": "Diminue automatiquement de 3 le jet d'une cible. Pas de limite de portée ni de ligne de vue.",
@@ -36,7 +45,10 @@
     "id": "logique",
     "nom": "Logique",
     "couleur": "#2e9e3e",
-    "actionMineure": { "nom": "Concentration", "description": null },
+    "actionMineure": {
+      "nom": "Concentration",
+      "description": "Augmente du mod. Logique le nombre de jetons de connaissance utilisables pendant ce tour actif."
+    },
     "actionRapide": {
       "nom": "Surperception",
       "description": "Redonne tous les jetons de connaissance, puis +2 à la contre-attaque pour le reste du tour de combat.",
@@ -47,7 +59,10 @@
     "id": "robustesse",
     "nom": "Robustesse",
     "couleur": "#b0b7bf",
-    "actionMineure": { "nom": "Inébranlable", "description": null },
+    "actionMineure": {
+      "nom": "Inébranlable",
+      "description": "+ mod. Robustesse à la Résistance jusqu'au début de son prochain tour actif. Une fois par tour actif."
+    },
     "actionRapide": {
       "nom": "Barrière",
       "description": "+5 Durabilité pour le reste du tour de combat.",
@@ -58,7 +73,10 @@
     "id": "vitalite",
     "nom": "Vitalité",
     "couleur": "#f5b800",
-    "actionMineure": { "nom": "Prospérité", "description": null },
+    "actionMineure": {
+      "nom": "Prospérité",
+      "description": "+ mod. Vitalité à sa régénération et aux soins reçus jusqu'au début de son prochain tour actif. Une fois par tour actif."
+    },
     "actionRapide": {
       "nom": "Vigueur",
       "description": "Se soigne de mod. Vitalité + mod. Robustesse dans son armure et sa vitalité, puis +1 réparation et +1 soin pour chaque tour actif restant dans le tour de combat.",
@@ -69,7 +87,10 @@
     "id": "vitesse",
     "nom": "Vitesse",
     "couleur": "#1e6fd9",
-    "actionMineure": { "nom": "Vélocité", "description": null },
+    "actionMineure": {
+      "nom": "Vélocité",
+      "description": "+1 case d'esquive lors de la réponse défensive Esquive, jusqu'au début de son prochain tour actif."
+    },
     "actionRapide": {
       "nom": "Hypervitesse",
       "description": "Esquive instantanée : se déplace de la valeur du mod. Vitesse dans la direction choisie (pas en diagonale).",
