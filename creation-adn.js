@@ -361,6 +361,11 @@ async function chargerPointsNiveau() {
     "Max " +
     distributeurCombat.maxParBranche +
     " points dans une même branche.";
+  // Des points de combat ont-ils déjà été enregistrés ?
+  const texteCombat = localStorage.getItem("pointsCombat");
+  if (texteCombat !== null) {
+    distributeurCombat.points = JSON.parse(texteCombat);
+  }
   fabriquerDistributeur(distributeurCombat, branches, listeCombat);
   boiteCombat.hidden = false;
 
@@ -373,6 +378,11 @@ async function chargerPointsNiveau() {
   }
   distributeurRobVit.total =
     regles.combat.adnRobustesseOuVitalite * niveauCombat;
+  // Des points de Robustesse ou Vitalité ont-ils déjà été enregistrés ?
+  const texteRobVit = localStorage.getItem("pointsRobVit");
+  if (texteRobVit !== null) {
+    distributeurRobVit.points = JSON.parse(texteRobVit);
+  }
   fabriquerDistributeur(distributeurRobVit, branchesPermises, listeRobVit);
   boiteRobVit.hidden = false;
 }
@@ -407,12 +417,32 @@ formulaire.addEventListener("submit", function (evenement) {
       "Distribuer les " + distributeurRace.total + " points de race.";
     return;
   }
+
+  // Le point de Robustesse ou Vitalité aussi
+  if (totalPoints(distributeurRobVit) < distributeurRobVit.total) {
+    messageErreur.textContent =
+      "Distribuer les " +
+      distributeurRobVit.total +
+      " points de Robustesse ou Vitalité.";
+    return;
+  }
   // 3. Tout est placé : on écrit l'ADN dans le carnet
   localStorage.setItem("adn", JSON.stringify(adn));
 
   // Et les points de race, si la race en donne
   if (distributeurRace.total > 0) {
     localStorage.setItem("pointsRace", JSON.stringify(distributeurRace.points));
+  }
+  // Et les points de niveau de combat
+  if (distributeurCombat.total > 0) {
+    localStorage.setItem(
+      "pointsCombat",
+      JSON.stringify(distributeurCombat.points),
+    );
+    localStorage.setItem(
+      "pointsRobVit",
+      JSON.stringify(distributeurRobVit.points),
+    );
   }
   // 4. Et on va voir la fiche
   window.location.href = "fiche.html";

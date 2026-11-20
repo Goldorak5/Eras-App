@@ -328,6 +328,12 @@ formulaire.addEventListener("submit", function (evenement) {
     localStorage.setItem("taille", taille.value);
     localStorage.setItem("poids", poids.value);
     localStorage.setItem("sexe", sexe.value);
+    // Si le niveau de combat change, les points de niveau sont à refaire
+    const ancienNiveauCombat = Number(localStorage.getItem("niveauCombat"));
+    if (ancienNiveauCombat !== niveauCombat) {
+      localStorage.removeItem("pointsCombat");
+      localStorage.removeItem("pointsRobVit");
+    }
     localStorage.setItem("niveauCombat", niveauCombat);
     localStorage.setItem("niveauScenario", niveauScenario);
     // Et on va voir la fiche
