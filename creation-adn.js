@@ -23,11 +23,13 @@ const boitePoints = document.getElementById("boite-points");
 const pointsRestants = document.getElementById("points-restants");
 const listePoints = document.getElementById("liste-points");
 
-// Combien de points la race donne à distribuer (0 = aucun)
-let pointsADistribuer = 0;
-
-// Les points placés dans chaque branche (ex. { force: 2, vitesse: 3, ... })
-let pointsRace = {};
+// Le distributeur des points de race (son total reste à 0 si la race n'en donne pas)
+const distributeurRace = {
+  total: 0,
+  maxParBranche: null,
+  points: {},
+  compteur: pointsRestants,
+};
 // ----------------------------------- Les cartes des branches ---------------------------------
 
 // Cette fonction fabrique une carte pour chaque branche d'ADN
@@ -293,109 +295,21 @@ async function chargerPointsRace() {
   if (raceChoisie === null || raceChoisie.adnADistribuer === 0) {
     return;
   }
-  pointsADistribuer = raceChoisie.adnADistribuer;
+  distributeurRace.total = raceChoisie.adnADistribuer;
 
   // Des points ont-ils déjà été enregistrés ?
   const textePoints = localStorage.getItem("pointsRace");
   if (textePoints !== null) {
-    pointsRace = JSON.parse(textePoints);
+    distributeurRace.points = JSON.parse(textePoints);
   }
 
-  // 3. Une ligne par branche
+  // 3. On fabrique le distributeur avec les 7 branches
   const reponseAdn = await fetch("data/adn.json");
   const branches = await reponseAdn.json();
-  for (const branche of branches) {
-    fabriquerLignePoints(branche);
-  }
+  fabriquerDistributeur(distributeurRace, branches, listePoints);
 
-  // 4. On écrit le compteur et on montre la boîte
-  afficherRestants();
+  // 4. On montre la boîte
   boitePoints.hidden = false;
-}
-
-// Cette fonction fabrique la ligne d'une branche : boule, nom, −, chiffre, +
-function fabriquerLignePoints(branche) {
-  // Si cette branche n'a encore aucun point, elle commence à 0
-  if (pointsRace[branche.id] === undefined) {
-    pointsRace[branche.id] = 0;
-  }
-
-  const ligne = document.createElement("div");
-  ligne.className = "ligne-points";
-
-  const boule = document.createElement("span");
-  boule.className = "boule";
-  boule.style.backgroundColor = branche.couleur;
-
-  const nom = document.createElement("span");
-  nom.className = "nom-branche";
-  nom.textContent = branche.nom;
-
-  const moins = document.createElement("button");
-  moins.type = "button";
-  moins.className = "bouton-points";
-  moins.textContent = "−";
-
-  const valeur = document.createElement("strong");
-  valeur.textContent = "+" + pointsRace[branche.id];
-
-  const plus = document.createElement("button");
-  plus.type = "button";
-  plus.className = "bouton-points";
-  plus.textContent = "+";
-
-  // Toucher − enlève un point, toucher + en ajoute un
-  moins.addEventListener("click", function () {
-    changerPoints(branche.id, -1, valeur);
-  });
-  plus.addEventListener("click", function () {
-    changerPoints(branche.id, 1, valeur);
-  });
-
-  ligne.appendChild(boule);
-  ligne.appendChild(nom);
-  ligne.appendChild(moins);
-  ligne.appendChild(valeur);
-  ligne.appendChild(plus);
-  listePoints.appendChild(ligne);
-}
-
-// Cette fonction ajoute ou enlève un point dans une branche
-// idBranche : la branche touchée (ex. "force")
-// changement : 1 pour ajouter, -1 pour enlever
-// valeur : le chiffre affiché à mettre à jour
-function changerPoints(idBranche, changement, valeur) {
-  const nouveau = pointsRace[idBranche] + changement;
-
-  // On ne descend jamais sous 0
-  if (nouveau < 0) {
-    return;
-  }
-
-  // On n'ajoute pas s'il ne reste plus de points
-  if (changement === 1 && totalPoints() === pointsADistribuer) {
-    return;
-  }
-
-  pointsRace[idBranche] = nouveau;
-  valeur.textContent = "+" + nouveau;
-  afficherRestants();
-}
-
-// Cette fonction additionne tous les points placés
-function totalPoints() {
-  let total = 0;
-  for (const idBranche in pointsRace) {
-    total = total + pointsRace[idBranche];
-  }
-  return total;
-}
-
-// Cette fonction écrit combien de points il reste
-function afficherRestants() {
-  const restants = pointsADistribuer - totalPoints();
-  pointsRestants.textContent =
-    "Points à distribuer : " + restants + " sur " + pointsADistribuer + ".";
 }
 
 // ----------------------------------- Le bouton « Suivant » ---------------------------------
@@ -423,20 +337,18 @@ formulaire.addEventListener("submit", function (evenement) {
   }
 
   // Les points de race doivent tous être placés
-  if (totalPoints() < pointsADistribuer) {
+  if (totalPoints(distributeurRace) < distributeurRace.total) {
     messageErreur.textContent =
-      "Distribuer les " + pointsADistribuer + " points de race.";
+      "Distribuer les " + distributeurRace.total + " points de race.";
     return;
   }
-
   // 3. Tout est placé : on écrit l'ADN dans le carnet
   localStorage.setItem("adn", JSON.stringify(adn));
 
   // Et les points de race, si la race en donne
-  if (pointsADistribuer > 0) {
-    localStorage.setItem("pointsRace", JSON.stringify(pointsRace));
+  if (distributeurRace.total > 0) {
+    localStorage.setItem("pointsRace", JSON.stringify(distributeurRace.points));
   }
-
   // 4. Et on va voir la fiche
   window.location.href = "fiche.html";
 });

@@ -164,3 +164,114 @@ function calculerValeur(valeur, adnTotal, poids, taille) {
 
   return resultat;
 }
+
+// ----------------------------------- Le distributeur de points (réutilisable) ---------------------------------
+
+// Un distributeur est un objet qui garde tout ce qu'il doit savoir :
+//   total : combien de points il faut placer (ex. 5)
+//   maxParBranche : le maximum dans une même branche (null = pas de limite)
+//   points : les points placés (ex. { force: 2, vitesse: 3 })
+//   compteur : l'élément où écrire « Points à distribuer : … »
+
+// Fabrique une ligne pour chaque branche, dans la liste donnée
+// distributeur : la feuille de pointage (voir plus haut)
+// branches : les branches à montrer (de adn.json)
+// liste : l'élément de la page où mettre les lignes
+function fabriquerDistributeur(distributeur, branches, liste) {
+  for (const branche of branches) {
+    fabriquerLigneDistributeur(distributeur, branche, liste);
+  }
+  afficherRestants(distributeur);
+}
+
+// Fabrique la ligne d'une branche : boule, nom, −, chiffre, +
+function fabriquerLigneDistributeur(distributeur, branche, liste) {
+  // Si cette branche n'a encore aucun point, elle commence à 0
+  if (distributeur.points[branche.id] === undefined) {
+    distributeur.points[branche.id] = 0;
+  }
+
+  const ligne = document.createElement("div");
+  ligne.className = "ligne-points";
+
+  const boule = document.createElement("span");
+  boule.className = "boule";
+  boule.style.backgroundColor = branche.couleur;
+
+  const nom = document.createElement("span");
+  nom.className = "nom-branche";
+  nom.textContent = branche.nom;
+
+  const moins = document.createElement("button");
+  moins.type = "button";
+  moins.className = "bouton-points";
+  moins.textContent = "−";
+
+  const valeur = document.createElement("strong");
+  valeur.textContent = "+" + distributeur.points[branche.id];
+
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.className = "bouton-points";
+  plus.textContent = "+";
+
+  // Toucher − enlève un point, toucher + en ajoute un
+  moins.addEventListener("click", function () {
+    changerPoints(distributeur, branche.id, -1, valeur);
+  });
+  plus.addEventListener("click", function () {
+    changerPoints(distributeur, branche.id, 1, valeur);
+  });
+
+  ligne.appendChild(boule);
+  ligne.appendChild(nom);
+  ligne.appendChild(moins);
+  ligne.appendChild(valeur);
+  ligne.appendChild(plus);
+  liste.appendChild(ligne);
+}
+
+// Ajoute ou enlève un point dans une branche
+// changement : 1 pour ajouter, -1 pour enlever
+// valeur : le chiffre affiché à mettre à jour
+function changerPoints(distributeur, idBranche, changement, valeur) {
+  const nouveau = distributeur.points[idBranche] + changement;
+
+  // On ne descend jamais sous 0
+  if (nouveau < 0) {
+    return;
+  }
+
+  // On n'ajoute pas s'il ne reste plus de points
+  if (changement === 1 && totalPoints(distributeur) === distributeur.total) {
+    return;
+  }
+
+  // On ne dépasse pas le maximum par branche (s'il y en a un)
+  if (
+    distributeur.maxParBranche !== null &&
+    nouveau > distributeur.maxParBranche
+  ) {
+    return;
+  }
+
+  distributeur.points[idBranche] = nouveau;
+  valeur.textContent = "+" + nouveau;
+  afficherRestants(distributeur);
+}
+
+// Additionne tous les points placés dans un distributeur
+function totalPoints(distributeur) {
+  let total = 0;
+  for (const idBranche in distributeur.points) {
+    total = total + distributeur.points[idBranche];
+  }
+  return total;
+}
+
+// Écrit combien de points il reste à placer
+function afficherRestants(distributeur) {
+  const restants = distributeur.total - totalPoints(distributeur);
+  distributeur.compteur.textContent =
+    "Points à distribuer : " + restants + " sur " + distributeur.total + ".";
+}
