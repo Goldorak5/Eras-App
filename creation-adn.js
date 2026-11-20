@@ -361,6 +361,7 @@ async function chargerPointsNiveau() {
     "Max " +
     distributeurCombat.maxParBranche +
     " points dans une même branche.";
+
   // Des points de combat ont-ils déjà été enregistrés ?
   const texteCombat = localStorage.getItem("pointsCombat");
   if (texteCombat !== null) {
@@ -378,6 +379,7 @@ async function chargerPointsNiveau() {
   }
   distributeurRobVit.total =
     regles.combat.adnRobustesseOuVitalite * niveauCombat;
+
   // Des points de Robustesse ou Vitalité ont-ils déjà été enregistrés ?
   const texteRobVit = localStorage.getItem("pointsRobVit");
   if (texteRobVit !== null) {
@@ -415,6 +417,15 @@ formulaire.addEventListener("submit", function (evenement) {
   if (totalPoints(distributeurRace) < distributeurRace.total) {
     messageErreur.textContent =
       "Distribuer les " + distributeurRace.total + " points de race.";
+    return;
+  }
+
+  // Les points de niveau de combat doivent tous être placés
+  if (totalPoints(distributeurCombat) < distributeurCombat.total) {
+    messageErreur.textContent =
+      "Distribuer les " +
+      distributeurCombat.total +
+      " points de niveau de combat.";
     return;
   }
 
