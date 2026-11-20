@@ -1,0 +1,16 @@
+[
+  {
+    "id": "modele",
+    "nom": "Expertise modèle(cybernetique)",
+    "branche": "dexterite",
+    "description": "Texte de l'expertise, tel qu'écrit dans le manuel.",
+    "professions": [
+      {
+        "id": "modele",
+        "nom": "Profession modèle",
+        "description": "Texte de la profession, tel qu'écrit dans le manuel.",
+        "outils": []
+      }
+    ]
+  }
+]
