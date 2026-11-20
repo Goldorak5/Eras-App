@@ -54,8 +54,9 @@ const distributeurRobVit = {
   points: {},
   compteur: restantsRobVit,
 };
-// Les bonus fixes de la race et de l'origine (remplis au démarrage)
-let bonusRace = {};
+
+// Les bonus fixes : race, origine, niveau scénaristique.
+let bonusFixes = {};
 // ----------------------------------- Les cartes des branches ---------------------------------
 
 // Cette fonction fabrique une carte pour chaque branche d'ADN
@@ -405,7 +406,7 @@ function afficherTotaux() {
       (distributeurRace.points[branche.id] || 0) +
       (distributeurCombat.points[branche.id] || 0) +
       (distributeurRobVit.points[branche.id] || 0) +
-      (bonusRace[branche.id] || 0);
+      (bonusFixes[branche.id] || 0);
 
     // On écrit le total partout où cette branche apparaît
     const endroits = document.querySelectorAll(".total-" + branche.id);
@@ -495,7 +496,7 @@ async function demarrer() {
   afficherConsigne();
   await chargerPointsRace();
   await chargerPointsNiveau();
-  bonusRace = await calculerBonusRace();
+  bonusFixes = await calculerBonusTotal();
   afficherTotaux();
 }
 

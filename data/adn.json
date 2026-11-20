@@ -2,36 +2,78 @@
   {
     "id": "force",
     "nom": "Force",
-    "couleur": "#e53935"
+    "couleur": "#e53935",
+    "actionMineure": { "nom": "Projection", "description": null },
+    "actionRapide": {
+      "nom": "Interruption",
+      "description": "Inflige la moitié de la valeur totale de Force à une cible dans un rayon de 1. La cible n'a pas de réponse défensive.",
+      "activation": "Un ennemi traverse une case adjacente du personnage."
+    }
   },
   {
     "id": "dexterite",
     "nom": "Dextérité",
-    "couleur": "#8e44ad"
+    "couleur": "#8e44ad",
+    "actionMineure": { "nom": "Finesse", "description": null },
+    "actionRapide": {
+      "nom": "Déflexion",
+      "description": "Renvoie la compétence vers une autre cible à la même distance.",
+      "activation": "Le personnage est ciblé par une compétence de Précision singulière ou multi-cibles."
+    }
   },
   {
     "id": "precision",
     "nom": "Précision",
-    "couleur": "#f57c00"
+    "couleur": "#f57c00",
+    "actionMineure": { "nom": "Focalisation", "description": null },
+    "actionRapide": {
+      "nom": "Riposte",
+      "description": "Diminue automatiquement de 3 le jet d'une cible. Pas de limite de portée ni de ligne de vue.",
+      "activation": null
+    }
   },
   {
     "id": "logique",
     "nom": "Logique",
-    "couleur": "#2e9e3e"
+    "couleur": "#2e9e3e",
+    "actionMineure": { "nom": "Concentration", "description": null },
+    "actionRapide": {
+      "nom": "Surperception",
+      "description": "Redonne tous les jetons de connaissance, puis +2 à la contre-attaque pour le reste du tour de combat.",
+      "activation": null
+    }
   },
   {
     "id": "robustesse",
     "nom": "Robustesse",
-    "couleur": "#b0b7bf"
+    "couleur": "#b0b7bf",
+    "actionMineure": { "nom": "Inébranlable", "description": null },
+    "actionRapide": {
+      "nom": "Barrière",
+      "description": "+5 Durabilité pour le reste du tour de combat.",
+      "activation": "Le personnage est ciblé par une compétence."
+    }
   },
   {
     "id": "vitalite",
     "nom": "Vitalité",
-    "couleur": "#f5b800"
+    "couleur": "#f5b800",
+    "actionMineure": { "nom": "Prospérité", "description": null },
+    "actionRapide": {
+      "nom": "Vigueur",
+      "description": "Se soigne de mod. Vitalité + mod. Robustesse dans son armure et sa vitalité, puis +1 réparation et +1 soin pour chaque tour actif restant dans le tour de combat.",
+      "activation": null
+    }
   },
   {
     "id": "vitesse",
     "nom": "Vitesse",
-    "couleur": "#1e6fd9"
+    "couleur": "#1e6fd9",
+    "actionMineure": { "nom": "Vélocité", "description": null },
+    "actionRapide": {
+      "nom": "Hypervitesse",
+      "description": "Esquive instantanée : se déplace de la valeur du mod. Vitesse dans la direction choisie (pas en diagonale).",
+      "activation": "Le personnage est ciblé par un autre joueur, avant le lancer de dé."
+    }
   }
 ]
