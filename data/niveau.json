@@ -1,0 +1,17 @@
+{
+  "niveauMax": 25,
+  "scenario": {
+    "adnChaqueBranche": 1,
+    "pointsProfession": 1,
+    "pointsProfessionSpeciaux": { "10": 3 },
+    "niveauxIdentite": [1, 5, 10, 15, 20, 25]
+  },
+  "combat": {
+    "adnADistribuer": 5,
+    "adnMaxParBranche": 3,
+    "adnRobustesseOuVitalite": 1,
+    "pointsProtocole": 1,
+    "pointsProtocoleSpeciaux": { "5": 2, "10": 2, "15": 2, "20": 2, "25": 2 },
+    "niveauxIdentite": [1, 5, 10, 15, 20, 25]
+  }
+}
