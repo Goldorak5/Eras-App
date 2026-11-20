@@ -68,7 +68,10 @@
   {
     "id": "acro",
     "nom": "Acrobatie",
-    "description": "Acrobatie, selon la taille.",
-    "calcul": [{ "source": "taille", "etiquette": "accrobatie" }]
+    "description": "Acrobatie de la taille + mod. Dextérité.",
+    "calcul": [
+      { "source": "taille", "etiquette": "accrobatie" },
+      { "source": "mod", "branche": "dexterite" }
+    ]
   }
 ]

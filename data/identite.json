@@ -1,0 +1,13 @@
+[
+  {
+    "id": "modele",
+    "nom": "Modèle à copier",
+    "type": "combat",
+    "description": "Texte de l'effet, tel qu'écrit dans le manuel.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": null
+  }
+]
