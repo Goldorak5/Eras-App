@@ -93,6 +93,58 @@ async function calculerBonusRace() {
   return bonus;
 }
 
+// ----------------------------------- Les points distribués ---------------------------------
+
+// Les clés du carnet où sont rangés les points distribués par le joueur
+const clesPointsDistribues = ["pointsRace", "pointsCombat", "pointsRobVit"];
+
+// Rapporte la somme de tous les points distribués, branche par branche
+// (ex. { force: 4, robustesse: 1, ... })
+function calculerDistribues() {
+  const points = {};
+  for (const cle of clesPointsDistribues) {
+    const texte = localStorage.getItem(cle);
+    if (texte !== null) {
+      ajouterBonus(points, JSON.parse(texte));
+    }
+  }
+  return points;
+}
+
+// ----------------------------------- Le bonus scénaristique ---------------------------------
+
+// Rapporte le bonus du niveau scénaristique : +1 dans chaque branche par niveau
+async function calculerBonusScenario() {
+  const bonus = {};
+
+  // 1. Le niveau scénaristique (aucun bonus s'il n'est pas encore écrit)
+  const texteNiveau = localStorage.getItem("niveauScenario");
+  if (texteNiveau === null) {
+    return bonus;
+  }
+  const niveauScenario = Number(texteNiveau);
+
+  // 2. Les règles des niveaux et les branches
+  const reponseNiveau = await fetch("data/niveau.json");
+  const regles = await reponseNiveau.json();
+  const reponseAdn = await fetch("data/adn.json");
+  const branches = await reponseAdn.json();
+
+  // 3. Le même bonus dans chaque branche
+  for (const branche of branches) {
+    bonus[branche.id] = regles.scenario.adnChaqueBranche * niveauScenario;
+  }
+  return bonus;
+}
+
+// Rapporte tous les bonus fixes : race, origine et niveau scénaristique
+async function calculerBonusTotal() {
+  const bonus = await calculerBonusRace();
+  const bonusScenario = await calculerBonusScenario();
+  ajouterBonus(bonus, bonusScenario);
+  return bonus;
+}
+
 // ----------------------------------- Le total de l'ADN ---------------------------------
 
 // Rapporte le total de chaque branche : dés + points distribués + bonus
@@ -105,21 +157,17 @@ async function calculerAdnTotal() {
   }
   const adn = JSON.parse(texteAdn);
 
-  // 2. Les points distribués (ou un sac vide)
-  const textePoints = localStorage.getItem("pointsRace");
-  let pointsRace = {};
-  if (textePoints !== null) {
-    pointsRace = JSON.parse(textePoints);
-  }
+  // 2. Tous les points distribués (race, combat, Robustesse ou Vitalité)
+  const points = calculerDistribues();
 
-  // 3. Les bonus fixes
-  const bonus = await calculerBonusRace();
+  // 3. Tous les bonus fixes (race, origine, niveau scénaristique)
+  const bonus = await calculerBonusTotal();
 
   // 4. On additionne, branche par branche
   const total = {};
   for (const idBranche in adn) {
     const des = adn[idBranche];
-    const distribues = pointsRace[idBranche] || 0;
+    const distribues = points[idBranche] || 0;
     const bonusBranche = bonus[idBranche] || 0;
     total[idBranche] = des + distribues + bonusBranche;
   }
@@ -198,9 +246,19 @@ function fabriquerLigneDistributeur(distributeur, branche, liste) {
   boule.className = "boule";
   boule.style.backgroundColor = branche.couleur;
 
+  // Le nom de la branche, avec son total en dessous
   const nom = document.createElement("span");
   nom.className = "nom-branche";
-  nom.textContent = branche.nom;
+
+  const texteNom = document.createElement("span");
+  texteNom.textContent = branche.nom;
+
+  // Le total, rempli par la page (ex. « Total : 27 »)
+  const totalBranche = document.createElement("span");
+  totalBranche.className = "total-branche total-" + branche.id;
+
+  nom.appendChild(texteNom);
+  nom.appendChild(totalBranche);
 
   const moins = document.createElement("button");
   moins.type = "button";

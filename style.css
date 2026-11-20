@@ -419,6 +419,13 @@ h2 {
   flex: 1;
 }
 
+.total-branche {
+  display: block;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  color: #c9c3cf;
+}
+
 .ligne-points strong {
   min-width: 40px;
   text-align: center;

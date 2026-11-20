@@ -56,6 +56,7 @@ const nom = localStorage.getItem("nom");
 if (nom !== null) {
   ficheNom.textContent = nom;
 }
+
 // ----------------------------------- L'ADN ---------------------------------
 
 async function afficherAdn() {
@@ -66,15 +67,11 @@ async function afficherAdn() {
   }
   const adn = JSON.parse(texteAdn);
 
-  // 2. Les points distribués (ex. les 5 de l'Humain), ou un sac vide
-  const textePoints = localStorage.getItem("pointsRace");
-  let pointsRace = {};
-  if (textePoints !== null) {
-    pointsRace = JSON.parse(textePoints);
-  }
+  // 2. Tous les points distribués (race, combat, Robustesse ou Vitalité)
+  const points = calculerDistribues();
 
-  // 3. Les bonus fixes de la race et de l'origine (l'outil partagé)
-  const bonus = await calculerBonusRace();
+  // 3. Tous les bonus fixes (race, origine, niveau scénaristique)
+  const bonus = await calculerBonusTotal();
 
   // 4. On va chercher les branches (noms et couleurs)
   const reponse = await fetch("data/adn.json");
@@ -87,7 +84,7 @@ async function afficherAdn() {
   for (const branche of branches) {
     // Les 3 catégories (0 si la branche n'a rien)
     const des = adn[branche.id];
-    const distribues = pointsRace[branche.id] || 0;
+    const distribues = points[branche.id] || 0;
     const bonusBranche = bonus[branche.id] || 0;
     const total = des + distribues + bonusBranche;
 

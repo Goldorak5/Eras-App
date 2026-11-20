@@ -54,7 +54,8 @@ const distributeurRobVit = {
   points: {},
   compteur: restantsRobVit,
 };
-
+// Les bonus fixes de la race et de l'origine (remplis au démarrage)
+let bonusRace = {};
 // ----------------------------------- Les cartes des branches ---------------------------------
 
 // Cette fonction fabrique une carte pour chaque branche d'ADN
@@ -389,6 +390,34 @@ async function chargerPointsNiveau() {
   boiteRobVit.hidden = false;
 }
 
+// ----------------------------------- Les totaux sous chaque branche ---------------------------------
+
+// Calcule le total de chaque branche et l'écrit dans les 3 boîtes
+function afficherTotaux() {
+  for (const branche of branchesAdn) {
+    // Les dés : le nombre posé dans la case (0 si elle est vide)
+    const caseAdn = document.getElementById("case-" + branche.id);
+    const des = Number(caseAdn.textContent);
+
+    // Dés + points des 3 boîtes + bonus de race
+    const total =
+      des +
+      (distributeurRace.points[branche.id] || 0) +
+      (distributeurCombat.points[branche.id] || 0) +
+      (distributeurRobVit.points[branche.id] || 0) +
+      (bonusRace[branche.id] || 0);
+
+    // On écrit le total partout où cette branche apparaît
+    const endroits = document.querySelectorAll(".total-" + branche.id);
+    for (const endroit of endroits) {
+      endroit.textContent = "Total : " + total;
+    }
+  }
+}
+
+// Chaque clic dans le formulaire (+, −, poser un jeton) refait les totaux
+formulaire.addEventListener("click", afficherTotaux);
+
 // ----------------------------------- Le bouton « Suivant » ---------------------------------
 
 formulaire.addEventListener("submit", function (evenement) {
@@ -460,7 +489,14 @@ formulaire.addEventListener("submit", function (evenement) {
 });
 // ----------------------------------- Le démarrage ---------------------------------
 
-chargerBranches();
-afficherConsigne();
-chargerPointsRace();
-chargerPointsNiveau();
+// On attend que tout soit fabriqué avant d'écrire les totaux
+async function demarrer() {
+  await chargerBranches();
+  afficherConsigne();
+  await chargerPointsRace();
+  await chargerPointsNiveau();
+  bonusRace = await calculerBonusRace();
+  afficherTotaux();
+}
+
+demarrer();
