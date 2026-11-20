@@ -30,6 +30,31 @@ const distributeurRace = {
   points: {},
   compteur: pointsRestants,
 };
+// Les boîtes des points de niveau de combat
+const boiteCombat = document.getElementById("boite-combat");
+const restantsCombat = document.getElementById("restants-combat");
+const limiteCombat = document.getElementById("limite-combat");
+const listeCombat = document.getElementById("liste-combat");
+const boiteRobVit = document.getElementById("boite-robvit");
+const restantsRobVit = document.getElementById("restants-robvit");
+const listeRobVit = document.getElementById("liste-robvit");
+
+// Le distributeur des points de combat (rempli avec niveau.json)
+const distributeurCombat = {
+  total: 0,
+  maxParBranche: null,
+  points: {},
+  compteur: restantsCombat,
+};
+
+// Le distributeur du point de Robustesse ou Vitalité
+const distributeurRobVit = {
+  total: 0,
+  maxParBranche: null,
+  points: {},
+  compteur: restantsRobVit,
+};
+
 // ----------------------------------- Les cartes des branches ---------------------------------
 
 // Cette fonction fabrique une carte pour chaque branche d'ADN
@@ -312,6 +337,46 @@ async function chargerPointsRace() {
   boitePoints.hidden = false;
 }
 
+// ----------------------------------- Les points de niveau de combat ---------------------------------
+
+async function chargerPointsNiveau() {
+  // 1. Le niveau de combat, écrit sur la page du personnage
+  const texteNiveau = localStorage.getItem("niveauCombat");
+  if (texteNiveau === null) {
+    return;
+  }
+  const niveauCombat = Number(texteNiveau);
+
+  // 2. Les règles des niveaux et les branches
+  const reponseNiveau = await fetch("data/niveau.json");
+  const regles = await reponseNiveau.json();
+  const reponseAdn = await fetch("data/adn.json");
+  const branches = await reponseAdn.json();
+
+  // 3. Les points de combat : 5 par niveau, au plus 3 par branche par niveau
+  distributeurCombat.total = regles.combat.adnADistribuer * niveauCombat;
+  distributeurCombat.maxParBranche =
+    regles.combat.adnMaxParBranche * niveauCombat;
+  limiteCombat.textContent =
+    "Max " +
+    distributeurCombat.maxParBranche +
+    " points dans une même branche.";
+  fabriquerDistributeur(distributeurCombat, branches, listeCombat);
+  boiteCombat.hidden = false;
+
+  // 4. Robustesse ou Vitalité : seulement les branches permises
+  const branchesPermises = [];
+  for (const branche of branches) {
+    if (regles.combat.branchesRobustesseOuVitalite.includes(branche.id)) {
+      branchesPermises.push(branche);
+    }
+  }
+  distributeurRobVit.total =
+    regles.combat.adnRobustesseOuVitalite * niveauCombat;
+  fabriquerDistributeur(distributeurRobVit, branchesPermises, listeRobVit);
+  boiteRobVit.hidden = false;
+}
+
 // ----------------------------------- Le bouton « Suivant » ---------------------------------
 
 formulaire.addEventListener("submit", function (evenement) {
@@ -357,3 +422,4 @@ formulaire.addEventListener("submit", function (evenement) {
 chargerBranches();
 afficherConsigne();
 chargerPointsRace();
+chargerPointsNiveau();
