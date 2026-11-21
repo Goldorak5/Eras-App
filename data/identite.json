@@ -1,13 +1,46 @@
 [
   {
-    "id": "modele",
-    "nom": "Modèle à copier",
+    "id": "test-combat-a",
+    "nom": "Test combat A",
     "type": "combat",
-    "description": "Texte de l'effet, tel qu'écrit dans le manuel.",
+    "description": "Identité de combat pour tester. Aucun effet.",
     "reserveeA": [],
     "bonusAdn": {},
     "bonusValeurs": {},
     "bonusDegats": {},
     "charges": null
+  },
+  {
+    "id": "test-combat-b",
+    "nom": "Test combat B",
+    "type": "combat",
+    "description": "Identité de combat pour tester, utilisable 2 fois par phase de combat.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": { "nombre": 2, "par": "phase" }
+  },
+  {
+    "id": "test-scenario-a",
+    "nom": "Test scénario A",
+    "type": "scenario",
+    "description": "Identité scénaristique pour tester. Aucun effet.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": null
+  },
+  {
+    "id": "test-scenario-humain",
+    "nom": "Test scénario réservé à l'Humain",
+    "type": "scenario",
+    "description": "Identité scénaristique pour tester : seul un Humain peut la voir.",
+    "reserveeA": ["humain"],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": { "nombre": 3, "par": "cycle" }
   }
 ]
