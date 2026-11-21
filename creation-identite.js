@@ -135,12 +135,23 @@ async function chargerIdentites() {
   });
   const ids = trouverMesIds();
 
+  // Les identités déjà enregistrées (ou une liste vide)
+  const texteIdentites = localStorage.getItem("identites");
+  let identitesEnregistrees = [];
+  if (texteIdentites !== null) {
+    identitesEnregistrees = JSON.parse(texteIdentites);
+  }
+
   // 3. Une carte par identité permise, dans le bon groupe
   for (const identite of identites) {
     if (estPermise(identite, ids) === false) {
       continue;
     }
     const carte = fabriquerCarteIdentite(identite);
+    // Si cette identité était déjà choisie, on recoche sa case
+    if (identitesEnregistrees.includes(identite.id)) {
+      carte.querySelector("input").checked = true;
+    }
     if (identite.type === "combat") {
       listeCombat.appendChild(carte);
     } else {
@@ -148,6 +159,54 @@ async function chargerIdentites() {
     }
   }
 }
+
+// ----------------------------------- Le bouton « Suivant » ---------------------------------
+
+formulaire.addEventListener("submit", function (evenement) {
+  // On empêche la page de se recharger
+  evenement.preventDefault();
+
+  // 1. Les cases cochées de chaque sorte
+  const cochesCombat = document.querySelectorAll(
+    'input[name="combat"]:checked',
+  );
+  const cochesScenario = document.querySelectorAll(
+    'input[name="scenario"]:checked',
+  );
+
+  // 2. Il faut exactement le bon nombre de chaque sorte
+  if (cochesCombat.length !== maxCombat) {
+    messageErreur.textContent =
+      "Choisir " +
+      maxCombat +
+      " identité(s) de combat (cochées : " +
+      cochesCombat.length +
+      ").";
+    return;
+  }
+  if (cochesScenario.length !== maxScenario) {
+    messageErreur.textContent =
+      "Choisir " +
+      maxScenario +
+      " identité(s) scénaristique(s) (cochées : " +
+      cochesScenario.length +
+      ").";
+    return;
+  }
+
+  // 3. On range tous les id cochés dans une seule liste
+  const identites = [];
+  for (const caseACocher of cochesCombat) {
+    identites.push(caseACocher.value);
+  }
+  for (const caseACocher of cochesScenario) {
+    identites.push(caseACocher.value);
+  }
+
+  // 4. On l'écrit dans le carnet, et on va voir la fiche
+  localStorage.setItem("identites", JSON.stringify(identites));
+  window.location.href = "fiche.html";
+});
 
 // ----------------------------------- La recherche ---------------------------------
 

@@ -10,6 +10,10 @@ const ligneOrigine = document.getElementById("ligne-origine");
 const ficheOrigine = document.getElementById("fiche-origine");
 const ficheValeurs = document.getElementById("fiche-valeurs");
 const ficheActions = document.getElementById("fiche-actions");
+const ficheIdentitesCombat = document.getElementById("fiche-identites-combat");
+const ficheIdentitesScenario = document.getElementById(
+  "fiche-identites-scenario",
+);
 
 // ----------------------------------- La faction (avec son sigle) ---------------------------------
 
@@ -335,6 +339,52 @@ async function afficherActions() {
   }
 }
 
+// ----------------------------------- Les identités ---------------------------------
+
+async function afficherIdentites() {
+  // 1. On lit le carnet : des identités ont-elles été choisies ?
+  const texteIdentites = localStorage.getItem("identites");
+  if (texteIdentites === null) {
+    return;
+  }
+  const choisies = JSON.parse(texteIdentites);
+
+  // 2. On va chercher la liste complète des identités
+  const reponse = await fetch("data/identite.json");
+  const identites = await reponse.json();
+
+  // 3. On efface les deux « À choisir »
+  ficheIdentitesCombat.textContent = "";
+  ficheIdentitesScenario.textContent = "";
+
+  // 4. Un bloc par identité choisie, dans la bonne ligne
+  for (const identite of identites) {
+    if (choisies.includes(identite.id) === false) {
+      continue;
+    }
+
+    const bloc = document.createElement("div");
+    bloc.className = "branche-bloc";
+
+    const nom = document.createElement("span");
+    nom.className = "branche-fiche";
+    nom.textContent = identite.nom;
+
+    const description = document.createElement("span");
+    description.className = "detail-valeur";
+    description.textContent = identite.description;
+
+    bloc.appendChild(nom);
+    bloc.appendChild(description);
+
+    if (identite.type === "combat") {
+      ficheIdentitesCombat.appendChild(bloc);
+    } else {
+      ficheIdentitesScenario.appendChild(bloc);
+    }
+  }
+}
+
 // ----------------------------------- On remplit la fiche ---------------------------------
 
 afficherFaction();
@@ -346,3 +396,4 @@ afficherChoix("poids", "data/poids.json", fichePoids);
 afficherChoix("sexe", "data/sexe.json", ficheSexe);
 afficherAdn();
 afficherActions();
+afficherIdentites();
