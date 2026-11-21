@@ -6,6 +6,8 @@ const nombreCombat = document.getElementById("nombre-combat");
 const nombreScenario = document.getElementById("nombre-scenario");
 const formulaire = document.querySelector("form");
 const messageErreur = document.getElementById("message-erreur");
+const rechercheCombat = document.getElementById("recherche-combat");
+const rechercheScenario = document.getElementById("recherche-scenario");
 
 // Combien d'identités de chaque sorte (calculé au démarrage, servira au « Suivant »)
 let maxCombat = 0;
@@ -127,6 +129,10 @@ async function chargerIdentites() {
   // 2. La liste des identités, et ce qui décrit notre personnage
   const reponse = await fetch("data/identite.json");
   const identites = await reponse.json();
+  // On range les identités par ordre alphabétique de leur nom
+  identites.sort(function (a, b) {
+    return a.nom.localeCompare(b.nom, "fr");
+  });
   const ids = trouverMesIds();
 
   // 3. Une carte par identité permise, dans le bon groupe
@@ -143,6 +149,43 @@ async function chargerIdentites() {
   }
 }
 
+// ----------------------------------- La recherche ---------------------------------
+
+// Rend un texte facile à comparer : en minuscules et sans accents
+// (ex. « Âme-Sœur » → « ame-sœur »)
+function simplifier(texte) {
+  return texte
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+// Fait marcher un champ de recherche sur une liste de cartes
+// champ : le champ où le joueur écrit
+// liste : la boîte des cartes à filtrer
+function brancherRecherche(champ, liste) {
+  // À chaque lettre écrite ou effacée
+  champ.addEventListener("input", function () {
+    const recherche = simplifier(champ.value);
+    const cartes = liste.querySelectorAll(".carte-choix");
+
+    // On cache chaque carte dont le nom ne contient pas la recherche
+    for (const carte of cartes) {
+      const nom = simplifier(carte.querySelector("strong").textContent);
+      carte.hidden = nom.includes(recherche) === false;
+    }
+  });
+
+  // La touche Entrée ne doit pas envoyer le formulaire
+  champ.addEventListener("keydown", function (evenement) {
+    if (evenement.key === "Enter") {
+      evenement.preventDefault();
+    }
+  });
+}
+
+brancherRecherche(rechercheCombat, listeCombat);
+brancherRecherche(rechercheScenario, listeScenario);
 // ----------------------------------- Le démarrage ---------------------------------
 
 chargerIdentites();
