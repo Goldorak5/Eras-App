@@ -13,6 +13,9 @@
     "branchesRobustesseOuVitalite": ["robustesse", "vitalite"],
     "pointsProtocole": 1,
     "pointsProtocoleSpeciaux": { "5": 2, "10": 2, "15": 2, "20": 2, "25": 2 },
+    "protocolesMax": 2,
+    "niveauDeuxiemeProtocole": 10,
+    "ndcMax": 3,
     "niveauxIdentite": [1, 5, 10, 15, 20, 25]
   }
 }

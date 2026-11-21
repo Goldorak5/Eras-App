@@ -1,0 +1,254 @@
+[
+  {
+    "id": "transmetal-espion",
+    "nom": "Transmetal - Espion",
+    "interditA": ["diem-ancestra"],
+    "description": "Le Transmetal Espion est conçu pour ceux qui préfèrent exister entre les lignes. Lors de la biofusion, l'alliage restructure le corps du porteur afin de lui offrir une mobilité extrême, une discrétion absolue et la capacité de modifier son apparence à volonté. Là où d'autres affrontent, l'Espion infiltre, observe… puis disparaît.",
+    "protocoles": [
+      {
+        "id": "assassin",
+        "nom": "Assassin",
+        "role": "Fourbe",
+        "difficulte": null,
+        "arme": "Dayser",
+        "description": "Les avant-bras de l'Espion se désolidarisent partiellement de la réalité et deviennent des lames holographiques instables. Les blessures causées par l'Assassin réparent et régénèrent son corps.",
+        "passif": "Le protocole Assassin répare ou soigne son utilisateur de 25 % des dégâts qu'il cause avec les compétences du protocole.",
+        "competences": [
+          {
+            "id": "homicide",
+            "nom": "Homicide",
+            "ultime": false,
+            "branche": "dexterite",
+            "nullification": "Contre-attaque",
+            "description": "L'assassin passe l'un de ses bras holographiques dans le corps de sa victime et détruit ses organes internes sans laisser de marque.",
+            "effet": "Cause (1D8/NDC) + (1D4/NDC) de dégât vorace.",
+            "cible": "Singulière",
+            "portee": "CAC",
+            "duree": "Instantané",
+            "condition": null,
+            "objectif": null
+          },
+          {
+            "id": "tranche-insidieuse",
+            "nom": "Tranche insidieuse",
+            "ultime": false,
+            "branche": "dexterite",
+            "nullification": "Contre-attaque",
+            "description": "L'assassin coupe un lien vital sur le corps de la cible avant de disparaître dans une nappe holographique.",
+            "effet": "Cause (1D8/NDC) + (1D6/NDC) de dégât vorace et l'update Plaie Ouverte, puis devient affecté de l'update Camouflage.",
+            "cible": "Singulière",
+            "portee": "CAC",
+            "duree": "Instantané",
+            "condition": null,
+            "objectif": null
+          },
+          {
+            "id": "egorgement",
+            "nom": "Égorgement",
+            "ultime": false,
+            "branche": "dexterite",
+            "nullification": "Contre-attaque",
+            "description": "L'assassin glisse sa lame holographique contre la gorge de la cible ; des nanoparticules reviennent lentement réparer ou soigner ses propres blessures.",
+            "effet": "Cause (1D10/NDC) + (1D6/NDC) de dégât vorace et le statut Plaie Ouverte. L'assassin se répare ou se soigne de 50 % des dégâts causés par Égorgement.",
+            "cible": "Singulière",
+            "portee": "CAC",
+            "duree": "Instantané, 2 tours pour l'absorption de la régénération",
+            "condition": null,
+            "objectif": null
+          },
+          {
+            "id": "lame-avare",
+            "nom": "Lame avare",
+            "ultime": false,
+            "branche": "dexterite",
+            "nullification": "Contre-attaque",
+            "description": "Au rythme des battements de cœur de la cible, l'assassin loge son arme directement dans l'un de ses organes vitaux.",
+            "effet": "Cause (1D10/NDC) + (1D8/NDC) de dégât vorace. Les dégâts totaux diminuent la vitalité maximale de la cible. Si la cible devient inconsciente ou meurt par Lame avare, l'assassin gagne +10 à sa régénération par tour pour le reste de la phase de combat.",
+            "cible": "Singulière",
+            "portee": "CAC",
+            "duree": "Instantané, 2 tours pour la réduction de Vitalité et le bonus de Dextérité",
+            "condition": null,
+            "objectif": null
+          },
+          {
+            "id": "funebre-rencontre",
+            "nom": "Funèbre rencontre",
+            "ultime": true,
+            "branche": "dexterite",
+            "nullification": "Contre-attaque",
+            "description": "L'assassin traverse chaque membre de la cible avec ses lames holographiques ; elle s'éteint sans même comprendre ses dernières secondes.",
+            "effet": "Cause 50 % + (25 %/NDC) de la vitalité totale de la cible en dégât vorace, puis l'update Camouflage à l'assassin une fois les dégâts causés.",
+            "cible": "Singulière",
+            "portee": "CAC",
+            "duree": "Instantané",
+            "condition": "S'être auto-réparé ou auto-soigné d'une valeur de 50.",
+            "objectif": 50
+          }
+        ]
+      },
+
+      {
+        "id": "maitre-deguisement",
+        "nom": "Maître du Déguisement",
+        "role": "Déstabilisateur",
+        "difficulte": null,
+        "arme": "Dayser",
+        "description": "Le Maître du Déguisement réécrit son apparence en temps réel grâce à des hologrammes corporels adaptatifs. Tant que le protocole est actif, l'Espion peut évoluer au cœur des lignes ennemies comme une présence légitime, jusqu'au moment choisi pour frapper… ou disparaître.",
+        "passif": "Copie l'apparence d'une cible alliée ou ennemie sur le terrain en début de combat. Gagne une identité de combat de la cible copiée à chaque début de tour de combat. L'identité est tirée au hasard avec un dé égal au nombre d'identités de combat de la cible (ex. 3 identités : lancer 1D4).",
+        "competences": [
+          {
+            "id": "substitut",
+            "nom": "Substitut",
+            "ultime": false,
+            "branche": "dexterite",
+            "nullification": "Lutte",
+            "description": "L'hologramme du Maître du Déguisement se transforme et affecte subtilement une cible ennemie en volant son code génétique.",
+            "effet": "Remplace Substitut par la compétence 1 de la cible touchée et cause (3D4/NDC) de dégât psychologique. Substitut cause l'update Corruption à la cible.",
+            "cible": "Singulière",
+            "portee": "3 cases",
+            "duree": "Instantané",
+            "condition": null,
+            "objectif": null
+          },
+          {
+            "id": "subterfuge",
+            "nom": "Subterfuge",
+            "ultime": false,
+            "branche": "dexterite",
+            "nullification": "Lutte",
+            "description": "Le Maître du Déguisement plante une lame holographique dans l'armure de la cible pour mieux l'imiter.",
+            "effet": "Cause (2D6/NDC) de dégât psychologique et vole (1 identité de combat/NDC) et (1 modificateur/NDC) au choix du Maître du Déguisement. Ils reviennent à la cible à la réactivation de la compétence.",
+            "cible": "Singulière",
+            "portee": "CAC",
+            "duree": "Instantané",
+            "condition": null,
+            "objectif": null
+          },
+          {
+            "id": "figuration",
+            "nom": "Figuration",
+            "ultime": false,
+            "branche": "dexterite",
+            "nullification": null,
+            "description": "Le Maître du Déguisement crée des doubles holographiques de lui-même pour brouiller les plans ennemis.",
+            "effet": "Crée (1 double/NDC) dans la portée. Les doubles ne peuvent ni se déplacer ni agir. Si un ennemi désigne un double, celui-ci se détruit en causant (2D12/NDC) de dégât psychologique et l'update Ennemi Public à l'attaquant.",
+            "cible": "Invocation (Programme)",
+            "portee": "Voir schéma",
+            "duree": "Jusqu'à la destruction des doubles",
+            "condition": null,
+            "objectif": null
+          },
+          {
+            "id": "mensonge-visuel",
+            "nom": "Mensonge visuel",
+            "ultime": false,
+            "branche": "dexterite",
+            "nullification": null,
+            "description": "Le Maître du Déguisement trompe la vue des ennemis qui l'entourent pour les diriger vers une autre cible.",
+            "effet": "Resélectionne la cible d'une compétence offensive ennemie Singulière ou Multi-cibles sur une nouvelle cible à (1 rayon/NDC) de la cible d'origine.",
+            "cible": "Environnement",
+            "portee": "(1 rayon/NDC) autour de la cible de la compétence ennemie",
+            "duree": "2 tours",
+            "condition": null,
+            "objectif": null
+          },
+          {
+            "id": "mascarade",
+            "nom": "Mascarade",
+            "ultime": true,
+            "branche": "dexterite",
+            "nullification": null,
+            "description": "Le Maître du Déguisement se crée un nouveau corps à partir de tout ce qu'il a appris sur ses alliés et ses ennemis.",
+            "effet": "Transforme (2 modificateurs/NDC) et (2 identités/NDC) pour ceux d'un allié ou d'un ennemi. Obtient automatiquement la plus haute valeur d'armure et de Vitalité d'un de ses alliés à l'activation.",
+            "cible": "Soi-même",
+            "portee": "Soi-même",
+            "duree": "2 tours",
+            "condition": "Avoir volé 5 identités différentes pendant la phase de combat.",
+            "objectif": 5
+          }
+        ]
+      },
+      {
+        "id": "urbaniste",
+        "nom": "Urbaniste",
+        "role": "Stratégique",
+        "difficulte": null,
+        "arme": "Dayser",
+        "description": "Le Transmetal équipe les jambes du porteur de micro-propulseurs intégrés. L'Espion se déplace à très haute vitesse sur le champ de bataille, brise les lignes ennemies et laisse une traînée holographique qui rend toute anticipation presque impossible.",
+        "passif": "Gagne 1 point de mouvement et 1 acrobatie à chaque début de tour de combat, pour le reste de la phase de combat.",
+        "competences": [
+          {
+            "id": "inertie",
+            "nom": "Inertie",
+            "ultime": false,
+            "branche": "dexterite",
+            "nullification": null,
+            "description": "L'Urbaniste frappe à répétition plusieurs endroits du corps de sa cible, si vite qu'il est indétectable à l'œil nu.",
+            "effet": "Cause 2D6 + (2D6/NDC) de dégât normaux. Peut consommer une acrobatie pour se lancer au-dessus de la cible de son mod. Dextérité en obtenant l'update Chute Libre. Obtient l'update Friction Énergétique au début de son prochain tour actif.",
+            "cible": "Singulière",
+            "portee": "3 cases (se déplace avec la compétence sans utiliser de PM)",
+            "duree": "Instantané",
+            "condition": null,
+            "objectif": null
+          },
+          {
+            "id": "crochet-vacillation",
+            "nom": "Crochet de vacillation",
+            "ultime": false,
+            "branche": "dexterite",
+            "nullification": null,
+            "description": "L'Urbaniste fait un croche-pied rapide suivi d'une traînée de vitesse, puis poursuit son inertie.",
+            "effet": "Cause 2D8 + (2D8/NDC) de dégât normaux et l'update Trébuchement. Peut utiliser une acrobatie, une fois la cible touchée, pour se déplacer de son mod. Dextérité.",
+            "cible": "Singulière",
+            "portee": "CAC",
+            "duree": "Instantané",
+            "condition": null,
+            "objectif": null
+          },
+          {
+            "id": "friction",
+            "nom": "Friction",
+            "ultime": false,
+            "branche": "dexterite",
+            "nullification": null,
+            "description": "L'armure de l'Urbaniste absorbe la mobilité des ennemis qu'il frôle et la redirige vers ses propulseurs.",
+            "effet": "Quand l'Urbaniste traverse une case adjacente à une cible ennemie, il lui cause l'update Déstabilisation et gagne (+1 PM/NDC), 1 acrobatie et l'update Friction Énergétique à l'activation, puis à chaque début de tour actif tant que Friction est active. Une même cible ne peut être affectée qu'une fois par tour de combat.",
+            "cible": "Soi-même",
+            "portee": "Soi-même",
+            "duree": "2 tours",
+            "condition": null,
+            "objectif": null
+          },
+          {
+            "id": "maestria",
+            "nom": "Maestria",
+            "ultime": false,
+            "branche": "dexterite",
+            "nullification": null,
+            "description": "L'Urbaniste se déplace à toute vitesse à côté des cibles détectées, les frappe de multiples lames, puis réapparaît à sa position initiale.",
+            "effet": "Se téléporte à côté des cibles, dans l'ordre de leur vitesse, puis cause (2D8/NDC) + (2D6/NDC) + les PM restants en dégât normaux et l'update Trébuchement. S'il est contre-attaqué, il arrête son tour sur cette case. Revient ensuite à sa position initiale et s'affecte de l'update Friction Énergétique.",
+            "cible": "Multi-cibles (toutes les cibles dans la portée)",
+            "portee": "Jusqu'à 8 cases",
+            "duree": "Instantané",
+            "condition": null,
+            "objectif": null
+          },
+          {
+            "id": "mach-5",
+            "nom": "Mach 5",
+            "ultime": true,
+            "branche": "dexterite",
+            "nullification": null,
+            "description": "L'armure de l'Urbaniste prend sa forme la plus aérodynamique, comme une lame humaine, avant de foncer à une vitesse supersonique.",
+            "effet": "Cause 3D8 + 3D6 + (1D8/NDC) + (1D6/NDC) de dégât normaux. Seule l'Esquive peut y répondre. Pour chaque cible touchée, gagne 3 PM et 1 acrobatie jusqu'à la fin de son prochain tour actif. Friction Énergétique s'active pour autant de tours actifs que de cibles touchées.",
+            "cible": "Multi-cibles (toutes les cibles dans la portée, choisies de la plus proche à la plus loin)",
+            "portee": "10 cases vers l'avant",
+            "duree": "Instantané",
+            "condition": "Avoir parcouru 30 cases pendant la phase de combat.",
+            "objectif": 30
+          }
+        ]
+      }
+    ]
+  }
+]
