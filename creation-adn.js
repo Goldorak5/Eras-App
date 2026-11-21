@@ -485,8 +485,8 @@ formulaire.addEventListener("submit", function (evenement) {
       JSON.stringify(distributeurRobVit.points),
     );
   }
-  // 4. Et on va voir la fiche
-  window.location.href = "fiche.html";
+  // 4. Et on va voir la page suivante : la création de l'identité
+  window.location.href = "creation-identite.html";
 });
 // ----------------------------------- Le démarrage ---------------------------------
 
