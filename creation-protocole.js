@@ -9,6 +9,7 @@ const messageErreur = document.getElementById("message-erreur");
 const boiteCompetences = document.getElementById("boite-competences");
 const restantsCompetences = document.getElementById("restants-competences");
 const listeCompetences = document.getElementById("liste-competences");
+const champBonus = document.getElementById("points-bonus");
 
 // La famille choisie (remplie quand on touche une famille)
 let familleChoisie = null;
@@ -19,7 +20,9 @@ let pointsCompetences = {};
 
 // Le total de points à dépenser et le niveau maximum d'une compétence
 // (remplis avec niveau.json au démarrage)
-let pointsTotal = 0;
+let pointsNiveau = 0; // donnés par le niveau de combat
+let pointsBonus = 0; // donnés par le DM ou des objets
+let pointsTotal = 0; // les deux ensemble
 let ndcMax = 3;
 
 // Vrai s'il n'existe aucune famille pour cette race (ex. le Diem, pour l'instant)
@@ -154,7 +157,8 @@ async function chargerFamilles() {
   nombreProtocoles.textContent = "Choisir " + maxProtocoles + " protocole(s).";
 
   // Les points de compétence et le niveau maximum d'une compétence
-  pointsTotal = compterPointsProtocole(regles.combat, niveauCombat);
+  pointsNiveau = compterPointsProtocole(regles.combat, niveauCombat);
+  pointsTotal = pointsNiveau + pointsBonus;
   ndcMax = regles.combat.ndcMax;
 
   // 2. Les familles, sauf celles interdites à notre race
@@ -379,6 +383,23 @@ listeProtocoles.addEventListener("change", function (evenement) {
   afficherCompetences();
 });
 
+// ----------------------------------- Les points bonus ---------------------------------
+
+// Lit la case des points bonus et recalcule le total
+function changerBonus() {
+  const valeur = Number(champBonus.value);
+  if (Number.isInteger(valeur) && valeur >= 0) {
+    pointsBonus = valeur;
+  } else {
+    pointsBonus = 0;
+  }
+  pointsTotal = pointsNiveau + pointsBonus;
+  afficherPointsRestants();
+}
+
+// À chaque chiffre écrit ou effacé
+champBonus.addEventListener("input", changerBonus);
+
 // ----------------------------------- Le bouton « Suivant » ---------------------------------
 
 formulaire.addEventListener("submit", function (evenement) {
@@ -410,9 +431,14 @@ formulaire.addEventListener("submit", function (evenement) {
 
   // 3. Tous les points de compétence doivent être dépensés
   const restants = pointsTotal - totalDepense();
-  if (restants !== 0) {
+  if (restants > 0) {
     messageErreur.textContent =
       "Dépenser tous les points de compétence (reste : " + restants + ").";
+    return;
+  }
+  if (restants < 0) {
+    messageErreur.textContent =
+      "Retirer " + -restants + " point(s) de compétence.";
     return;
   }
 
@@ -420,6 +446,7 @@ formulaire.addEventListener("submit", function (evenement) {
   const protocole = {
     famille: boutonFamille.value,
     points: pointsCompetences,
+    bonus: pointsBonus,
   };
   localStorage.setItem("protocole", JSON.stringify(protocole));
 
@@ -464,6 +491,10 @@ function remettreProtocole(familles) {
       caseProtocole.checked = true;
     }
   }
+
+  // On remet les points bonus enregistrés (0 s'il n'y en avait pas)
+  champBonus.value = enregistre.bonus || 0;
+  changerBonus();
 
   // 5. On remet les points, puis on refait les lignes
   pointsCompetences = enregistre.points;
