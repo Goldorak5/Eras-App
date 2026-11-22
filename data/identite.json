@@ -22,6 +22,17 @@
     "charges": { "nombre": 2, "par": "phase" }
   },
   {
+    "id": "test-combat-c",
+    "nom": "Test combat C",
+    "type": "combat",
+    "description": "Identité de combat pour tester, utilisable 3 fois par phase de combat.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": { "nombre": 3, "par": "phase" }
+  },
+  {
     "id": "test-scenario-a",
     "nom": "Test scénario A",
     "type": "scenario",

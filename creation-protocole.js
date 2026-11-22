@@ -22,6 +22,9 @@ let pointsCompetences = {};
 let pointsTotal = 0;
 let ndcMax = 3;
 
+// Vrai s'il n'existe aucune famille pour cette race (ex. le Diem, pour l'instant)
+let aucuneFamille = false;
+
 // Combien de protocoles le joueur peut prendre (calculé au démarrage)
 let maxProtocoles = 1;
 
@@ -72,7 +75,14 @@ function fabriquerCarteProtocole(protocole) {
 
   // Une case à cocher : 1 ou 2 protocoles selon le niveau
   const caseACocher = document.createElement("input");
-  caseACocher.type = "checkbox";
+
+  // Un seul protocole permis : bouton radio (en choisir un autre remplace le premier)
+  // Sinon : case à cocher (on peut en prendre plusieurs)
+  if (maxProtocoles === 1) {
+    caseACocher.type = "radio";
+  } else {
+    caseACocher.type = "checkbox";
+  }
   caseACocher.name = "protocole";
   caseACocher.value = protocole.id;
 
@@ -163,9 +173,12 @@ async function chargerFamilles() {
 
   // 3. Aucune famille permise (ex. le Diem, pour l'instant)
   if (nombreFamilles === 0) {
+    aucuneFamille = true;
     listeFamilles.textContent =
       "Aucune famille de protocoles pour cette race pour l'instant.";
   }
+  // 4. Si un protocole a déjà été enregistré, on le remet
+  remettreProtocole(familles);
 }
 
 // ----------------------------------- Les points de compétence ---------------------------------
@@ -350,7 +363,112 @@ function afficherCompetences() {
 }
 
 // Cocher ou décocher un protocole refait les lignes de compétences
-listeProtocoles.addEventListener("change", afficherCompetences);
+listeProtocoles.addEventListener("change", function (evenement) {
+  // Trop de protocoles cochés : on décoche celui qu'on vient de toucher
+  const nombreCoches = document.querySelectorAll(
+    'input[name="protocole"]:checked',
+  ).length;
+  if (nombreCoches > maxProtocoles) {
+    evenement.target.checked = false;
+    messageErreur.textContent =
+      "Décocher d'abord un protocole (" + maxProtocoles + " au plus).";
+    return;
+  }
+
+  messageErreur.textContent = "";
+  afficherCompetences();
+});
+
+// ----------------------------------- Le bouton « Suivant » ---------------------------------
+
+formulaire.addEventListener("submit", function (evenement) {
+  // On empêche la page de se recharger
+  evenement.preventDefault();
+
+  // 0. Aucune famille pour cette race : rien à choisir, on passe à la fiche
+  if (aucuneFamille) {
+    window.location.href = "fiche.html";
+    return;
+  }
+
+  // 1. Une famille doit être choisie
+  const boutonFamille = document.querySelector('input[name="famille"]:checked');
+  if (boutonFamille === null) {
+    messageErreur.textContent = "Choisir une famille de protocoles.";
+    return;
+  }
+
+  // 2. Entre 1 protocole et le maximum permis
+  const nombreCoches = document.querySelectorAll(
+    'input[name="protocole"]:checked',
+  ).length;
+  if (nombreCoches === 0 || nombreCoches > maxProtocoles) {
+    messageErreur.textContent =
+      "Choisir entre 1 et " + maxProtocoles + " protocole(s).";
+    return;
+  }
+
+  // 3. Tous les points de compétence doivent être dépensés
+  const restants = pointsTotal - totalDepense();
+  if (restants !== 0) {
+    messageErreur.textContent =
+      "Dépenser tous les points de compétence (reste : " + restants + ").";
+    return;
+  }
+
+  // 4. Tout est bon : on enregistre la famille et les points
+  const protocole = {
+    famille: boutonFamille.value,
+    points: pointsCompetences,
+  };
+  localStorage.setItem("protocole", JSON.stringify(protocole));
+
+  // 5. Et on va voir la fiche
+  window.location.href = "fiche.html";
+});
+
+// ----------------------------------- Remettre le protocole enregistré ---------------------------------
+
+// familles : la liste lue dans protocole.json
+function remettreProtocole(familles) {
+  // 1. Rien d'enregistré : rien à remettre
+  const texteProtocole = localStorage.getItem("protocole");
+  if (texteProtocole === null) {
+    return;
+  }
+  const enregistre = JSON.parse(texteProtocole);
+
+  // 2. On cherche le bouton de la famille enregistrée
+  //    (il n'existe pas si la race a changé et que la famille est interdite)
+  const boutonFamille = document.querySelector(
+    'input[name="famille"][value="' + enregistre.famille + '"]',
+  );
+  if (boutonFamille === null) {
+    return;
+  }
+
+  // 3. On coche la famille et on montre ses protocoles
+  boutonFamille.checked = true;
+  for (const famille of familles) {
+    if (famille.id === enregistre.famille) {
+      afficherProtocoles(famille);
+    }
+  }
+
+  // 4. On recoche chaque protocole enregistré
+  for (const idProtocole in enregistre.points) {
+    const caseProtocole = document.querySelector(
+      'input[name="protocole"][value="' + idProtocole + '"]',
+    );
+    if (caseProtocole !== null) {
+      caseProtocole.checked = true;
+    }
+  }
+
+  // 5. On remet les points, puis on refait les lignes
+  pointsCompetences = enregistre.points;
+  afficherCompetences();
+}
 
 // ----------------------------------- Le démarrage ---------------------------------
 
