@@ -6,6 +6,21 @@ const nombreProtocoles = document.getElementById("nombre-protocoles");
 const listeProtocoles = document.getElementById("liste-protocoles");
 const formulaire = document.querySelector("form");
 const messageErreur = document.getElementById("message-erreur");
+const boiteCompetences = document.getElementById("boite-competences");
+const restantsCompetences = document.getElementById("restants-competences");
+const listeCompetences = document.getElementById("liste-competences");
+
+// La famille choisie (remplie quand on touche une famille)
+let familleChoisie = null;
+
+// Les points mis dans chaque compétence, rangés par protocole
+// (ex. { assassin: { homicide: 2, "tranche-insidieuse": 1 } })
+let pointsCompetences = {};
+
+// Le total de points à dépenser et le niveau maximum d'une compétence
+// (remplis avec niveau.json au démarrage)
+let pointsTotal = 0;
+let ndcMax = 3;
 
 // Combien de protocoles le joueur peut prendre (calculé au démarrage)
 let maxProtocoles = 1;
@@ -97,6 +112,11 @@ function fabriquerCarteProtocole(protocole) {
 // ----------------------------------- Montrer les protocoles d'une famille ---------------------------------
 
 function afficherProtocoles(famille) {
+  // 0. On retient la famille, et on repart de zéro pour les points
+  familleChoisie = famille;
+  pointsCompetences = {};
+  listeCompetences.textContent = "";
+  boiteCompetences.hidden = true;
   // 1. On efface les protocoles d'une autre famille
   listeProtocoles.textContent = "";
 
@@ -123,6 +143,10 @@ async function chargerFamilles() {
   }
   nombreProtocoles.textContent = "Choisir " + maxProtocoles + " protocole(s).";
 
+  // Les points de compétence et le niveau maximum d'une compétence
+  pointsTotal = compterPointsProtocole(regles.combat, niveauCombat);
+  ndcMax = regles.combat.ndcMax;
+
   // 2. Les familles, sauf celles interdites à notre race
   const reponse = await fetch("data/protocole.json");
   const familles = await reponse.json();
@@ -143,6 +167,190 @@ async function chargerFamilles() {
       "Aucune famille de protocoles pour cette race pour l'instant.";
   }
 }
+
+// ----------------------------------- Les points de compétence ---------------------------------
+
+// Compte les points de compétence donnés par le niveau de combat
+// (1 par niveau, sauf les niveaux spéciaux, ex. 2 au niveau 5)
+function compterPointsProtocole(reglesCombat, niveau) {
+  let total = 0;
+  for (let n = 1; n <= niveau; n++) {
+    total =
+      total +
+      (reglesCombat.pointsProtocoleSpeciaux[n] || reglesCombat.pointsProtocole);
+  }
+  return total;
+}
+
+// Additionne tous les points déjà dépensés, dans tous les protocoles
+function totalDepense() {
+  let total = 0;
+  for (const idProtocole in pointsCompetences) {
+    for (const idCompetence in pointsCompetences[idProtocole]) {
+      total = total + pointsCompetences[idProtocole][idCompetence];
+    }
+  }
+  return total;
+}
+
+// Écrit combien de points il reste
+function afficherPointsRestants() {
+  restantsCompetences.textContent =
+    "Points à dépenser : " +
+    (pointsTotal - totalDepense()) +
+    " sur " +
+    pointsTotal +
+    ".";
+}
+
+// Fabrique la ligne d'une compétence : nom, rang, −, NDC, +
+// protocole : le protocole de la compétence
+// position : sa place dans la liste (0 = compétence 1, 4 = ultime)
+function fabriquerLigneCompetence(protocole, position) {
+  const competence = protocole.competences[position];
+  const points = pointsCompetences[protocole.id];
+
+  // Une compétence sans point commence à 0
+  if (points[competence.id] === undefined) {
+    points[competence.id] = 0;
+  }
+
+  const ligne = document.createElement("div");
+  ligne.className = "ligne-points";
+
+  // Le nom, avec le rang en petit dessous
+  const nom = document.createElement("span");
+  nom.className = "nom-branche";
+
+  const texteNom = document.createElement("span");
+  texteNom.textContent = competence.nom;
+
+  const rang = document.createElement("span");
+  rang.className = "total-branche";
+  if (competence.ultime) {
+    rang.textContent = "Ultime";
+  } else {
+    rang.textContent = "Compétence " + (position + 1);
+  }
+
+  nom.appendChild(texteNom);
+  nom.appendChild(rang);
+
+  const moins = document.createElement("button");
+  moins.type = "button";
+  moins.className = "bouton-points";
+  moins.textContent = "−";
+
+  const valeur = document.createElement("strong");
+  valeur.textContent = points[competence.id];
+
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.className = "bouton-points";
+  plus.textContent = "+";
+
+  moins.addEventListener("click", function () {
+    changerNdc(protocole, position, -1, valeur);
+  });
+  plus.addEventListener("click", function () {
+    changerNdc(protocole, position, 1, valeur);
+  });
+
+  ligne.appendChild(nom);
+  ligne.appendChild(moins);
+  ligne.appendChild(valeur);
+  ligne.appendChild(plus);
+  return ligne;
+}
+
+// Change le niveau d'une compétence, si les règles le permettent
+// changement : +1 ou -1
+// valeur : le chiffre affiché, à mettre à jour
+function changerNdc(protocole, position, changement, valeur) {
+  const points = pointsCompetences[protocole.id];
+  const competence = protocole.competences[position];
+  const nouveau = points[competence.id] + changement;
+
+  // 1. Entre 0 et le maximum (3)
+  if (nouveau < 0 || nouveau > ndcMax) {
+    return;
+  }
+
+  // 2. Assez de points pour monter ?
+  if (changement > 0 && totalDepense() >= pointsTotal) {
+    messageErreur.textContent = "Plus aucun point à dépenser.";
+    return;
+  }
+
+  // 3. Jamais plus haut que la compétence d'avant
+  if (position > 0) {
+    const avant = protocole.competences[position - 1];
+    if (nouveau > points[avant.id]) {
+      messageErreur.textContent = "Monter d'abord « " + avant.nom + " ».";
+      return;
+    }
+  }
+
+  // 4. La compétence d'après ne doit pas se retrouver plus haute
+  if (position < protocole.competences.length - 1) {
+    const apres = protocole.competences[position + 1];
+    if (points[apres.id] > nouveau) {
+      messageErreur.textContent = "Baisser d'abord « " + apres.nom + " ».";
+      return;
+    }
+  }
+
+  // 5. Tout est permis : on change, on affiche, on efface le message
+  points[competence.id] = nouveau;
+  valeur.textContent = nouveau;
+  messageErreur.textContent = "";
+  afficherPointsRestants();
+}
+
+// Fabrique les lignes de compétences de chaque protocole coché
+function afficherCompetences() {
+  // 1. Les id des protocoles cochés
+  const idsCoches = [];
+  const cases = document.querySelectorAll('input[name="protocole"]:checked');
+  for (const caseACocher of cases) {
+    idsCoches.push(caseACocher.value);
+  }
+
+  // 2. On garde les points des protocoles encore cochés, et seulement eux
+  const pointsGardes = {};
+  for (const id of idsCoches) {
+    pointsGardes[id] = pointsCompetences[id] || {};
+  }
+  pointsCompetences = pointsGardes;
+
+  // 3. On refait les lignes, protocole par protocole
+  listeCompetences.textContent = "";
+  for (const protocole of familleChoisie.protocoles) {
+    if (idsCoches.includes(protocole.id) === false) {
+      continue;
+    }
+    const titre = document.createElement("h3");
+    titre.textContent = protocole.nom;
+    listeCompetences.appendChild(titre);
+
+    for (
+      let position = 0;
+      position < protocole.competences.length;
+      position++
+    ) {
+      listeCompetences.appendChild(
+        fabriquerLigneCompetence(protocole, position),
+      );
+    }
+  }
+
+  // 4. La boîte est visible seulement si un protocole est coché
+  boiteCompetences.hidden = idsCoches.length === 0;
+  afficherPointsRestants();
+}
+
+// Cocher ou décocher un protocole refait les lignes de compétences
+listeProtocoles.addEventListener("change", afficherCompetences);
 
 // ----------------------------------- Le démarrage ---------------------------------
 
