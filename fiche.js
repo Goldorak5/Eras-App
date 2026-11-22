@@ -14,6 +14,7 @@ const ficheIdentitesCombat = document.getElementById("fiche-identites-combat");
 const ficheIdentitesScenario = document.getElementById(
   "fiche-identites-scenario",
 );
+const ficheProtocole = document.getElementById("fiche-protocole");
 
 // ----------------------------------- La faction (avec son sigle) ---------------------------------
 
@@ -385,6 +386,80 @@ async function afficherIdentites() {
   }
 }
 
+// ----------------------------------- Le protocole ---------------------------------
+
+async function afficherProtocole() {
+  // 1. On lit le carnet : un protocole a-t-il été enregistré ?
+  const texteProtocole = localStorage.getItem("protocole");
+  if (texteProtocole === null) {
+    return;
+  }
+  const enregistre = JSON.parse(texteProtocole);
+
+  // 2. On va chercher toutes les familles
+  const reponse = await fetch("data/protocole.json");
+  const familles = await reponse.json();
+
+  // 3. On efface texte par défaut « À choisir »
+  ficheProtocole.textContent = "";
+
+  // 4. On cherche la famille enregistrée
+  for (const famille of familles) {
+    if (famille.id !== enregistre.famille) {
+      continue;
+    }
+
+    const nomFamille = document.createElement("span");
+    nomFamille.className = "detail-valeur";
+    nomFamille.textContent = "Famille : " + famille.nom;
+    ficheProtocole.appendChild(nomFamille);
+
+    // 5. Pour chaque protocole choisi (ceux qui ont un tiroir de points)
+    for (const protocole of famille.protocoles) {
+      const points = enregistre.points[protocole.id];
+      if (points === undefined) {
+        continue;
+      }
+
+      const bloc = document.createElement("div");
+      bloc.className = "branche-bloc";
+
+      const nomProtocole = document.createElement("span");
+      nomProtocole.className = "branche-fiche";
+      nomProtocole.textContent = protocole.nom;
+      bloc.appendChild(nomProtocole);
+
+      const passif = document.createElement("span");
+      passif.className = "detail-valeur";
+      passif.textContent = "Passif : " + protocole.passif;
+      bloc.appendChild(passif);
+
+      // 6. Une ligne par compétence, avec son NDC (« — » si 0)
+      for (const competence of protocole.competences) {
+        const ndc = points[competence.id] || 0;
+
+        const ligne = document.createElement("div");
+        ligne.className = "branche-fiche";
+
+        const nomCompetence = document.createElement("span");
+        nomCompetence.textContent = competence.nom;
+
+        const niveau = document.createElement("strong");
+        if (ndc === 0) {
+          niveau.textContent = "—";
+        } else {
+          niveau.textContent = "NDC " + ndc;
+        }
+
+        ligne.appendChild(nomCompetence);
+        ligne.appendChild(niveau);
+        bloc.appendChild(ligne);
+      }
+
+      ficheProtocole.appendChild(bloc);
+    }
+  }
+}
 // ----------------------------------- On remplit la fiche ---------------------------------
 
 afficherFaction();
@@ -395,5 +470,6 @@ afficherChoix("taille", "data/taille.json", ficheTaille);
 afficherChoix("poids", "data/poids.json", fichePoids);
 afficherChoix("sexe", "data/sexe.json", ficheSexe);
 afficherAdn();
+afficherProtocole();
 afficherActions();
 afficherIdentites();
