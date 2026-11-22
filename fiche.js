@@ -411,7 +411,7 @@ async function afficherProtocole() {
 
     const nomFamille = document.createElement("span");
     nomFamille.className = "detail-valeur";
-    nomFamille.textContent = "Famille : " + famille.nom;
+    nomFamille.textContent = famille.nom;
     ficheProtocole.appendChild(nomFamille);
 
     // 5. Pour chaque protocole choisi (ceux qui ont un tiroir de points)

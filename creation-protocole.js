@@ -113,12 +113,21 @@ function fabriquerCarteProtocole(protocole) {
   passif.className = "bonus";
   passif.textContent = "Passif : " + protocole.passif;
 
+  // Le lien vers la description complète (dans un nouvel onglet,
+  // pour ne pas perdre les choix pas encore enregistrés)
+  const lien = document.createElement("a");
+  lien.className = "lien-description";
+  lien.href = "protocole.html?id=" + protocole.id;
+  lien.target = "_blank";
+  lien.textContent = "Voir les compétences ›";
+
   etiquette.appendChild(caseACocher);
   etiquette.appendChild(nom);
   etiquette.appendChild(infos);
   etiquette.appendChild(description);
   etiquette.appendChild(passif);
   carte.appendChild(etiquette);
+  carte.appendChild(lien);
   return carte;
 }
 
