@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Le protocole – Eras Collision</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="ecran">
+      <!-- La barre du haut : l'étape et le lien vers la fiche -->
+      <div class="barre-etapes">
+        <span>Étape 6 : Protocole</span>
+        <a href="fiche.html">Ma fiche ›</a>
+      </div>
+
+      <h1>Choisir son protocole</h1>
+
+      <form class="liste-choix">
+        <!-- Les familles, fabriquées par JavaScript -->
+        <h2>Famille</h2>
+        <div id="liste-familles" class="liste-choix"></div>
+
+        <!-- Les protocoles de la famille choisie (cachés au début) -->
+        <h2 id="titre-protocoles" hidden>Protocoles</h2>
+        <p id="nombre-protocoles" class="conseil" hidden></p>
+        <div id="liste-protocoles" class="liste-choix"></div>
+
+        <p id="message-erreur" class="erreur"></p>
+        <button type="submit">Suivant</button>
+
+        <a href="creation-identite.html">‹ Retour aux identités</a>
+      </form>
+
+      <a href="accueil.html">Retour à l'accueil</a>
+    </main>
+    <script src="creation-protocole.js"></script>
+  </body>
+</html>

@@ -205,7 +205,7 @@ formulaire.addEventListener("submit", function (evenement) {
 
   // 4. On l'écrit dans le carnet, et on va voir la fiche
   localStorage.setItem("identites", JSON.stringify(identites));
-  window.location.href = "fiche.html";
+  window.location.href = "creation-protocole.html";
 });
 
 // ----------------------------------- La recherche ---------------------------------
