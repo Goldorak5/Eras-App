@@ -27,8 +27,15 @@ const etapesObligatoires = [
 // Rassemble tout le carnet de création dans un seul objet
 function rassemblerPersonnage() {
   // Un numéro unique : le nombre de millisecondes depuis 1970
-  const personnage = { id: Date.now() };
+  let id = Date.now();
 
+  // En modification : on garde le numéro du personnage modifié
+  const idEnModification = localStorage.getItem("idEnModification");
+  if (idEnModification !== null) {
+    id = Number(idEnModification);
+  }
+
+  const personnage = { id: id };
   for (const cle of clesTexte) {
     personnage[cle] = localStorage.getItem(cle);
   }
@@ -46,7 +53,7 @@ function rassemblerPersonnage() {
   return personnage;
 }
 
-// Ajoute le personnage à la liste "personnages" du carnet
+// Ajoute le personnage à la liste "personnages" du carnet (ou le remplace s'il existe déjà)
 function enregistrerPersonnage(personnage) {
   // La liste déjà enregistrée, ou une liste vide la première fois
   let personnages = [];
@@ -55,7 +62,19 @@ function enregistrerPersonnage(personnage) {
     personnages = JSON.parse(texteListe);
   }
 
-  personnages.push(personnage);
+  // Si un personnage a déjà ce numéro, on le remplace à sa place
+  let remplace = false;
+  for (let i = 0; i < personnages.length; i++) {
+    if (personnages[i].id === personnage.id) {
+      personnages[i] = personnage;
+      remplace = true;
+    }
+  }
+
+  // Sinon, c'est un nouveau personnage : on l'ajoute au bout
+  if (remplace === false) {
+    personnages.push(personnage);
+  }
   localStorage.setItem("personnages", JSON.stringify(personnages));
 }
 
@@ -119,20 +138,11 @@ boutonTerminer.addEventListener("click", async function () {
     return;
   }
 
-  // 2. Tout est fait : on demande confirmation
-  const accepte = confirm(
-    "Terminer le personnage ?\n\n" +
-      "Une fois terminé, il sera enregistré et ne pourra plus être modifié.",
-  );
-  if (accepte === false) {
-    return;
-  }
-
-  // 3. Le joueur a dit OK : on enregistre le personnage
+  // 2. Le joueur a dit OK : on enregistre le personnage
   const personnage = rassemblerPersonnage();
   enregistrerPersonnage(personnage);
 
-  // 4. On vide le carnet de création et on retourne à l'accueil
+  // 3. On vide le carnet de création et on retourne à l'accueil
   viderCreation();
   window.location.href = "accueil.html";
 });
