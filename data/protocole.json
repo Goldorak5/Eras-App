@@ -28,7 +28,16 @@
             "portee": "CAC",
             "duree": "Instantané",
             "condition": null,
-            "objectif": null
+            "objectif": null,
+            "schema": [
+              ".......",
+              ".......",
+              "...X...",
+              "...J...",
+              ".......",
+              ".......",
+              "......."
+            ]
           },
           {
             "id": "tranche-insidieuse",
@@ -42,7 +51,16 @@
             "portee": "CAC",
             "duree": "Instantané",
             "condition": null,
-            "objectif": null
+            "objectif": null,
+            "schema": [
+              ".......",
+              ".......",
+              "...X...",
+              "...J...",
+              ".......",
+              ".......",
+              "......."
+            ]
           },
           {
             "id": "egorgement",
@@ -56,7 +74,16 @@
             "portee": "CAC",
             "duree": "Instantané, 2 tours pour l'absorption de la régénération",
             "condition": null,
-            "objectif": null
+            "objectif": null,
+            "schema": [
+              ".......",
+              ".......",
+              "...X...",
+              "...J...",
+              ".......",
+              ".......",
+              "......."
+            ]
           },
           {
             "id": "lame-avare",
@@ -70,7 +97,16 @@
             "portee": "CAC",
             "duree": "Instantané, 2 tours pour la réduction de Vitalité et le bonus de Dextérité",
             "condition": null,
-            "objectif": null
+            "objectif": null,
+            "schema": [
+              ".......",
+              ".......",
+              "...X...",
+              "...J...",
+              ".......",
+              ".......",
+              "......."
+            ]
           },
           {
             "id": "funebre-rencontre",
@@ -84,7 +120,16 @@
             "portee": "CAC",
             "duree": "Instantané",
             "condition": "S'être auto-réparé ou auto-soigné d'une valeur de 50.",
-            "objectif": 50
+            "objectif": 50,
+            "schema": [
+              ".......",
+              ".......",
+              "...X...",
+              "...J...",
+              ".......",
+              ".......",
+              "......."
+            ]
           }
         ]
       },
@@ -110,7 +155,16 @@
             "portee": "3 cases",
             "duree": "Instantané",
             "condition": null,
-            "objectif": null
+            "objectif": null,
+            "schema": [
+              "...X...",
+              "..XXX..",
+              ".XXXXX.",
+              "XXXJXXX",
+              ".XXXXX.",
+              "..XXX..",
+              "...X..."
+            ]
           },
           {
             "id": "subterfuge",
@@ -124,7 +178,16 @@
             "portee": "CAC",
             "duree": "Instantané",
             "condition": null,
-            "objectif": null
+            "objectif": null,
+            "schema": [
+              ".......",
+              ".......",
+              "...X...",
+              "...J...",
+              ".......",
+              ".......",
+              "......."
+            ]
           },
           {
             "id": "figuration",
@@ -138,7 +201,16 @@
             "portee": "Voir schéma",
             "duree": "Jusqu'à la destruction des doubles",
             "condition": null,
-            "objectif": null
+            "objectif": null,
+            "schema": [
+              "...X...",
+              "..XXX..",
+              ".XXXXX.",
+              "XXXJXXX",
+              ".XXXXX.",
+              "..XXX..",
+              "...X..."
+            ]
           },
           {
             "id": "mensonge-visuel",
@@ -152,7 +224,36 @@
             "portee": "(1 rayon/NDC) autour de la cible de la compétence ennemie",
             "duree": "2 tours",
             "condition": null,
-            "objectif": null
+            "objectif": null,
+            "schemaParNdc": [
+              [
+                ".......",
+                ".......",
+                "..XXX..",
+                "..XJX..",
+                "..XXX..",
+                ".......",
+                "......."
+              ],
+              [
+                ".......",
+                ".XXXXX.",
+                ".XXXXX.",
+                ".XXJXX.",
+                ".XXXXX.",
+                ".XXXXX.",
+                "......."
+              ],
+              [
+                "XXXXXXX",
+                "XXXXXXX",
+                "XXXXXXX",
+                "XXXJXXX",
+                "XXXXXXX",
+                "XXXXXXX",
+                "XXXXXXX"
+              ]
+            ]
           },
           {
             "id": "mascarade",
@@ -166,7 +267,8 @@
             "portee": "Soi-même",
             "duree": "2 tours",
             "condition": "Avoir volé 5 identités différentes pendant la phase de combat.",
-            "objectif": 5
+            "objectif": 5,
+            "schema": null
           }
         ]
       },
@@ -192,7 +294,16 @@
             "portee": "3 cases (se déplace avec la compétence sans utiliser de PM)",
             "duree": "Instantané",
             "condition": null,
-            "objectif": null
+            "objectif": null,
+            "schema": [
+              "...X...",
+              "..XXX..",
+              ".XXXXX.",
+              "XXXJXXX",
+              ".XXXXX.",
+              "..XXX..",
+              "...X..."
+            ]
           },
           {
             "id": "crochet-vacillation",
@@ -206,7 +317,16 @@
             "portee": "CAC",
             "duree": "Instantané",
             "condition": null,
-            "objectif": null
+            "objectif": null,
+            "schema": [
+              ".......",
+              ".......",
+              "...X...",
+              "...J...",
+              ".......",
+              ".......",
+              "......."
+            ]
           },
           {
             "id": "friction",
@@ -220,7 +340,8 @@
             "portee": "Soi-même",
             "duree": "2 tours",
             "condition": null,
-            "objectif": null
+            "objectif": null,
+            "schema": null
           },
           {
             "id": "maestria",
@@ -234,7 +355,26 @@
             "portee": "Jusqu'à 8 cases",
             "duree": "Instantané",
             "condition": null,
-            "objectif": null
+            "objectif": null,
+            "schema": [
+              "........X........",
+              ".......XXX.......",
+              "......XXXXX......",
+              ".....XXXXXXX.....",
+              "....XXXXXXXXX....",
+              "...XXXXXXXXXXX...",
+              "..XXXXXXXXXXXXX..",
+              ".XXXXXXXXXXXXXXX.",
+              "XXXXXXXXJXXXXXXXX",
+              ".XXXXXXXXXXXXXXX.",
+              "..XXXXXXXXXXXXX..",
+              "...XXXXXXXXXXX...",
+              "....XXXXXXXXX....",
+              ".....XXXXXXX.....",
+              "......XXXXX......",
+              ".......XXX.......",
+              "........X........"
+            ]
           },
           {
             "id": "mach-5",
@@ -248,7 +388,20 @@
             "portee": "10 cases vers l'avant",
             "duree": "Instantané",
             "condition": "Avoir parcouru 30 cases pendant la phase de combat.",
-            "objectif": 30
+            "objectif": 30,
+            "schema": [
+              "...X...",
+              "...X...",
+              "...X...",
+              "...X...",
+              "...X...",
+              "...X...",
+              "...X...",
+              "...X...",
+              "...X...",
+              "...X...",
+              "...J..."
+            ]
           }
         ]
       }
