@@ -1,3 +1,31 @@
+// ----------------------------------- Où lire les données ---------------------------------
+
+// Le personnage sauvegardé qu'on regarde (null = on lit le carnet de création)
+let personnageAffiche = null;
+
+// Rapporte la donnée d'une clé, sous forme de texte, comme localStorage.getItem :
+// - dans le personnage affiché, s'il y en a un ;
+// - sinon, dans le carnet de création.
+// Rapporte null si la donnée n'existe pas.
+function lireDonnee(cle) {
+  // 1. Aucun personnage affiché : on lit le carnet, comme avant
+  if (personnageAffiche === null) {
+    return localStorage.getItem(cle);
+  }
+
+  // 2. On lit dans le personnage affiché
+  const valeur = personnageAffiche[cle];
+  if (valeur === null || valeur === undefined) {
+    return null;
+  }
+
+  // 3. Un texte reste un texte ; un nombre, un objet ou une liste sont réécrits en texte
+  if (typeof valeur === "string") {
+    return valeur;
+  }
+  return JSON.stringify(valeur);
+}
+
 // ----------------------------------- Outils partagés par plusieurs pages ---------------------------------
 
 // Rapporte ce que donne une option d'origine (ex. « +3 Dextérité, +3 Vitesse »)
@@ -54,7 +82,7 @@ async function calculerBonusRace() {
   const bonus = {};
 
   // 1. On cherche la race choisie
-  const idRace = localStorage.getItem("race");
+  const idRace = lireDonnee("race");
   const reponse = await fetch("data/race.json");
   const races = await reponse.json();
 
@@ -72,7 +100,7 @@ async function calculerBonusRace() {
   ajouterBonus(bonus, raceChoisie.bonusAdn);
 
   // 3. Pas d'origine pour cette race, ou pas encore choisie : on s'arrête là
-  const texteOrigine = localStorage.getItem("origine");
+  const texteOrigine = lireDonnee("origine");
   if (raceChoisie.origines === null || texteOrigine === null) {
     return bonus;
   }
@@ -103,7 +131,7 @@ const clesPointsDistribues = ["pointsRace", "pointsCombat", "pointsRobVit"];
 function calculerDistribues() {
   const points = {};
   for (const cle of clesPointsDistribues) {
-    const texte = localStorage.getItem(cle);
+    const texte = lireDonnee(cle);
     if (texte !== null) {
       ajouterBonus(points, JSON.parse(texte));
     }
@@ -118,7 +146,7 @@ async function calculerBonusScenario() {
   const bonus = {};
 
   // 1. Le niveau scénaristique (aucun bonus s'il n'est pas encore écrit)
-  const texteNiveau = localStorage.getItem("niveauScenario");
+  const texteNiveau = lireDonnee("niveauScenario");
   if (texteNiveau === null) {
     return bonus;
   }
@@ -151,7 +179,7 @@ async function calculerBonusTotal() {
 // (ex. { force: 26, dexterite: 18, ... }), ou null si l'ADN n'est pas encore lancé
 async function calculerAdnTotal() {
   // 1. Les dés
-  const texteAdn = localStorage.getItem("adn");
+  const texteAdn = lireDonnee("adn");
   if (texteAdn === null) {
     return null;
   }

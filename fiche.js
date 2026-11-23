@@ -20,7 +20,7 @@ const ficheProtocole = document.getElementById("fiche-protocole");
 
 async function afficherFaction() {
   // 1. On lit le carnet : quelle faction a été choisie ?
-  const idFaction = localStorage.getItem("faction");
+  const idFaction = lireDonnee("faction");
 
   // 2. On va chercher la liste des factions
   const reponse = await fetch("data/faction.json");
@@ -41,7 +41,7 @@ async function afficherFaction() {
 // endroit : l'élément de la page où écrire le nom trouvé
 async function afficherChoix(cle, fichier, endroit) {
   // 1. On lit le carnet
-  const idChoisi = localStorage.getItem(cle);
+  const idChoisi = lireDonnee(cle);
 
   // 2. On va chercher la liste dans le fichier
   const reponse = await fetch(fichier);
@@ -58,7 +58,7 @@ async function afficherChoix(cle, fichier, endroit) {
 // ----------------------------------- Le nom ---------------------------------
 
 // Le nom est écrit directement dans le carnet : pas besoin de JSON
-const nom = localStorage.getItem("nom");
+const nom = lireDonnee("nom");
 if (nom !== null) {
   ficheNom.textContent = nom;
 }
@@ -67,7 +67,7 @@ if (nom !== null) {
 
 async function afficherAdn() {
   // 1. On lit le carnet : l'ADN a-t-il été enregistré ?
-  const texteAdn = localStorage.getItem("adn");
+  const texteAdn = lireDonnee("adn");
   if (texteAdn === null) {
     return;
   }
@@ -139,14 +139,14 @@ async function afficherAdn() {
 
 async function afficherOrigine() {
   // 1. On lit le carnet : une origine a-t-elle été enregistrée ?
-  const texteOrigine = localStorage.getItem("origine");
+  const texteOrigine = lireDonnee("origine");
   if (texteOrigine === null) {
     return;
   }
   const origine = JSON.parse(texteOrigine);
 
   // 2. On cherche la race choisie, pour connaître son fichier d'origines
-  const idRace = localStorage.getItem("race");
+  const idRace = lireDonnee("race");
   const reponse = await fetch("data/race.json");
   const races = await reponse.json();
 
@@ -197,7 +197,7 @@ async function afficherOrigine() {
 // cle : la clé du carnet (ex. "poids")
 // fichier : le fichier JSON où chercher (ex. "data/poids.json")
 async function trouverChoix(cle, fichier) {
-  const idChoisi = localStorage.getItem(cle);
+  const idChoisi = lireDonnee(cle);
   const reponse = await fetch(fichier);
   const liste = await reponse.json();
 
@@ -344,7 +344,7 @@ async function afficherActions() {
 
 async function afficherIdentites() {
   // 1. On lit le carnet : des identités ont-elles été choisies ?
-  const texteIdentites = localStorage.getItem("identites");
+  const texteIdentites = lireDonnee("identites");
   if (texteIdentites === null) {
     return;
   }
@@ -390,7 +390,7 @@ async function afficherIdentites() {
 
 async function afficherProtocole() {
   // 1. On lit le carnet : un protocole a-t-il été enregistré ?
-  const texteProtocole = localStorage.getItem("protocole");
+  const texteProtocole = lireDonnee("protocole");
   if (texteProtocole === null) {
     return;
   }
