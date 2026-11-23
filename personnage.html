@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Personnage – Eras Collision</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="ecran">
+      <!-- La barre du haut -->
+      <div class="barre-etapes">
+        <span>Personnage</span>
+        <a href="accueil.html">Accueil ›</a>
+      </div>
+
+      <h1>Fiche du personnage</h1>
+
+      <!-- Message si le personnage n'est pas trouvé -->
+      <p id="message-introuvable" class="erreur"></p>
+
+      <!-- La fiche, en lecture seule (mêmes id que fiche.html) -->
+      <section id="fiche-personnage" class="fiche">
+        <div class="ligne-fiche">
+          <span class="titre-ligne">Faction</span>
+          <strong id="fiche-faction">Aucune</strong>
+        </div>
+
+        <div class="ligne-fiche">
+          <span class="titre-ligne">Race</span>
+          <strong id="fiche-race">Aucune</strong>
+        </div>
+
+        <div id="ligne-origine" class="ligne-fiche" hidden>
+          <span class="titre-ligne">Origine</span>
+          <div id="fiche-origine" class="adn-fiche"></div>
+        </div>
+
+        <div class="ligne-fiche">
+          <span class="titre-ligne">Nom</span>
+          <strong id="fiche-nom">Aucun</strong>
+        </div>
+
+        <div class="ligne-fiche">
+          <span class="titre-ligne">Taille</span>
+          <strong id="fiche-taille">Aucune</strong>
+        </div>
+
+        <div class="ligne-fiche">
+          <span class="titre-ligne">Catégorie de poids</span>
+          <strong id="fiche-poids">Aucune</strong>
+        </div>
+
+        <div class="ligne-fiche">
+          <span class="titre-ligne">Sexe</span>
+          <strong id="fiche-sexe">Aucun</strong>
+        </div>
+
+        <div class="ligne-fiche">
+          <span class="titre-ligne">ADN</span>
+          <div id="fiche-adn" class="adn-fiche">
+            <strong>Aucun</strong>
+          </div>
+        </div>
+
+        <div class="ligne-fiche">
+          <span class="titre-ligne">Protocole</span>
+          <div id="fiche-protocole" class="adn-fiche">
+            <strong>Aucun</strong>
+          </div>
+        </div>
+
+        <div class="ligne-fiche">
+          <span class="titre-ligne">Actions de branche</span>
+          <div id="fiche-actions" class="adn-fiche">
+            <strong>Aucune</strong>
+          </div>
+        </div>
+
+        <div class="ligne-fiche">
+          <span class="titre-ligne">Identités de combat</span>
+          <div id="fiche-identites-combat" class="adn-fiche">
+            <strong>Aucune</strong>
+          </div>
+        </div>
+
+        <div class="ligne-fiche">
+          <span class="titre-ligne">Identités scénaristiques</span>
+          <div id="fiche-identites-scenario" class="adn-fiche">
+            <strong>Aucune</strong>
+          </div>
+        </div>
+
+        <div class="ligne-fiche">
+          <span class="titre-ligne">Valeurs calculées</span>
+          <div id="fiche-valeurs" class="adn-fiche">
+            <strong>Aucune</strong>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="outils.js"></script>
+    <script src="affichage-fiche.js"></script>
+    <script src="personnage.js"></script>
+  </body>
+</html>
