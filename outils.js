@@ -427,7 +427,7 @@ function copierDansCarnet(personnage) {
   }
   // Les objets et les listes : transformés en texte JSON
   for (const cle of clesJson) {
-    if (personnage[cle] !== null) {
+    if (personnage[cle] !== null && personnage[cle] !== undefined) {
       localStorage.setItem(cle, JSON.stringify(personnage[cle]));
     }
   }
