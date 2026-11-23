@@ -25,6 +25,75 @@ function ajouterDetail(bloc, titre, texte) {
   bloc.appendChild(ligne);
 }
 
+// Fabrique une grille à partir d'un dessin
+// dessin : une liste de rangées, ex. ["...X...", "...J..."]
+//   . = case vide, X = case touchée, J = point de départ
+function fabriquerGrille(dessin) {
+  const grille = document.createElement("div");
+  grille.className = "schema";
+
+  // Le nombre de colonnes = le nombre de lettres d'une rangée
+  const largeur = dessin[0].length;
+  grille.style.gridTemplateColumns = "repeat(" + largeur + ", 1fr)";
+  // Pas trop grand sur ordinateur : 28 pixels par case au plus
+  grille.style.maxWidth = largeur * 28 + "px";
+
+  // Chaque rangée, puis chaque lettre de la rangée
+  for (const rangee of dessin) {
+    for (const lettre of rangee) {
+      const caseSchema = document.createElement("span");
+      caseSchema.className = "case-schema";
+      if (lettre === "X") {
+        caseSchema.classList.add("touchee");
+      } else if (lettre === "J") {
+        caseSchema.classList.add("depart");
+      }
+      grille.appendChild(caseSchema);
+    }
+  }
+  return grille;
+}
+
+// Fabrique un schéma qui change selon le NDC, avec un bouton par NDC
+// dessins : la liste "schemaParNdc" (1 dessin par NDC)
+function fabriquerSchemaParNdc(dessins) {
+  const boite = document.createElement("div");
+
+  const boutons = document.createElement("div");
+  boutons.className = "boutons-ndc";
+
+  // L'endroit où la grille sera remplacée à chaque bouton
+  const endroitGrille = document.createElement("div");
+
+  for (let position = 0; position < dessins.length; position++) {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "bouton-ndc";
+    bouton.textContent = "NDC " + (position + 1);
+
+    bouton.addEventListener("click", function () {
+      // 1. On remplace la grille par celle de ce NDC
+      endroitGrille.textContent = "";
+      endroitGrille.appendChild(fabriquerGrille(dessins[position]));
+
+      // 2. Seul ce bouton est allumé
+      for (const autre of boutons.children) {
+        autre.classList.remove("actif");
+      }
+      bouton.classList.add("actif");
+    });
+
+    boutons.appendChild(bouton);
+  }
+
+  boite.appendChild(boutons);
+  boite.appendChild(endroitGrille);
+
+  // Au départ, on montre le NDC 1 (comme si on touchait le premier bouton)
+  boutons.children[0].click();
+  return boite;
+}
+
 // Fabrique la boîte d'une compétence
 // competence : la compétence lue dans protocole.json
 // position : sa place (0 = compétence 1, 4 = ultime)
@@ -76,6 +145,12 @@ function fabriquerCompetence(competence, position, branches) {
   // La condition seulement si elle existe (surtout l'ultime)
   if (competence.condition !== null) {
     ajouterDetail(bloc, "Condition d'activation", competence.condition);
+  }
+  // 5. Le schéma de portée : selon le NDC, fixe, ou aucun
+  if (competence.schemaParNdc !== undefined) {
+    bloc.appendChild(fabriquerSchemaParNdc(competence.schemaParNdc));
+  } else if (competence.schema !== null) {
+    bloc.appendChild(fabriquerGrille(competence.schema));
   }
 
   return bloc;
