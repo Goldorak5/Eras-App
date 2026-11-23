@@ -460,6 +460,66 @@ async function afficherProtocole() {
     }
   }
 }
+
+// ----------------------------------- Terminer le personnage ---------------------------------
+
+const boutonTerminer = document.getElementById("bouton-terminer");
+const messageErreur = document.getElementById("message-erreur");
+
+// Les étapes que tout personnage doit avoir faites
+// cle : la clé du carnet (localStorage)
+// etape : ce qu'on écrit au joueur s'il manque cette étape
+const etapesObligatoires = [
+  { cle: "faction", etape: "la faction" },
+  { cle: "race", etape: "la race" },
+  { cle: "nom", etape: "le nom" },
+  { cle: "taille", etape: "la taille" },
+  { cle: "poids", etape: "la catégorie de poids" },
+  { cle: "sexe", etape: "le sexe" },
+  { cle: "niveauCombat", etape: "le niveau de combat" },
+  { cle: "niveauScenario", etape: "le niveau scénaristique" },
+  { cle: "adn", etape: "l'ADN" },
+  { cle: "pointsCombat", etape: "les points de combat (page de l'ADN)" },
+  {
+    cle: "pointsRobVit",
+    etape: "les points de Robustesse ou Vitalité (page de l'ADN)",
+  },
+  { cle: "identites", etape: "les identités" },
+];
+
+// Rapporte la liste des étapes pas encore faites (vide si tout est fait)
+function trouverEtapesManquantes() {
+  const manquantes = [];
+  for (const etape of etapesObligatoires) {
+    if (localStorage.getItem(etape.cle) === null) {
+      manquantes.push(etape.etape);
+    }
+  }
+  return manquantes;
+}
+
+boutonTerminer.addEventListener("click", function () {
+  // 1. Il manque des étapes : on les nomme et on s'arrête
+  const manquantes = trouverEtapesManquantes();
+  if (manquantes.length > 0) {
+    messageErreur.textContent =
+      "Terminer d'abord : " + manquantes.join(", ") + ".";
+    return;
+  }
+
+  // 2. Tout est fait : on demande confirmation
+  const accepte = confirm(
+    "Terminer le personnage ?\n\n" +
+      "Une fois terminé, il sera enregistré et ne pourra plus être modifié.",
+  );
+  if (accepte === false) {
+    return;
+  }
+
+  // 3. Le joueur a dit OK (pour l'instant, un simple message de test ;
+  //    l'enregistrement viendra à l'étape E1c)
+  messageErreur.textContent = "Tout est prêt (test).";
+});
 // ----------------------------------- On remplit la fiche ---------------------------------
 
 afficherFaction();
