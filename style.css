@@ -540,3 +540,12 @@ a.carte {
   text-decoration: none;
   overflow-wrap: anywhere;
 }
+/* ----- Le bouton dangereux (supprimer) ----- */
+.bouton-danger {
+  background-color: #a83232;
+  margin-top: 24px;
+}
+
+.bouton-danger:active {
+  background-color: #7a2424;
+}
