@@ -25,11 +25,14 @@
       <!-- Les personnages -->
       <section class="section-accueil">
         <h2>Personnages</h2>
-        <div class="rangee">
-          <div class="carte">Goldorak</div>
-          <div class="carte">Tartarus</div>
-          <div class="carte">Clamer</div>
-          <a href="creation-faction.html" class="bouton-ajouter">+</a>
+        <div id="liste-personnages" class="rangee">
+          <!-- Les cartes des personnages sont fabriquées par JavaScript -->
+          <a
+            id="ajouter-personnage"
+            href="creation-faction.html"
+            class="bouton-ajouter"
+            >+</a
+          >
         </div>
       </section>
 
@@ -44,5 +47,7 @@
       <a href="#">Signaler un bug</a>
       <img src="images/logo.jpg" alt="Logo Eras Collision" class="logo" />
     </main>
+    <script src="outils.js"></script>
+    <script src="accueil.js"></script>
   </body>
 </html>

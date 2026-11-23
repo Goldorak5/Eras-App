@@ -333,3 +333,14 @@ function afficherRestants(distributeur) {
   distributeur.compteur.textContent =
     "Points à distribuer : " + restants + " sur " + distributeur.total + ".";
 }
+
+// ----------------------------------- Les personnages terminés ---------------------------------
+
+// Rapporte la liste des personnages enregistrés (une liste vide s'il n'y en a aucun)
+function lirePersonnages() {
+  const texte = localStorage.getItem("personnages");
+  if (texte === null) {
+    return [];
+  }
+  return JSON.parse(texte);
+}

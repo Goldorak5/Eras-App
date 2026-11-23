@@ -532,3 +532,11 @@ h2 {
   background-color: #29f745;
   color: #1c1820;
 }
+/* Une carte de personnage est un lien : texte blanc, centré, sans soulignement */
+a.carte {
+  padding: 4px;
+  color: #ffffff;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
