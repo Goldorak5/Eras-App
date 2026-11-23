@@ -138,7 +138,7 @@ boutonTerminer.addEventListener("click", async function () {
     return;
   }
 
-  // 2. Le joueur a dit OK : on enregistre le personnage
+  // 2. Tout est fait : on enregistre le personnage
   const personnage = rassemblerPersonnage();
   enregistrerPersonnage(personnage);
 

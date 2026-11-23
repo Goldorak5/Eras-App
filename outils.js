@@ -124,7 +124,12 @@ async function calculerBonusRace() {
 // ----------------------------------- Les points distribués ---------------------------------
 
 // Les clés du carnet où sont rangés les points distribués par le joueur
-const clesPointsDistribues = ["pointsRace", "pointsCombat", "pointsRobVit"];
+const clesPointsDistribues = [
+  "pointsRace",
+  "pointsCombat",
+  "pointsRobVit",
+  "pointsBonusAdn",
+];
 
 // Rapporte la somme de tous les points distribués, branche par branche
 // (ex. { force: 4, robustesse: 1, ... })
@@ -385,6 +390,7 @@ const clesJson = [
   "pointsRace",
   "pointsCombat",
   "pointsRobVit",
+  "pointsBonusAdn",
   "identites",
   "protocole",
 ];
@@ -415,7 +421,7 @@ function creationEnCours() {
 function copierDansCarnet(personnage) {
   // Les textes et les nombres : écrits tels quels
   for (const cle of clesTexte.concat(clesNombre)) {
-    if (personnage[cle] !== null) {
+    if (personnage[cle] !== null && personnage[cle] !== undefined) {
       localStorage.setItem(cle, personnage[cle]);
     }
   }

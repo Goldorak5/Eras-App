@@ -35,12 +35,14 @@
       <form class="liste-choix">
         <!-- Les cartes des 7 branches, fabriquées par JavaScript -->
         <div id="liste-adn" class="liste-choix"></div>
+
         <!-- Les points donnés par la race (ex. l'Humain), cachés si aucun -->
         <section id="boite-points" class="boite-resultats" hidden>
           <h2>Points de race</h2>
           <p id="points-restants" class="conseil"></p>
           <div id="liste-points" class="liste-points"></div>
         </section>
+
         <!-- Les points du niveau de combat -->
         <section id="boite-combat" class="boite-resultats" hidden>
           <h2>Points de niveau de combat</h2>
@@ -54,6 +56,21 @@
           <h2>Robustesse ou Vitalité</h2>
           <p id="restants-robvit" class="conseil"></p>
           <div id="liste-robvit" class="liste-points"></div>
+        </section>
+
+        <!-- Les points d'ADN bonus, donnés par le DM ou un objet -->
+        <section id="boite-bonus-adn" class="boite-resultats">
+          <h2>Points d'ADN bonus</h2>
+          <label for="champ-bonus-adn">Points bonus (DM ou objets)</label>
+          <input
+            type="number"
+            id="champ-bonus-adn"
+            inputmode="numeric"
+            min="0"
+            value="0"
+          />
+          <p id="restants-bonus-adn" class="conseil"></p>
+          <div id="liste-bonus-adn" class="liste-points"></div>
         </section>
 
         <p id="message-erreur" class="erreur"></p>

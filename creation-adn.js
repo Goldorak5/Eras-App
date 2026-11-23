@@ -55,6 +55,19 @@ const distributeurRobVit = {
   compteur: restantsRobVit,
 };
 
+// La boîte des points d'ADN bonus (DM ou objets)
+const champBonusAdn = document.getElementById("champ-bonus-adn");
+const restantsBonusAdn = document.getElementById("restants-bonus-adn");
+const listeBonusAdn = document.getElementById("liste-bonus-adn");
+
+// Le distributeur des points bonus (son total = le nombre écrit dans le champ)
+const distributeurBonus = {
+  total: 0,
+  maxParBranche: null,
+  points: {},
+  compteur: restantsBonusAdn,
+};
+
 // Les bonus fixes : race, origine, niveau scénaristique.
 let bonusFixes = {};
 // ----------------------------------- Les cartes des branches ---------------------------------
@@ -391,6 +404,52 @@ async function chargerPointsNiveau() {
   boiteRobVit.hidden = false;
 }
 
+// ----------------------------------- Les points d'ADN bonus ---------------------------------
+
+// Fabrique la boîte des points bonus (et remet ceux déjà enregistrés)
+function chargerPointsBonus() {
+  // 1. Des points bonus ont-ils déjà été enregistrés ?
+  const texteBonus = localStorage.getItem("pointsBonusAdn");
+  if (texteBonus !== null) {
+    distributeurBonus.points = JSON.parse(texteBonus);
+  }
+
+  // 2. Le total = la somme des points placés (0 s'il n'y en a pas)
+  distributeurBonus.total = totalPoints(distributeurBonus);
+  champBonusAdn.value = distributeurBonus.total;
+
+  // 3. On fabrique les 7 lignes − / +
+  fabriquerDistributeur(distributeurBonus, branchesAdn, listeBonusAdn);
+}
+
+// Quand le joueur change le nombre de points bonus
+function changerBonusAdn() {
+  // 1. Le nouveau nombre (0 s'il est vide, négatif ou à virgule)
+  let nombre = Number(champBonusAdn.value);
+  if (Number.isInteger(nombre) === false || nombre < 0) {
+    nombre = 0;
+  }
+
+  // 2. On recommence la distribution à zéro avec ce nouveau total
+  distributeurBonus.total = nombre;
+  distributeurBonus.points = {};
+  listeBonusAdn.textContent = "";
+  fabriquerDistributeur(distributeurBonus, branchesAdn, listeBonusAdn);
+
+  // 3. Les totaux des branches ont peut-être changé
+  afficherTotaux();
+}
+
+// Le champ change à chaque chiffre tapé
+champBonusAdn.addEventListener("input", changerBonusAdn);
+
+// La touche Entrée dans le champ ne doit pas envoyer le formulaire
+champBonusAdn.addEventListener("keydown", function (evenement) {
+  if (evenement.key === "Enter") {
+    evenement.preventDefault();
+  }
+});
+
 // ----------------------------------- Les totaux sous chaque branche ---------------------------------
 
 // Calcule le total de chaque branche et l'écrit dans les 3 boîtes
@@ -406,6 +465,7 @@ function afficherTotaux() {
       (distributeurRace.points[branche.id] || 0) +
       (distributeurCombat.points[branche.id] || 0) +
       (distributeurRobVit.points[branche.id] || 0) +
+      (distributeurBonus.points[branche.id] || 0) +
       (bonusFixes[branche.id] || 0);
 
     // On écrit le total partout où cette branche apparaît
@@ -467,6 +527,14 @@ formulaire.addEventListener("submit", function (evenement) {
       " points de Robustesse ou Vitalité.";
     return;
   }
+
+  // Les points d'ADN bonus aussi
+  if (totalPoints(distributeurBonus) < distributeurBonus.total) {
+    messageErreur.textContent =
+      "Distribuer les " + distributeurBonus.total + " points d'ADN bonus.";
+    return;
+  }
+
   // 3. Tout est placé : on écrit l'ADN dans le carnet
   localStorage.setItem("adn", JSON.stringify(adn));
 
@@ -474,6 +542,7 @@ formulaire.addEventListener("submit", function (evenement) {
   if (distributeurRace.total > 0) {
     localStorage.setItem("pointsRace", JSON.stringify(distributeurRace.points));
   }
+
   // Et les points de niveau de combat
   if (distributeurCombat.total > 0) {
     localStorage.setItem(
@@ -485,6 +554,17 @@ formulaire.addEventListener("submit", function (evenement) {
       JSON.stringify(distributeurRobVit.points),
     );
   }
+
+  // Et les points d'ADN bonus (on efface le tiroir s'il n'y en a pas)
+  if (distributeurBonus.total > 0) {
+    localStorage.setItem(
+      "pointsBonusAdn",
+      JSON.stringify(distributeurBonus.points),
+    );
+  } else {
+    localStorage.removeItem("pointsBonusAdn");
+  }
+
   // 4. Et on va voir la page suivante : la création de l'identité
   window.location.href = "creation-identite.html";
 });
@@ -496,6 +576,7 @@ async function demarrer() {
   afficherConsigne();
   await chargerPointsRace();
   await chargerPointsNiveau();
+  chargerPointsBonus();
   bonusFixes = await calculerBonusTotal();
   afficherTotaux();
 }
