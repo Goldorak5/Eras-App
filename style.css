@@ -482,3 +482,11 @@ h2 {
   background-color: #29f745;
   color: #1c1820;
 }
+/* ----- Les compétences d'un protocole ----- */
+.detail-competence {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #c9c3cf;
+}

@@ -12,12 +12,82 @@ const protocoleRole = document.getElementById("protocole-role");
 const protocoleArme = document.getElementById("protocole-arme");
 const protocoleDescription = document.getElementById("protocole-description");
 const protocolePassif = document.getElementById("protocole-passif");
+const protocoleCompetences = document.getElementById("protocole-competences");
 
+// Ajoute une petite ligne grise « Titre : texte » dans un bloc
+// bloc : la boîte de la compétence
+// titre : ex. "Effet"
+// texte : ex. "Cause 1D8/NDC de dégât vorace."
+function ajouterDetail(bloc, titre, texte) {
+  const ligne = document.createElement("p");
+  ligne.className = "detail-competence";
+  ligne.textContent = titre + " : " + texte;
+  bloc.appendChild(ligne);
+}
+
+// Fabrique la boîte d'une compétence
+// competence : la compétence lue dans protocole.json
+// position : sa place (0 = compétence 1, 4 = ultime)
+// branches : la liste lue dans adn.json (pour le nom et la couleur)
+function fabriquerCompetence(competence, position, branches) {
+  const bloc = document.createElement("div");
+  bloc.className = "ligne-fiche";
+
+  // 1. Le rang et la branche, dans la couleur de la branche
+  const rang = document.createElement("span");
+  rang.className = "titre-ligne";
+  if (competence.ultime) {
+    rang.textContent = "Ultime";
+  } else {
+    rang.textContent = "Compétence " + (position + 1);
+  }
+  for (const branche of branches) {
+    if (branche.id === competence.branche) {
+      rang.textContent = rang.textContent + " · " + branche.nom;
+      rang.style.color = branche.couleur;
+    }
+  }
+
+  // 2. Le nom
+  const nom = document.createElement("strong");
+  nom.textContent = competence.nom;
+
+  // 3. La description
+  const description = document.createElement("p");
+  description.className = "texte";
+  description.textContent = competence.description;
+
+  bloc.appendChild(rang);
+  bloc.appendChild(nom);
+  bloc.appendChild(description);
+
+  // 4. Les détails
+  ajouterDetail(bloc, "Effet", competence.effet);
+  ajouterDetail(bloc, "Cible", competence.cible);
+  ajouterDetail(bloc, "Portée", competence.portee);
+  ajouterDetail(bloc, "Durée", competence.duree);
+
+  if (competence.nullification === null) {
+    ajouterDetail(bloc, "Nullification", "Aucune");
+  } else {
+    ajouterDetail(bloc, "Nullification", competence.nullification);
+  }
+
+  // La condition seulement si elle existe (surtout l'ultime)
+  if (competence.condition !== null) {
+    ajouterDetail(bloc, "Condition d'activation", competence.condition);
+  }
+
+  return bloc;
+}
 // Remplit la page avec le protocole demandé
 async function afficherProtocole() {
   // 1. On lit toutes les familles
   const reponse = await fetch("data/protocole.json");
   const familles = await reponse.json();
+  // Les branches d'ADN (pour le nom et la couleur de chaque compétence)
+  const reponseAdn = await fetch("data/adn.json");
+  const branches = await reponseAdn.json();
 
   // 2. On cherche le protocole dans chaque famille (deux boucles)
   for (const famille of familles) {
@@ -40,6 +110,20 @@ async function afficherProtocole() {
         protocoleArme.textContent = protocole.arme;
         protocoleDescription.textContent = protocole.description;
         protocolePassif.textContent = protocole.passif;
+        // Une boîte par compétence, dans l'ordre (1 à 4, puis l'ultime)
+        for (
+          let position = 0;
+          position < protocole.competences.length;
+          position++
+        ) {
+          protocoleCompetences.appendChild(
+            fabriquerCompetence(
+              protocole.competences[position],
+              position,
+              branches,
+            ),
+          );
+        }
       }
     }
   }
