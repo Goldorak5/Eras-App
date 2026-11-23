@@ -23,24 +23,6 @@ const etapesObligatoires = [
   },
   { cle: "identites", etape: "les identités" },
 ];
-// Toutes les clés du carnet qui forment un personnage, rangées selon ce qu'elles contiennent
-// Un simple texte (un id ou un nom)
-const clesTexte = ["faction", "race", "nom", "taille", "poids", "sexe"];
-// Un nombre
-const clesNombre = ["niveauCombat", "niveauScenario"];
-// Un objet ou une liste écrits en JSON
-const clesJson = [
-  "origine",
-  "adn",
-  "pointsRace",
-  "pointsCombat",
-  "pointsRobVit",
-  "identites",
-  "protocole",
-];
-
-// Les clés de travail, utiles seulement pendant la création
-const clesTravail = ["adnResultats"];
 
 // Rassemble tout le carnet de création dans un seul objet
 function rassemblerPersonnage() {
@@ -75,14 +57,6 @@ function enregistrerPersonnage(personnage) {
 
   personnages.push(personnage);
   localStorage.setItem("personnages", JSON.stringify(personnages));
-}
-
-// Efface les clés de création, pour commencer le prochain personnage à neuf
-function viderCreation() {
-  const toutesLesCles = clesTexte.concat(clesNombre, clesJson, clesTravail);
-  for (const cle of toutesLesCles) {
-    localStorage.removeItem(cle);
-  }
 }
 
 // Rapporte la liste des étapes pas encore faites (vide si tout est fait)

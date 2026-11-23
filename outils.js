@@ -372,3 +372,59 @@ function lirePersonnages() {
   }
   return JSON.parse(texte);
 }
+
+// Toutes les clés du carnet qui forment un personnage, rangées selon ce qu'elles contiennent
+// Un simple texte (un id ou un nom)
+const clesTexte = ["faction", "race", "nom", "taille", "poids", "sexe"];
+// Un nombre
+const clesNombre = ["niveauCombat", "niveauScenario"];
+// Un objet ou une liste écrits en JSON
+const clesJson = [
+  "origine",
+  "adn",
+  "pointsRace",
+  "pointsCombat",
+  "pointsRobVit",
+  "identites",
+  "protocole",
+];
+
+// Les clés de travail, utiles seulement pendant la création
+const clesTravail = ["adnResultats", "idEnModification"];
+
+// Efface les clés de création, pour commencer le prochain personnage à neuf
+function viderCreation() {
+  const toutesLesCles = clesTexte.concat(clesNombre, clesJson, clesTravail);
+  for (const cle of toutesLesCles) {
+    localStorage.removeItem(cle);
+  }
+}
+
+// Rapporte true si une création (ou une modification) est en cours dans le carnet
+function creationEnCours() {
+  const toutesLesCles = clesTexte.concat(clesNombre, clesJson, clesTravail);
+  for (const cle of toutesLesCles) {
+    if (localStorage.getItem(cle) !== null) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Remet un personnage sauvegardé dans le carnet de création
+function copierDansCarnet(personnage) {
+  // Les textes et les nombres : écrits tels quels
+  for (const cle of clesTexte.concat(clesNombre)) {
+    if (personnage[cle] !== null) {
+      localStorage.setItem(cle, personnage[cle]);
+    }
+  }
+  // Les objets et les listes : transformés en texte JSON
+  for (const cle of clesJson) {
+    if (personnage[cle] !== null) {
+      localStorage.setItem(cle, JSON.stringify(personnage[cle]));
+    }
+  }
+  // On note quel personnage est en modification
+  localStorage.setItem("idEnModification", personnage.id);
+}
