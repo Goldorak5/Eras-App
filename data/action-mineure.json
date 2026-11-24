@@ -1,0 +1,79 @@
+[
+  {
+    "id": "consolidation",
+    "nom": "Consolidation",
+    "cout": 1,
+    "resume": "+1 Durabilité.",
+    "effet": { "dura": 1 }
+  },
+  {
+    "id": "etat-defensif",
+    "nom": "État défensif",
+    "cout": 2,
+    "resume": "+2 à la réponse défensive contre la prochaine offensive.",
+    "effet": null
+  },
+  {
+    "id": "demolition",
+    "nom": "Démolition",
+    "cout": 1,
+    "resume": "Détruit un palier de solidité d'un obstacle.",
+    "effet": null
+  },
+  {
+    "id": "lutte-offensive",
+    "nom": "Lutte offensive",
+    "cout": 1,
+    "resume": "Force contre Vitalité. Options : déplacer la cible, manipulation physique.",
+    "effet": null
+  },
+  {
+    "id": "provocation",
+    "nom": "Provocation",
+    "cout": 1,
+    "resume": "Robustesse contre Vitalité.",
+    "effet": null
+  },
+  {
+    "id": "focus",
+    "nom": "Focus",
+    "cout": 1,
+    "resume": "+1 jeton de connaissance.",
+    "effet": { "jdc": 1 }
+  },
+  {
+    "id": "sprint",
+    "nom": "Sprint",
+    "cout": 1,
+    "resume": "+1 PM temporaire jusqu'à la fin du tour de combat.",
+    "effet": { "pm": 1 }
+  },
+  {
+    "id": "acceleration",
+    "nom": "Accélération",
+    "cout": 2,
+    "resume": "La surchauffe d'une compétence diminue de 1 tour.",
+    "effet": null
+  },
+  {
+    "id": "changement-protocole",
+    "nom": "Changement de protocole",
+    "cout": 1,
+    "resume": "Passer à son autre protocole.",
+    "effet": null
+  },
+  {
+    "id": "consommable",
+    "nom": "Utiliser un consommable",
+    "cout": 1,
+    "resume": "Backup, Trousse d'urgence… (le Backup premium coûte 2 actions mineures).",
+    "effet": null
+  },
+  {
+    "id": "arme-ceinture",
+    "nom": "Lancer une arme de ceinture",
+    "cout": 1,
+    "resume": "Grenade, couteau de lancer… (quantité maximale par combat).",
+    "effet": null
+  }
+]
