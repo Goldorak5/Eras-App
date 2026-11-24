@@ -25,35 +25,6 @@ function ajouterDetail(bloc, titre, texte) {
   bloc.appendChild(ligne);
 }
 
-// Fabrique une grille à partir d'un dessin
-// dessin : une liste de rangées, ex. ["...X...", "...J..."]
-//   . = case vide, X = case touchée, J = point de départ
-function fabriquerGrille(dessin) {
-  const grille = document.createElement("div");
-  grille.className = "schema";
-
-  // Le nombre de colonnes = le nombre de lettres d'une rangée
-  const largeur = dessin[0].length;
-  grille.style.gridTemplateColumns = "repeat(" + largeur + ", 1fr)";
-  // Pas trop grand sur ordinateur : 28 pixels par case au plus
-  grille.style.maxWidth = largeur * 28 + "px";
-
-  // Chaque rangée, puis chaque lettre de la rangée
-  for (const rangee of dessin) {
-    for (const lettre of rangee) {
-      const caseSchema = document.createElement("span");
-      caseSchema.className = "case-schema";
-      if (lettre === "X") {
-        caseSchema.classList.add("touchee");
-      } else if (lettre === "J") {
-        caseSchema.classList.add("depart");
-      }
-      grille.appendChild(caseSchema);
-    }
-  }
-  return grille;
-}
-
 // Fabrique un schéma qui change selon le NDC, avec un bouton par NDC
 // dessins : la liste "schemaParNdc" (1 dessin par NDC)
 function fabriquerSchemaParNdc(dessins) {

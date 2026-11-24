@@ -626,3 +626,74 @@ const nomsPar = {
   tourActif: "par tour actif",
   tourCombat: "par tour de combat",
 };
+
+// Fabrique une grille à partir d'un dessin
+// dessin : une liste de rangées, ex. ["...X...", "...J..."]
+//   . = case vide, X = case touchée, J = point de départ
+function fabriquerGrille(dessin) {
+  const grille = document.createElement("div");
+  grille.className = "schema";
+
+  // Le nombre de colonnes = le nombre de lettres d'une rangée
+  const largeur = dessin[0].length;
+  grille.style.gridTemplateColumns = "repeat(" + largeur + ", 1fr)";
+  // Pas trop grand sur ordinateur : 28 pixels par case au plus
+  grille.style.maxWidth = largeur * 28 + "px";
+
+  // Chaque rangée, puis chaque lettre de la rangée
+  for (const rangee of dessin) {
+    for (const lettre of rangee) {
+      const caseSchema = document.createElement("span");
+      caseSchema.className = "case-schema";
+      if (lettre === "X") {
+        caseSchema.classList.add("touchee");
+      } else if (lettre === "J") {
+        caseSchema.classList.add("depart");
+      }
+      grille.appendChild(caseSchema);
+    }
+  }
+  return grille;
+}
+
+// Fabrique le dessin d'un losange autour du personnage (J au centre)
+// rayon : la distance en cases, sans compter les diagonales (ex. 2)
+// Rapporte une liste de rangées, comme "schema" dans protocole.json
+function dessinerLosange(rayon) {
+  const cote = rayon * 2 + 1;
+  const dessin = [];
+
+  for (let ligne = 0; ligne < cote; ligne++) {
+    let rangee = "";
+    for (let colonne = 0; colonne < cote; colonne++) {
+      // La distance entre cette case et le centre
+      const distance = Math.abs(ligne - rayon) + Math.abs(colonne - rayon);
+
+      if (distance === 0) {
+        rangee = rangee + "J";
+      } else if (distance <= rayon) {
+        rangee = rangee + "X";
+      } else {
+        rangee = rangee + ".";
+      }
+    }
+    dessin.push(rangee);
+  }
+
+  return dessin;
+}
+
+// ----------------------------------- Les effets au NDC ---------------------------------
+
+// Remplace chaque « (nombre…/NDC) » par le nombre déjà multiplié par le NDC
+// ex. "Cause (1D8/NDC)" au NDC 2 → "Cause 2D8"
+// texte : le texte à calculer (ex. l'effet d'une compétence)
+// ndc : le niveau de compétence (1 à 3)
+function calculerParNdc(texte, ndc) {
+  return texte.replace(
+    /\((\+?)(\d+)([^()]*?)\/NDC\)/g,
+    function (trouve, signe, nombre, reste) {
+      return signe + Number(nombre) * ndc + reste;
+    },
+  );
+}

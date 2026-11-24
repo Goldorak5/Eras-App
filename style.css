@@ -549,3 +549,12 @@ a.carte {
 .bouton-danger:active {
   background-color: #7a2424;
 }
+/* ----- Une compétence sur la fiche de combat ----- */
+.competence-combat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  padding-left: 12px;
+  border-left: 3px solid #29f745;
+}

@@ -30,7 +30,7 @@
     "bonusAdn": {},
     "bonusValeurs": {},
     "bonusDegats": {},
-    "charges": null
+    "charges": { "nombre": 2, "par": "phase" }
   },
   {
     "id": "suspension",
@@ -41,7 +41,7 @@
     "bonusAdn": {},
     "bonusValeurs": {},
     "bonusDegats": {},
-    "charges": null
+    "charges": { "nombre": 1, "par": "tourCombat" }
   },
   {
     "id": "test-combat-b",
@@ -89,14 +89,14 @@
   },
   {
     "id": "chimere-mecanique",
-    "nom": "Chimere Mecanique",
+    "nom": "Chimère Mécanique",
     "type": "scenario",
     "description": "Le Pseumalion peut échanger l'une de ces identités uniques de son type de Pseumalion par une autre identité unique d'un autre type de Pseumalion. Chimère Mécanique ne peut qu'être applicable à sa sélection dans la liste d'identité scénaristique.",
     "reserveeA": ["pseumalion"],
     "bonusAdn": {},
     "bonusValeurs": {},
     "bonusDegats": {},
-    "charges": {}
+    "charges": null
   },
   {
     "id": "grimpeur",
@@ -107,7 +107,7 @@
     "bonusAdn": {},
     "bonusValeurs": {},
     "bonusDegats": {},
-    "charges": {}
+    "charges": null
   },
   {
     "id": "marathonien",
@@ -118,7 +118,7 @@
     "bonusAdn": {},
     "bonusValeurs": {},
     "bonusDegats": {},
-    "charges": {}
+    "charges": null
   },
   {
     "id": "usine",
@@ -129,6 +129,6 @@
     "bonusAdn": {},
     "bonusValeurs": {},
     "bonusDegats": {},
-    "charges": {}
+    "charges": null
   }
 ]

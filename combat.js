@@ -7,6 +7,179 @@ const combatActions = document.getElementById("combat-actions");
 const boutonMineures = document.getElementById("bouton-mineures");
 const listeMineures = document.getElementById("liste-mineures");
 const combatIdentites = document.getElementById("combat-identites");
+const combatProtocoles = document.getElementById("combat-protocoles");
+// L'étendue du personnage (remplie quand on lit sa taille)
+let etendueCombat = 1;
+// ----------------------------------- Les protocoles ---------------------------------
+
+// Fabrique le bloc d'UNE compétence apprise et le rapporte
+// competence : la compétence dans protocole.json
+// ndc : son niveau de compétence (1 à 3)
+// position : sa place dans le protocole (0 = compétence 1, 4 = ultime)
+// branches : les branches d'ADN (pour la couleur)
+// surchauffe : la liste des tours de surchauffe (de niveau.json)
+function fabriquerCompetenceCombat(
+  competence,
+  ndc,
+  position,
+  branches,
+  surchauffe,
+) {
+  const bloc = document.createElement("div");
+  bloc.className = "competence-combat";
+
+  // La ligne : la boule de la branche, le nom, puis le NDC à droite
+  const ligne = document.createElement("div");
+  ligne.className = "branche-fiche";
+
+  const boule = document.createElement("span");
+  boule.className = "boule";
+  for (const branche of branches) {
+    if (branche.id === competence.branche) {
+      boule.style.backgroundColor = branche.couleur;
+    }
+  }
+
+  const nom = document.createElement("span");
+  nom.textContent = competence.nom;
+
+  const niveau = document.createElement("strong");
+  niveau.textContent = "NDC " + ndc;
+
+  ligne.appendChild(boule);
+  ligne.appendChild(nom);
+  ligne.appendChild(niveau);
+  bloc.appendChild(ligne);
+
+  // L'effet
+  const effet = document.createElement("span");
+  effet.className = "detail-valeur";
+  effet.textContent = "Effet : " + calculerParNdc(competence.effet, ndc);
+  bloc.appendChild(effet);
+
+  // Cible · Portée · Durée, sur une seule ligne
+  const infos = document.createElement("span");
+  infos.className = "detail-valeur";
+  infos.textContent =
+    competence.cible +
+    " · " +
+    calculerParNdc(competence.portee, ndc) +
+    " · " +
+    competence.duree;
+  bloc.appendChild(infos);
+
+  // La surchauffe (l'ultime : une fois par phase de combat)
+  const texteSurchauffe = document.createElement("span");
+  texteSurchauffe.className = "detail-valeur";
+  if (competence.ultime === true) {
+    texteSurchauffe.textContent = "Ultime : 1 fois par phase de combat.";
+  } else {
+    texteSurchauffe.textContent =
+      "Surchauffe : " + surchauffe[position] + " tour(s).";
+  }
+  bloc.appendChild(texteSurchauffe);
+
+  // Le schéma de portée
+  let dessin = null;
+  if (competence.portee === "CAC") {
+    // Corps à corps : pas de dessin à 1 case ; un losange de la taille de l'étendue sinon
+    if (etendueCombat >= 2) {
+      dessin = dessinerLosange(etendueCombat);
+    }
+  } else if (competence.schemaParNdc !== undefined) {
+    // Un dessin différent pour chaque NDC (ex. Mensonge visuel)
+    dessin = competence.schemaParNdc[ndc - 1];
+  } else {
+    dessin = competence.schema;
+  }
+  if (dessin !== null && dessin !== undefined) {
+    bloc.appendChild(fabriquerGrille(dessin));
+  }
+
+  return bloc;
+}
+
+// Fabrique le bloc d'UN protocole (nom, passif, compétences apprises) et le rapporte
+// points : les NDC de ce protocole (ex. { homicide: 2, ... })
+function fabriquerProtocoleCombat(protocole, points, branches, surchauffe) {
+  const bloc = document.createElement("div");
+  bloc.className = "branche-bloc";
+
+  const nom = document.createElement("span");
+  nom.className = "branche-fiche";
+  nom.textContent = protocole.nom;
+  bloc.appendChild(nom);
+
+  const passif = document.createElement("span");
+  passif.className = "detail-valeur";
+  passif.textContent = "Passif : " + protocole.passif;
+  bloc.appendChild(passif);
+
+  // Seulement les compétences apprises (NDC 1 ou plus)
+  let position = 0;
+  for (const competence of protocole.competences) {
+    const ndc = points[competence.id] || 0;
+    if (ndc > 0) {
+      bloc.appendChild(
+        fabriquerCompetenceCombat(
+          competence,
+          ndc,
+          position,
+          branches,
+          surchauffe,
+        ),
+      );
+    }
+    position++;
+  }
+
+  return bloc;
+}
+
+// Affiche les protocoles du personnage
+async function afficherProtocolesCombat() {
+  // 1. Le protocole enregistré (le Diem peut ne pas en avoir encore)
+  const texteProtocole = lireDonnee("protocole");
+  if (texteProtocole === null) {
+    return;
+  }
+  const enregistre = JSON.parse(texteProtocole);
+
+  // 2. Les familles, les branches et les règles
+  const reponse = await fetch("data/protocole.json");
+  const familles = await reponse.json();
+  const reponseAdn = await fetch("data/adn.json");
+  const branches = await reponseAdn.json();
+  const reponseNiveau = await fetch("data/niveau.json");
+  const regles = await reponseNiveau.json();
+  // L'étendue vient de la catégorie de taille du personnage
+  const taille = await trouverChoix("taille", "data/taille.json");
+  etendueCombat = taille.etendu;
+
+  // 3. On efface « Aucun »
+  combatProtocoles.textContent = "";
+
+  // 4. La famille choisie, puis chaque protocole choisi
+  for (const famille of familles) {
+    if (famille.id !== enregistre.famille) {
+      continue;
+    }
+    for (const protocole of famille.protocoles) {
+      const points = enregistre.points[protocole.id];
+      if (points === undefined) {
+        continue;
+      }
+      combatProtocoles.appendChild(
+        fabriquerProtocoleCombat(
+          protocole,
+          points,
+          branches,
+          regles.combat.surchauffe,
+        ),
+      );
+    }
+  }
+}
 
 // ----------------------------------- Les identités de combat ---------------------------------
 
@@ -121,4 +294,5 @@ if (choisirPersonnageDeLAdresse() === false) {
   afficherActions(combatActions);
   chargerActionsMineures();
   afficherIdentitesCombat();
+  afficherProtocolesCombat();
 }
