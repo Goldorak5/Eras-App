@@ -434,3 +434,27 @@ function copierDansCarnet(personnage) {
   // On note quel personnage est en modification
   localStorage.setItem("idEnModification", personnage.id);
 }
+
+// ----------------------------------- Le personnage de l'adresse ---------------------------------
+
+// Lit le « ?id= » de l'adresse, trouve ce personnage et le met dans personnageAffiche
+// Rapporte true si le personnage est trouvé, false sinon
+function choisirPersonnageDeLAdresse() {
+  const parametres = new URLSearchParams(window.location.search);
+  const id = Number(parametres.get("id"));
+
+  for (const personnage of lirePersonnages()) {
+    if (personnage.id === id) {
+      personnageAffiche = personnage;
+      return true;
+    }
+  }
+  return false;
+}
+
+// Donne aux liens de la bascule l'adresse du personnage affiché
+function remplirBascule() {
+  const id = personnageAffiche.id;
+  document.getElementById("lien-details").href = "personnage.html?id=" + id;
+  document.getElementById("lien-combat").href = "combat.html?id=" + id;
+}

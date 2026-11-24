@@ -20,10 +20,14 @@
 
       <!-- La bascule : passer d'une fiche à l'autre -->
       <nav class="bascule">
-        <a href="fiche.html">Fiche</a>
-        <a href="combat.html" class="actif">Combat</a>
+        <a id="lien-details" href="#">Détails</a>
+        <a id="lien-combat" href="#" class="actif">Combat</a>
       </nav>
 
+      <!-- Message si le personnage n'est pas trouvé -->
+      <p id="message-introuvable" class="erreur"></p>
+
+      <!-- Le nom du personnage (rempli par JavaScript) -->
       <h1 id="combat-nom">Personnage</h1>
     </main>
     <script src="outils.js"></script>

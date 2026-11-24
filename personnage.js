@@ -1,31 +1,20 @@
-// On lit la partie de l'adresse après le « ? »
-const parametres = new URLSearchParams(window.location.search);
-
-// L'id du personnage, transformé en nombre (l'adresse ne contient que du texte)
-const idPersonnage = Number(parametres.get("id"));
-
 // Les endroits de la page
 const messageIntrouvable = document.getElementById("message-introuvable");
 const fichePersonnage = document.getElementById("fiche-personnage");
 const boutonModifier = document.getElementById("bouton-modifier");
 const boutonSupprimer = document.getElementById("bouton-supprimer");
 
-// On cherche le personnage dans la liste enregistrée
-const personnages = lirePersonnages();
-for (const personnage of personnages) {
-  if (personnage.id === idPersonnage) {
-    // Toutes les fonctions d'affichage liront maintenant ce personnage
-    personnageAffiche = personnage;
-  }
-}
+// On cherche le personnage de l'adresse (ex. personnage.html?id=1763...)
+const trouve = choisirPersonnageDeLAdresse();
 
-// Introuvable : on le dit et on cache la fiche. Sinon : on la remplit.
-if (personnageAffiche === null) {
-  boutonModifier.hidden = true;
+// Introuvable : on le dit et on cache tout. Sinon : on remplit la page.
+if (trouve === false) {
   messageIntrouvable.textContent = "Personnage introuvable.";
   fichePersonnage.hidden = true;
+  boutonModifier.hidden = true;
   boutonSupprimer.hidden = true;
 } else {
+  remplirBascule();
   afficherFiche();
 }
 
@@ -45,8 +34,8 @@ boutonSupprimer.addEventListener("click", function () {
 
   // 2. On garde tous les personnages, sauf celui-ci
   const gardes = [];
-  for (const personnage of personnages) {
-    if (personnage.id !== idPersonnage) {
+  for (const personnage of lirePersonnages()) {
+    if (personnage.id !== personnageAffiche.id) {
       gardes.push(personnage);
     }
   }
