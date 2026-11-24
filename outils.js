@@ -483,7 +483,8 @@ async function trouverChoix(cle, fichier) {
 
 // Affiche toutes les valeurs calculées dans l'élément donné
 // endroit : l'élément de la page à remplir (ex. la ligne des valeurs de la fiche)
-async function afficherValeurs(endroit) {
+// avecDescription : true pour montrer la description sous chaque valeur, false pour l'enlever
+async function afficherValeurs(endroit, avecDescription) {
   // 1. Le total de l'ADN (sans ADN, on ne peut rien calculer)
   const adnTotal = await calculerAdnTotal();
   if (adnTotal === null) {
@@ -528,7 +529,93 @@ async function afficherValeurs(endroit) {
     ligne.appendChild(nomValeur);
     ligne.appendChild(chiffre);
     bloc.appendChild(ligne);
-    bloc.appendChild(description);
+    if (avecDescription === true) {
+      bloc.appendChild(description);
+    }
     endroit.appendChild(bloc);
+  }
+}
+
+// ----------------------------------- Les actions de branche ---------------------------------
+
+// Fabrique le bloc d'une action et le rapporte
+// sorte : "Action mineure" ou "Action rapide"
+// action : l'action dans adn.json (ex. branche.actionRapide)
+// branche : la branche d'où vient l'action (pour la couleur)
+function fabriquerAction(sorte, action, branche) {
+  const bloc = document.createElement("div");
+  bloc.className = "branche-bloc";
+
+  // La ligne : la boule, la sorte d'action, puis son nom à droite
+  const ligne = document.createElement("div");
+  ligne.className = "branche-fiche";
+
+  const boule = document.createElement("span");
+  boule.className = "boule";
+  boule.style.backgroundColor = branche.couleur;
+
+  const texteSorte = document.createElement("span");
+  texteSorte.textContent = sorte;
+
+  const nom = document.createElement("strong");
+  nom.textContent = action.nom;
+
+  ligne.appendChild(boule);
+  ligne.appendChild(texteSorte);
+  ligne.appendChild(nom);
+  bloc.appendChild(ligne);
+
+  // La description (ou « Description à venir. »)
+  const description = document.createElement("span");
+  description.className = "detail-valeur";
+  description.textContent = action.description || "Description à venir.";
+  bloc.appendChild(description);
+
+  // La condition d'activation, seulement si l'action en a une (les rapides)
+  if (action.activation !== undefined) {
+    const activation = document.createElement("span");
+    activation.className = "detail-valeur";
+    activation.textContent =
+      "Activation : " + (action.activation || "à venir.");
+    bloc.appendChild(activation);
+  }
+
+  return bloc;
+}
+
+// Affiche les actions des branches les plus hautes dans l'élément donné
+// endroit : l'élément de la page à remplir (ex. la ligne des actions de la fiche)
+async function afficherActions(endroit) {
+  // 1. Le total de l'ADN (sans ADN, pas d'actions)
+  const adnTotal = await calculerAdnTotal();
+  if (adnTotal === null) {
+    return;
+  }
+
+  // 2. Les branches, avec leurs actions
+  const reponse = await fetch("data/adn.json");
+  const branches = await reponse.json();
+
+  // 3. On cherche le plus haut total
+  let plusHaut = 0;
+  for (const branche of branches) {
+    if (adnTotal[branche.id] > plusHaut) {
+      plusHaut = adnTotal[branche.id];
+    }
+  }
+
+  // 4. On efface « À calculer »
+  endroit.textContent = "";
+
+  // 5. Chaque branche qui a ce plus haut total donne ses deux actions
+  for (const branche of branches) {
+    if (adnTotal[branche.id] === plusHaut) {
+      endroit.appendChild(
+        fabriquerAction("Action mineure", branche.actionMineure, branche),
+      );
+      endroit.appendChild(
+        fabriquerAction("Action rapide", branche.actionRapide, branche),
+      );
+    }
   }
 }

@@ -1,14 +1,5 @@
 [
   {
-    "id": "initiative",
-    "nom": "Initiative",
-    "description": "ADN Vitesse + mod. Vitesse. Ordre des tours : du plus haut au plus bas.",
-    "calcul": [
-      { "source": "adn", "branche": "vitesse" },
-      { "source": "mod", "branche": "vitesse" }
-    ]
-  },
-  {
     "id": "armure",
     "nom": "Armure",
     "description": "ADN Robustesse + mod. Robustesse.",
@@ -48,12 +39,6 @@
     ]
   },
   {
-    "id": "dmg",
-    "nom": "Dommages de force",
-    "description": "Mod. Force × 2.",
-    "calcul": [{ "source": "mod", "branche": "force", "fois": 2 }]
-  },
-  {
     "id": "jdc",
     "nom": "Jeton de connaissance",
     "description": "Questions au DM par tour. jeton pour toute la phase de combat",
@@ -69,6 +54,21 @@
     ]
   },
   {
+    "id": "acro",
+    "nom": "Acrobatie",
+    "description": "Acrobatie de la taille + mod. Dextérité.",
+    "calcul": [
+      { "source": "taille", "etiquette": "accrobatie" },
+      { "source": "mod", "branche": "dexterite" }
+    ]
+  },
+  {
+    "id": "dmg",
+    "nom": "Dommages de force",
+    "description": "Mod. Force × 2.",
+    "calcul": [{ "source": "mod", "branche": "force", "fois": 2 }]
+  },
+  {
     "id": "esquive",
     "nom": "Esquive",
     "description": "Cases de déplacement pour esquiver. 1 de base ; plus avec certaines identités, armes ou accessoires.",
@@ -81,12 +81,12 @@
     "calcul": [{ "source": "taille", "etiquette": "etendu" }]
   },
   {
-    "id": "acro",
-    "nom": "Acrobatie",
-    "description": "Acrobatie de la taille + mod. Dextérité.",
+    "id": "initiative",
+    "nom": "Initiative",
+    "description": "ADN Vitesse + mod. Vitesse. Ordre des tours : du plus haut au plus bas.",
     "calcul": [
-      { "source": "taille", "etiquette": "accrobatie" },
-      { "source": "mod", "branche": "dexterite" }
+      { "source": "adn", "branche": "vitesse" },
+      { "source": "mod", "branche": "vitesse" }
     ]
   }
 ]
