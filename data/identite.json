@@ -11,6 +11,39 @@
     "charges": null
   },
   {
+    "id": "acidu",
+    "nom": "Acidu",
+    "type": "combat",
+    "description": "Augmente les chances de coup critique de 1 (Un coup critique devient 19 ou 20 sur un jet de dé) lors des phases de combat.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": null
+  },
+  {
+    "id": "sentinel",
+    "nom": "Sentinel",
+    "type": "combat",
+    "description": "Le personnage reçoit deux charges de l'update Camouflage qu'il peut activer en action rapide par phase de combat.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": null
+  },
+  {
+    "id": "suspension",
+    "nom": "Suspension",
+    "type": "combat",
+    "description": "Le personnage peut maintenant utiliser la réponse défensive: Esquive en hauteur (modificateur de Dextérité). Il ne peut qu'esquiver en hauteur une fois par tour de combat. Lorsque le personnage utilise Suspension, il est affecté par l'update: Chute Libre jusqu'au début du prochain tour de combat.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": null
+  },
+  {
     "id": "test-combat-b",
     "nom": "Test combat B",
     "type": "combat",
@@ -53,5 +86,49 @@
     "bonusValeurs": {},
     "bonusDegats": {},
     "charges": { "nombre": 3, "par": "cycle" }
+  },
+  {
+    "id": "chimere-mecanique",
+    "nom": "Chimere Mecanique",
+    "type": "scenario",
+    "description": "Le Pseumalion peut échanger l'une de ces identités uniques de son type de Pseumalion par une autre identité unique d'un autre type de Pseumalion. Chimère Mécanique ne peut qu'être applicable à sa sélection dans la liste d'identité scénaristique.",
+    "reserveeA": ["pseumalion"],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": {}
+  },
+  {
+    "id": "grimpeur",
+    "nom": "Grimpeur",
+    "type": "scenario",
+    "description": "Le Pseumalion Primate peut aisément grimper toute surface à l'aide de ces poings rigides. Il n'a pas besoin de brasser de jet d'interaction.",
+    "reserveeA": ["pseumalion"],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": {}
+  },
+  {
+    "id": "marathonien",
+    "nom": "Marathonien",
+    "type": "scenario",
+    "description": "Le personnage fait preuve d'une vitesse incroyable lors de séquence de course. Il diminue l'optique des jets d'interactions et divergences relatif à la poursuite, la course et la fuite de 1.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": {}
+  },
+  {
+    "id": "usine",
+    "nom": "Usine",
+    "type": "scenario",
+    "description": "Le personnage augmente sa régénération et la réparation de son armure radicalement à l'aide de la nanotechnologie. Son corps devient littéralement une usine de réparation et de soin. Répare et soigne le personnage à chaque heure de 10 Armure + Modificateur de Robustesse et 10 Vitalité + Modificateur de Vitalité en phase scénaristique.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": {}
   }
 ]

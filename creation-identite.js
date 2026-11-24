@@ -13,12 +13,6 @@ const rechercheScenario = document.getElementById("recherche-scenario");
 let maxCombat = 0;
 let maxScenario = 0;
 
-// Les mots à afficher pour les charges (ex. "phase" → « par phase de combat »)
-const nomsPar = {
-  phase: "par phase de combat",
-  cycle: "par cycle d'éveil",
-};
-
 // ----------------------------------- Combien d'identités ---------------------------------
 
 // Compte les paliers atteints (ex. paliers [1, 5, 10…] et niveau 7 → 2)

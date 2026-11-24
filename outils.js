@@ -619,3 +619,10 @@ async function afficherActions(endroit) {
     }
   }
 }
+// Les mots à afficher pour les charges (ex. "phase" → « par phase de combat »)
+const nomsPar = {
+  phase: "par phase de combat",
+  cycle: "par cycle d'éveil",
+  tourActif: "par tour actif",
+  tourCombat: "par tour de combat",
+};
