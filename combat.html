@@ -29,7 +29,36 @@
 
       <!-- Le nom du personnage (rempli par JavaScript) -->
       <h1 id="combat-nom">Personnage</h1>
+      <!-- L'état du combat en cours -->
+      <section id="etat-combat" class="boite-resultats">
+        <h2>État du combat</h2>
 
+        <div class="ligne-points">
+          <span class="nom-branche">Armure</span>
+          <button id="armure-moins" type="button" class="bouton-points">
+            −
+          </button>
+          <strong id="etat-armure">–</strong>
+          <button id="armure-plus" type="button" class="bouton-points">
+            +
+          </button>
+        </div>
+
+        <div class="ligne-points">
+          <span class="nom-branche">Vitalité</span>
+          <button id="vitalite-moins" type="button" class="bouton-points">
+            −
+          </button>
+          <strong id="etat-vitalite">–</strong>
+          <button id="vitalite-plus" type="button" class="bouton-points">
+            +
+          </button>
+        </div>
+
+        <button id="bouton-nouvelle-phase" type="button">
+          Nouvelle phase de combat
+        </button>
+      </section>
       <!-- Les valeurs de combat -->
       <section id="fiche-combat" class="fiche">
         <div class="ligne-fiche">

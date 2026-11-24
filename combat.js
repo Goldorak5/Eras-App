@@ -8,8 +8,112 @@ const boutonMineures = document.getElementById("bouton-mineures");
 const listeMineures = document.getElementById("liste-mineures");
 const combatIdentites = document.getElementById("combat-identites");
 const combatProtocoles = document.getElementById("combat-protocoles");
+const etatCombat = document.getElementById("etat-combat");
+const etatArmure = document.getElementById("etat-armure");
+const etatVitalite = document.getElementById("etat-vitalite");
+const boutonNouvellePhase = document.getElementById("bouton-nouvelle-phase");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
+
+// ----------------------------------- L'état du combat ---------------------------------
+
+// L'état actuel (ex. { armure: 18, vitalite: 18 }), les maximums, et la clé du carnet
+let etat = null;
+let valeursMax = {};
+let cleEtat = "";
+
+// Écrit l'état dans le carnet de ce personnage
+function enregistrerEtat() {
+  localStorage.setItem(cleEtat, JSON.stringify(etat));
+}
+
+// Écrit « actuel / maximum » sur la page
+function afficherEtat() {
+  etatArmure.textContent = etat.armure + " / " + valeursMax.armure;
+  etatVitalite.textContent = etat.vitalite + " / " + valeursMax.vitalite;
+}
+
+// Le tout premier combat du personnage : tout au maximum, aucune update
+function etatDeDepart() {
+  etat = {
+    armure: valeursMax.armure,
+    vitalite: valeursMax.vitalite,
+    updates: [],
+  };
+  enregistrerEtat();
+  afficherEtat();
+}
+
+// Une nouvelle phase de combat : on retire les updates
+// (l'armure et la vitalité restent : on se soigne en phase scénaristique)
+function nouvellePhase() {
+  etat.updates = [];
+  enregistrerEtat();
+  afficherEtat();
+}
+
+// Ajoute ou enlève 1 point
+// cle : "armure" ou "vitalite"
+// changement : 1 pour ajouter, -1 pour enlever
+function changerEtat(cle, changement) {
+  const nouveau = etat[cle] + changement;
+
+  // Jamais plus haut que le maximum
+  if (nouveau > valeursMax[cle]) {
+    return;
+  }
+  // L'armure ne descend pas sous 0 (la vitalité, oui : inconscient ou mort)
+  if (cle === "armure" && nouveau < 0) {
+    return;
+  }
+
+  etat[cle] = nouveau;
+  enregistrerEtat();
+  afficherEtat();
+}
+
+// Au chargement : on reprend l'état enregistré, ou on commence une phase
+async function demarrerEtat() {
+  cleEtat = "combat-" + personnageAffiche.id;
+  valeursMax = await calculerValeurs();
+
+  const texteEtat = localStorage.getItem(cleEtat);
+  if (texteEtat === null) {
+    etatDeDepart();
+  } else {
+    etat = JSON.parse(texteEtat);
+    afficherEtat();
+  }
+}
+
+// Les 4 boutons − / +
+document.getElementById("armure-moins").addEventListener("click", function () {
+  changerEtat("armure", -1);
+});
+document.getElementById("armure-plus").addEventListener("click", function () {
+  changerEtat("armure", 1);
+});
+document
+  .getElementById("vitalite-moins")
+  .addEventListener("click", function () {
+    changerEtat("vitalite", -1);
+  });
+document.getElementById("vitalite-plus").addEventListener("click", function () {
+  changerEtat("vitalite", 1);
+});
+
+// Le bouton « Nouvelle phase de combat » (on demande d'abord)
+boutonNouvellePhase.addEventListener("click", function () {
+  const accepte = confirm(
+    "Commencer une nouvelle phase de combat ?\n\n" +
+      "Les updates seront retirées. L'armure et la vitalité ne changent pas.",
+  );
+  if (accepte === false) {
+    return;
+  }
+  nouvellePhase();
+});
+
 // ----------------------------------- Les protocoles ---------------------------------
 
 // Fabrique le bloc d'UNE compétence apprise et le rapporte
@@ -287,10 +391,12 @@ boutonMineures.addEventListener("click", function () {
 if (choisirPersonnageDeLAdresse() === false) {
   messageIntrouvable.textContent = "Personnage introuvable.";
   ficheCombat.hidden = true;
+  etatCombat.hidden = true;
 } else {
   remplirBascule();
   combatNom.textContent = personnageAffiche.nom;
-  afficherValeurs(combatValeurs, false);
+  demarrerEtat();
+  afficherValeurs(combatValeurs, false, ["armure", "vitalite"]);
   afficherActions(combatActions);
   chargerActionsMineures();
   afficherIdentitesCombat();

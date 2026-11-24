@@ -318,7 +318,7 @@ async function afficherProtocole() {
 // Appelle toutes les fonctions d'affichage, l'une après l'autre
 function afficherFiche() {
   afficherFaction();
-  afficherValeurs(ficheValeurs, true);
+  afficherValeurs(ficheValeurs, true, []);
   afficherChoix("race", "data/race.json", ficheRace);
   afficherOrigine();
   afficherNom();

@@ -42,6 +42,8 @@ boutonSupprimer.addEventListener("click", function () {
 
   // 3. On enregistre la nouvelle liste, puis on retourne à l'accueil
   localStorage.setItem("personnages", JSON.stringify(gardes));
+  // On efface aussi son combat en cours
+  localStorage.removeItem("combat-" + personnageAffiche.id);
   window.location.href = "accueil.html";
 });
 

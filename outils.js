@@ -484,7 +484,8 @@ async function trouverChoix(cle, fichier) {
 // Affiche toutes les valeurs calculées dans l'élément donné
 // endroit : l'élément de la page à remplir (ex. la ligne des valeurs de la fiche)
 // avecDescription : true pour montrer la description sous chaque valeur, false pour l'enlever
-async function afficherValeurs(endroit, avecDescription) {
+// idsCaches : la liste des valeurs à ne pas montrer (ex. ["armure", "vitalite"]), ou [] pour tout montrer
+async function afficherValeurs(endroit, avecDescription, idsCaches) {
   // 1. Le total de l'ADN (sans ADN, on ne peut rien calculer)
   const adnTotal = await calculerAdnTotal();
   if (adnTotal === null) {
@@ -504,6 +505,10 @@ async function afficherValeurs(endroit, avecDescription) {
 
   // 5. Un bloc par valeur : le nom et le résultat, puis la description
   for (const valeur of valeurs) {
+    // On saute les valeurs à cacher
+    if (idsCaches.includes(valeur.id)) {
+      continue;
+    }
     const resultat = calculerValeur(valeur, adnTotal, poids, taille);
 
     const bloc = document.createElement("div");
@@ -534,6 +539,27 @@ async function afficherValeurs(endroit, avecDescription) {
     }
     endroit.appendChild(bloc);
   }
+}
+
+// Rapporte le résultat de chaque valeur (ex. { armure: 23, vitalite: 18, ... }),
+// ou null si l'ADN n'est pas encore lancé
+async function calculerValeurs() {
+  const adnTotal = await calculerAdnTotal();
+  if (adnTotal === null) {
+    return null;
+  }
+
+  const poids = await trouverChoix("poids", "data/poids.json");
+  const taille = await trouverChoix("taille", "data/taille.json");
+  const reponse = await fetch("data/valeur.json");
+  const valeurs = await reponse.json();
+
+  // Un tiroir par valeur, rangé sous son id
+  const resultats = {};
+  for (const valeur of valeurs) {
+    resultats[valeur.id] = calculerValeur(valeur, adnTotal, poids, taille);
+  }
+  return resultats;
 }
 
 // ----------------------------------- Les actions de branche ---------------------------------
