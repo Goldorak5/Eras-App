@@ -1,5 +1,14 @@
 [
   {
+    "id": "initiative",
+    "nom": "Initiative",
+    "description": "ADN Vitesse + mod. Vitesse. Ordre des tours : du plus haut au plus bas.",
+    "calcul": [
+      { "source": "adn", "branche": "vitesse" },
+      { "source": "mod", "branche": "vitesse" }
+    ]
+  },
+  {
     "id": "armure",
     "nom": "Armure",
     "description": "ADN Robustesse + mod. Robustesse.",
@@ -47,7 +56,7 @@
   {
     "id": "jdc",
     "nom": "Jeton de connaissance",
-    "description": "Questions au DM par tour.",
+    "description": "Questions au DM par tour. jeton pour toute la phase de combat",
     "calcul": [{ "source": "mod", "branche": "logique" }]
   },
   {
@@ -58,6 +67,12 @@
       { "source": "poids", "etiquette": "pm" },
       { "source": "mod", "branche": "vitesse" }
     ]
+  },
+  {
+    "id": "esquive",
+    "nom": "Esquive",
+    "description": "Cases de déplacement pour esquiver. 1 de base ; plus avec certaines identités, armes ou accessoires.",
+    "calcul": [{ "source": "fixe", "nombre": 1 }]
   },
   {
     "id": "etendue",

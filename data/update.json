@@ -1,0 +1,346 @@
+[
+  {
+    "id": "avantage",
+    "nom": "Avantage",
+    "categorie": "benefique",
+    "description": "+2 aux 3 prochains jets.",
+    "fin": "Après 3 jets.",
+    "compteur": { "nombre": 3, "unite": "jets", "finDeTour": false }
+  },
+  {
+    "id": "reflection",
+    "nom": "Réflection",
+    "categorie": "benefique",
+    "description": "Renvoie 50 % des dégâts des 2 prochaines compétences reçues. Une réponse défensive doit d'abord être choisie ; si elle échoue, Réflection s'applique.",
+    "fin": "Après 2 compétences reçues.",
+    "compteur": {
+      "nombre": 2,
+      "unite": "compétences reçues",
+      "finDeTour": false
+    }
+  },
+  {
+    "id": "aiguisage-energetique",
+    "nom": "Aiguisage Énergétique",
+    "categorie": "benefique",
+    "description": "Il faut une arme tranchante ou une compétence de Dextérité. 25 % des dégâts normaux deviennent des dégâts voraces pour les 2 prochains jets offensifs (action majeure).",
+    "fin": "Après 2 jets offensifs.",
+    "compteur": { "nombre": 2, "unite": "jets offensifs", "finDeTour": false }
+  },
+  {
+    "id": "friction-energetique",
+    "nom": "Friction Énergétique",
+    "categorie": "benefique",
+    "description": "+1 à l'esquive quand la moitié des PM est utilisée, +1 de plus quand tous les PM sont utilisés. Permet d'esquiver sans PM restants ou en Chute Libre.",
+    "fin": "À la fin du prochain tour actif du porteur.",
+    "compteur": { "nombre": 1, "unite": "tour actif", "finDeTour": true }
+  },
+  {
+    "id": "ciblage-automatique",
+    "nom": "Ciblage Automatique",
+    "categorie": "benefique",
+    "description": "Transforme une compétence Singulière en Multi-cibles (3).",
+    "fin": "Après 2 utilisations.",
+    "compteur": { "nombre": 2, "unite": "utilisations", "finDeTour": false }
+  },
+  {
+    "id": "perforation",
+    "nom": "Perforation",
+    "categorie": "benefique",
+    "description": "Les 3 prochains projectiles traversent les cibles (compétences Singulière ou Multi-cibles de Précision) et continuent du mod. Précision. Les cibles touchées peuvent répondre défensivement.",
+    "fin": "Après 3 projectiles.",
+    "compteur": { "nombre": 3, "unite": "projectiles", "finDeTour": false }
+  },
+  {
+    "id": "stimulation-intellectuelle",
+    "nom": "Stimulation Intellectuelle",
+    "categorie": "benefique",
+    "description": "Regagne 1 jeton de connaissance à chaque tour actif.",
+    "fin": "À la fin du tour de combat.",
+    "compteur": null
+  },
+  {
+    "id": "stimulation-physique",
+    "nom": "Stimulation Physique",
+    "categorie": "benefique",
+    "description": "+3 aux jets au corps à corps.",
+    "fin": "Après 2 instances.",
+    "compteur": { "nombre": 2, "unite": "instances", "finDeTour": false }
+  },
+  {
+    "id": "nano-regeneration",
+    "nom": "Nano-Régénération",
+    "categorie": "benefique",
+    "description": "Régénère 2 de vitalité à chaque tour actif.",
+    "fin": "Après 10 tours actifs.",
+    "compteur": { "nombre": 10, "unite": "tours actifs", "finDeTour": true }
+  },
+  {
+    "id": "protection-magnetique",
+    "nom": "Protection Magnétique",
+    "categorie": "benefique",
+    "description": "+3 en Résistance pour les 2 prochaines compétences reçues.",
+    "fin": "Après 2 compétences reçues.",
+    "compteur": {
+      "nombre": 2,
+      "unite": "compétences reçues",
+      "finDeTour": false
+    }
+  },
+  {
+    "id": "camouflage",
+    "nom": "Camouflage",
+    "categorie": "benefique",
+    "description": "Ne peut pas être ciblé par une compétence Singulière ou Multi-cibles, ni être la seule cible d'une compétence de zone ou Multi-zones.",
+    "fin": "À la fin du prochain tour actif du porteur.",
+    "compteur": { "nombre": 1, "unite": "tour actif", "finDeTour": true }
+  },
+  {
+    "id": "deconcertation",
+    "nom": "Déconcertation",
+    "categorie": "incapacitant",
+    "description": "Les 6 prochains jets ont besoin d'un second succès pour réussir.",
+    "fin": "Après 6 jets.",
+    "compteur": { "nombre": 6, "unite": "jets", "finDeTour": false }
+  },
+  {
+    "id": "breakdown",
+    "nom": "Breakdown",
+    "categorie": "incapacitant",
+    "description": "−3 à deux modificateurs, choisis par la cible qui a causé Breakdown.",
+    "fin": "Après 2 jets.",
+    "compteur": { "nombre": 2, "unite": "jets", "finDeTour": false }
+  },
+  {
+    "id": "cyber-infiltration",
+    "nom": "Cyber Infiltration",
+    "categorie": "incapacitant",
+    "description": "−3 aux jets défensifs contre les dégâts cybernétiques, puis +25 % à ces dégâts. Bloquer coûte 2 points de Durabilité au lieu d'un.",
+    "fin": "À la fin du prochain tour actif du porteur.",
+    "compteur": { "nombre": 1, "unite": "tour actif", "finDeTour": true }
+  },
+  {
+    "id": "debalancement-energetique",
+    "nom": "Débalancement Énergétique",
+    "categorie": "incapacitant",
+    "description": "Les 3 prochaines compétences activées ont 3 tours de surchauffe de plus. Les ultimes sont exclues.",
+    "fin": "Après 3 compétences.",
+    "compteur": { "nombre": 3, "unite": "compétences", "finDeTour": false }
+  },
+  {
+    "id": "crainte",
+    "nom": "Crainte",
+    "categorie": "incapacitant",
+    "description": "−2 à tous les jets contre la cible ennemie qui a causé Crainte. Si la même cible la réapplique avant la fin du tour de combat, Crainte devient Peur.",
+    "fin": "À la fin de son prochain tour actif.",
+    "compteur": { "nombre": 1, "unite": "tour actif", "finDeTour": true }
+  },
+  {
+    "id": "peur",
+    "nom": "Peur",
+    "categorie": "incapacitant",
+    "description": "−5 à tous les jets contre la cible ennemie qui l'a causée (Crainte réappliquée).",
+    "fin": "À la fin du prochain tour de combat.",
+    "compteur": null
+  },
+  {
+    "id": "encephalite",
+    "nom": "Encéphalite",
+    "categorie": "incapacitant",
+    "description": "−3 aux jets défensifs contre les dégâts psychologiques, puis +25 % à ces dégâts. Coûte 2 jetons de connaissance au lieu d'un.",
+    "fin": "Après une autre instance de dégât psychologique.",
+    "compteur": {
+      "nombre": 1,
+      "unite": "instance de dégât psychologique",
+      "finDeTour": false
+    }
+  },
+  {
+    "id": "ralentissement",
+    "nom": "Ralentissement",
+    "categorie": "incapacitant",
+    "description": "La cible ennemie qui l'a causé reçoit l'action rapide Ralentissement, qui annule une action rapide du porteur.",
+    "fin": "Quand son action rapide est perdue.",
+    "compteur": null
+  },
+  {
+    "id": "anemie",
+    "nom": "Anémie",
+    "categorie": "incapacitant",
+    "description": "−3 aux jets défensifs contre les dégâts voraces, puis +25 % à ces dégâts. Le mod. Vitalité diminue les dégâts reçus.",
+    "fin": "Après 1 tour actif du porteur.",
+    "compteur": { "nombre": 1, "unite": "tour actif", "finDeTour": true }
+  },
+  {
+    "id": "pare-feu",
+    "nom": "Pare-Feu",
+    "categorie": "incapacitant",
+    "description": "Empêche de recevoir de la réparation ou du soin.",
+    "fin": "Quand l'armure est détruite ou que le porteur tombe inconscient.",
+    "compteur": null
+  },
+  {
+    "id": "connection",
+    "nom": "Connection",
+    "categorie": "incapacitant",
+    "description": "Relie le porteur à une cible alliée de son choix. Les dégâts reçus par ces deux cibles sont divisés entre elles.",
+    "fin": "Quand l'une des deux cibles n'a plus d'armure ou n'est plus consciente.",
+    "compteur": null
+  },
+  {
+    "id": "desespoir",
+    "nom": "Désespoir",
+    "categorie": "malicieux",
+    "description": "2 dégâts psychologiques chaque fois qu'un jeton de connaissance est utilisé par l'escouade ennemie ou alliée.",
+    "fin": "À la fin du tour de combat.",
+    "compteur": null
+  },
+  {
+    "id": "choc-thermique",
+    "nom": "Choc Thermique",
+    "categorie": "malicieux",
+    "description": "10 dégâts environnementaux tous les 3 tours actifs.",
+    "fin": "À la fin du prochain tour du porteur.",
+    "compteur": null
+  },
+  {
+    "id": "corruption",
+    "nom": "Corruption",
+    "categorie": "malicieux",
+    "description": "Le porteur s'inflige 25 % des dégâts qu'il cause.",
+    "fin": "Après 2 compétences offensives activées.",
+    "compteur": {
+      "nombre": 2,
+      "unite": "compétences offensives",
+      "finDeTour": false
+    }
+  },
+  {
+    "id": "matiere-persistante",
+    "nom": "Matière Persistante",
+    "categorie": "malicieux",
+    "description": "Commence à 15 de dégât. +5 à chaque jet échoué, −5 à chaque jet réussi de 16 à 20. À 30, explose : dégât environnemental au porteur. À 0, le porteur est guéri. Au début de son tour actif, le porteur peut choisir de prendre le dégât actuel pour s'en débarrasser.",
+    "fin": "À 0 (guéri) ou à 30 (explosion).",
+    "compteur": { "nombre": 15, "unite": "de dégât", "finDeTour": false }
+  },
+  {
+    "id": "ennemi-public",
+    "nom": "Ennemi Public",
+    "categorie": "malicieux",
+    "description": "3 dégâts cybernétiques chaque fois que le porteur est ciblé par l'escouade ennemie.",
+    "fin": "Après 15 dégâts cybernétiques reçus, ou sans être ciblé pendant 2 tours actifs de l'escouade ennemie.",
+    "compteur": {
+      "nombre": 15,
+      "unite": "dégâts cybernétiques",
+      "finDeTour": false
+    }
+  },
+  {
+    "id": "plaie-ouverte",
+    "nom": "Plaie Ouverte",
+    "categorie": "malicieux",
+    "description": "5 dégâts voraces chaque fois que le porteur fait une action défensive.",
+    "fin": "Après 3 tours actifs.",
+    "compteur": { "nombre": 3, "unite": "tours actifs", "finDeTour": true }
+  },
+  {
+    "id": "empoisonnement",
+    "nom": "Empoisonnement",
+    "categorie": "malicieux",
+    "description": "Le porteur reçoit seulement 25 % des soins, et sa régénération devient des dégâts voraces.",
+    "fin": "Après 3 instances différentes de soins.",
+    "compteur": {
+      "nombre": 3,
+      "unite": "instances de soins",
+      "finDeTour": false
+    }
+  },
+  {
+    "id": "corrosion",
+    "nom": "Corrosion",
+    "categorie": "malicieux",
+    "description": "Le porteur reçoit seulement 25 % des réparations, et quand sa Résistance s'active, elle augmente les dégâts au lieu de les diminuer.",
+    "fin": "Après 3 instances de réparation ou 3 instances d'attaque.",
+    "compteur": { "nombre": 3, "unite": "instances", "finDeTour": false }
+  },
+  {
+    "id": "haute-pression",
+    "nom": "Haute Pression",
+    "categorie": "malicieux",
+    "description": "3 dégâts environnementaux et −1 point de Durabilité à chaque tour actif. Le porteur peut s'infliger 20 dégâts environnementaux pour retirer l'update.",
+    "fin": "Quand le porteur n'a plus de Durabilité, ou à sa discrétion (20 dégâts).",
+    "compteur": null
+  },
+  {
+    "id": "surtension",
+    "nom": "Surtension",
+    "categorie": "malicieux",
+    "description": "Tous les 2 tours actifs, une explosion d'un rayon de 1 autour du porteur cause 3 dégâts environnementaux. Le porteur reçoit 3 dégâts environnementaux par cible touchée.",
+    "fin": "Quand plus aucune compétence du porteur n'est en surchauffe.",
+    "compteur": null
+  },
+  {
+    "id": "destabilisation",
+    "nom": "Déstabilisation",
+    "categorie": "mobilite",
+    "description": "Ne peut pas utiliser ses cases d'acrobatie.",
+    "fin": "À la fin de son prochain tour actif.",
+    "compteur": { "nombre": 1, "unite": "tour actif", "finDeTour": true }
+  },
+  {
+    "id": "trebuchement",
+    "nom": "Trébuchement",
+    "categorie": "mobilite",
+    "description": "Au sol : il faut une action mineure pour se relever avant de refaire des actions mineures et majeures. Les réponses défensives restent possibles.",
+    "fin": "En se relevant (1 action mineure).",
+    "compteur": null
+  },
+  {
+    "id": "enchevetrement",
+    "nom": "Enchevêtrement",
+    "categorie": "mobilite",
+    "description": "Perd tous ses PM restants, et ceux de son prochain tour actif.",
+    "fin": "Après son prochain tour actif.",
+    "compteur": { "nombre": 1, "unite": "tour actif", "finDeTour": true }
+  },
+  {
+    "id": "embourbement",
+    "nom": "Embourbement",
+    "categorie": "mobilite",
+    "description": "Pour utiliser un PM, réussir un jet défensif de Vitesse contre l'opérateur de jeu (sans modificateur). Échec : le PM est perdu. Réussite : le personnage sort, perd 3 PM et perd l'update. Si c'est une zone, il faut en sortir complètement (sans perdre les 3 PM).",
+    "fin": "En réussissant le jet, ou en sortant de la zone.",
+    "compteur": null
+  },
+  {
+    "id": "levitation",
+    "nom": "Lévitation",
+    "categorie": "mobilite",
+    "description": "Les PM peuvent servir à se déplacer verticalement. Si l'update est perdue en plein vol, le porteur est en Chute Libre et atterrit au début de son prochain tour actif.",
+    "fin": "En touchant le sol, ou après 20 PM utilisés.",
+    "compteur": { "nombre": 20, "unite": "PM", "finDeTour": false }
+  },
+  {
+    "id": "revigoration",
+    "nom": "Revigoration",
+    "categorie": "mobilite",
+    "description": "Répare et soigne de 3 pour chaque PM utilisé.",
+    "fin": "À la fin de son prochain tour actif.",
+    "compteur": { "nombre": 1, "unite": "tour actif", "finDeTour": true }
+  },
+  {
+    "id": "chute-libre",
+    "nom": "Chute Libre",
+    "categorie": "mobilite",
+    "description": "Annule la réponse défensive Esquive. Si son étendue lui permet d'atteindre un point d'appui, il peut utiliser une acrobatie pour ne pas tomber.",
+    "fin": "Retombe au sol à la fin du tour de combat.",
+    "compteur": null
+  },
+  {
+    "id": "immerge",
+    "nom": "Immergé",
+    "categorie": "mobilite",
+    "description": "+1 de surchauffe à une compétence au choix pour chaque case immergée parcourue.",
+    "fin": null,
+    "compteur": null
+  }
+]

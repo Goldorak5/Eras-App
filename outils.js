@@ -233,6 +233,9 @@ function calculerValeur(valeur, adnTotal, poids, taille) {
     if (terme.source === "taille") {
       nombre = taille[terme.etiquette];
     }
+    if (terme.source === "fixe") {
+      nombre = terme.nombre;
+    }
 
     // 2. Il manque ce nombre (ex. l'acrobatie du Titanesque) : pas de résultat
     if (nombre === null || nombre === undefined) {
@@ -457,4 +460,125 @@ function remplirBascule() {
   const id = personnageAffiche.id;
   document.getElementById("lien-details").href = "personnage.html?id=" + id;
   document.getElementById("lien-combat").href = "combat.html?id=" + id;
+}
+
+// ----------------------------------- Les valeurs calculées ---------------------------------
+
+// Rapporte l'élément choisi dans un fichier (ex. la catégorie de poids),
+// ou un sac vide s'il n'y a pas encore de choix
+// cle : la clé du carnet (ex. "poids")
+// fichier : le fichier JSON où chercher (ex. "data/poids.json")
+async function trouverChoix(cle, fichier) {
+  const idChoisi = lireDonnee(cle);
+  const reponse = await fetch(fichier);
+  const liste = await reponse.json();
+
+  for (const element of liste) {
+    if (element.id === idChoisi) {
+      return element;
+    }
+  }
+  return {};
+}
+
+async function afficherValeurs() {
+  // 1. Le total de l'ADN (sans ADN, on ne peut rien calculer)
+  const adnTotal = await calculerAdnTotal();
+  if (adnTotal === null) {
+    return;
+  }
+
+  // 2. La catégorie de poids et la taille choisies
+  const poids = await trouverChoix("poids", "data/poids.json");
+  const taille = await trouverChoix("taille", "data/taille.json");
+
+  // 3. Les recettes des valeurs
+  const reponse = await fetch("data/valeur.json");
+  const valeurs = await reponse.json();
+
+  // 4. On efface « À calculer »
+  ficheValeurs.textContent = "";
+
+  // 5. Un bloc par valeur : le nom et le résultat, puis la description
+  for (const valeur of valeurs) {
+    const resultat = calculerValeur(valeur, adnTotal, poids, taille);
+
+    const bloc = document.createElement("div");
+    bloc.className = "branche-bloc";
+
+    const ligne = document.createElement("div");
+    ligne.className = "branche-fiche";
+
+    const nomValeur = document.createElement("span");
+    nomValeur.textContent = valeur.nom;
+
+    const chiffre = document.createElement("strong");
+    if (resultat === null) {
+      chiffre.textContent = "Aucune";
+    } else {
+      chiffre.textContent = resultat;
+    }
+
+    const description = document.createElement("span");
+    description.className = "detail-valeur";
+    description.textContent = valeur.description;
+
+    ligne.appendChild(nomValeur);
+    ligne.appendChild(chiffre);
+    bloc.appendChild(ligne);
+    bloc.appendChild(description);
+    ficheValeurs.appendChild(bloc);
+  }
+}
+
+// Affiche toutes les valeurs calculées dans l'élément donné
+// endroit : l'élément de la page à remplir (ex. la ligne des valeurs de la fiche)
+async function afficherValeurs(endroit) {
+  // 1. Le total de l'ADN (sans ADN, on ne peut rien calculer)
+  const adnTotal = await calculerAdnTotal();
+  if (adnTotal === null) {
+    return;
+  }
+
+  // 2. La catégorie de poids et la taille choisies
+  const poids = await trouverChoix("poids", "data/poids.json");
+  const taille = await trouverChoix("taille", "data/taille.json");
+
+  // 3. Les recettes des valeurs
+  const reponse = await fetch("data/valeur.json");
+  const valeurs = await reponse.json();
+
+  // 4. On efface « À calculer »
+  endroit.textContent = "";
+
+  // 5. Un bloc par valeur : le nom et le résultat, puis la description
+  for (const valeur of valeurs) {
+    const resultat = calculerValeur(valeur, adnTotal, poids, taille);
+
+    const bloc = document.createElement("div");
+    bloc.className = "branche-bloc";
+
+    const ligne = document.createElement("div");
+    ligne.className = "branche-fiche";
+
+    const nomValeur = document.createElement("span");
+    nomValeur.textContent = valeur.nom;
+
+    const chiffre = document.createElement("strong");
+    if (resultat === null) {
+      chiffre.textContent = "Aucune";
+    } else {
+      chiffre.textContent = resultat;
+    }
+
+    const description = document.createElement("span");
+    description.className = "detail-valeur";
+    description.textContent = valeur.description;
+
+    ligne.appendChild(nomValeur);
+    ligne.appendChild(chiffre);
+    bloc.appendChild(ligne);
+    bloc.appendChild(description);
+    endroit.appendChild(bloc);
+  }
 }

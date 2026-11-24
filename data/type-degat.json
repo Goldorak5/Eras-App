@@ -1,0 +1,52 @@
+[
+  {
+    "id": "normal",
+    "nom": "Normal",
+    "description": "Aucune règle particulière. Toutes les réponses défensives sont permises, sauf si la compétence dit autrement.",
+    "resistance": true,
+    "directVitalite": false,
+    "reponsesInterdites": [],
+    "bonusContreEntite": {},
+    "reductionParDura": null
+  },
+  {
+    "id": "cybernetique",
+    "nom": "Cybernétique",
+    "description": "S'applique pendant plusieurs tours actifs. Ne peut pas être bloqué ni résisté. +20 % contre les entités robotiques.",
+    "resistance": false,
+    "directVitalite": false,
+    "reponsesInterdites": ["bloque"],
+    "bonusContreEntite": { "robotique": 20 },
+    "reductionParDura": null
+  },
+  {
+    "id": "environnemental",
+    "nom": "Environnemental",
+    "description": "Causé par l'environnement (collision et chute comprises). Chaque point de Durabilité consommé diminue le dégât de 20 %.",
+    "resistance": true,
+    "directVitalite": false,
+    "reponsesInterdites": [],
+    "bonusContreEntite": {},
+    "reductionParDura": 20
+  },
+  {
+    "id": "psychologique",
+    "nom": "Psychologique",
+    "description": "Ne peut pas être répondu par la Lutte. +20 % contre les entités organiques.",
+    "resistance": true,
+    "directVitalite": false,
+    "reponsesInterdites": ["lutte"],
+    "bonusContreEntite": { "organique": 20 },
+    "reductionParDura": null
+  },
+  {
+    "id": "vorace",
+    "nom": "Vorace",
+    "description": "Va directement dans la Vitalité. Ne peut pas être répondu par la Contre-attaque.",
+    "resistance": false,
+    "directVitalite": true,
+    "reponsesInterdites": ["contre-attaque"],
+    "bonusContreEntite": {},
+    "reductionParDura": null
+  }
+]
