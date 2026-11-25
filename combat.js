@@ -22,6 +22,15 @@ const degatDura = document.getElementById("degat-dura");
 const resultatDegat = document.getElementById("resultat-degat");
 const boiteJournal = document.getElementById("boite-journal");
 const journalListe = document.getElementById("journal-liste");
+const boiteRegagner = document.getElementById("boite-regagner");
+const regagnerMontant = document.getElementById("regagner-montant");
+const messageRegagner = document.getElementById("message-regagner");
+const resultatRegagner = document.getElementById("resultat-regagner");
+const boutonReparer = document.getElementById("bouton-reparer");
+const boutonSoigner = document.getElementById("bouton-soigner");
+const boutonRegen = document.getElementById("bouton-regen");
+const boiteTour = document.getElementById("boite-tour");
+const boutonFinTour = document.getElementById("bouton-fin-tour");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -164,6 +173,7 @@ function enregistrerEtat() {
 function afficherEtat() {
   etatArmure.textContent = etat.armure + " / " + valeursMax.armure;
   etatVitalite.textContent = etat.vitalite + " / " + valeursMax.vitalite;
+  afficherSurchauffes();
 }
 
 // Le tout premier combat du personnage : tout au maximum, aucune update
@@ -172,6 +182,9 @@ function etatDeDepart() {
     armure: valeursMax.armure,
     vitalite: valeursMax.vitalite,
     updates: [],
+    surchauffes: {},
+    ultimes: [],
+    competenceDuTour: null,
   };
   enregistrerEtat();
   afficherEtat();
@@ -181,6 +194,9 @@ function etatDeDepart() {
 // (l'armure et la vitalité restent : on se soigne en phase scénaristique)
 function nouvellePhase(titre) {
   etat.updates = [];
+  etat.surchauffes = {};
+  etat.ultimes = [];
+  etat.competenceDuTour = null;
   journal.push({ titre: titre, debut: Date.now(), evenements: [] });
   enregistrerEtat();
   enregistrerJournal();
@@ -265,8 +281,20 @@ async function demarrerEtat() {
     etatDeDepart();
   } else {
     etat = JSON.parse(texteEtat);
+    // Un état enregistré avant U1 n'a pas encore ces étiquettes
+    if (etat.surchauffes === undefined) {
+      etat.surchauffes = {};
+    }
+    if (etat.ultimes === undefined) {
+      etat.ultimes = [];
+    }
+    if (etat.competenceDuTour === undefined) {
+      etat.competenceDuTour = null;
+    }
     afficherEtat();
   }
+  // Le bouton Régénération montre combien il redonne
+  boutonRegen.textContent = "Régénération (+" + valeursMax.regen + " vitalité)";
 }
 
 // Les 4 boutons − / +
@@ -460,7 +488,151 @@ function recevoirDegats() {
 }
 
 boutonRecevoir.addEventListener("click", recevoirDegats);
+
+// ----------------------------------- Regagner (réparation, soin, régénération) ---------------------------------
+
+// Ajoute un montant à l'armure ou à la vitalité, sans dépasser le maximum
+// cle : "armure" ou "vitalite"
+// montant : ce qu'on veut regagner
+// sorte : pour le journal ("reparation", "soin", "regeneration")
+// nom : le mot affiché (ex. "Soin")
+function appliquerGain(cle, montant, sorte, nom) {
+  const avant = etat[cle];
+  etat[cle] = Math.min(valeursMax[cle], avant + montant);
+  const gagne = etat[cle] - avant;
+
+  // La phrase (ex. « Soin 10 → Vitalité +6 (maximum atteint). »)
+  let texte = nom + " " + montant + " → " + nomsEtat[cle] + " +" + gagne;
+  if (gagne < montant) {
+    texte = texte + " (maximum atteint)";
+  }
+  texte = texte + ".";
+
+  // La vitalité repasse au-dessus de 0 : le personnage revient au jeu
+  if (cle === "vitalite" && avant <= 0 && etat.vitalite > 0) {
+    texte = texte + " Le personnage reprend conscience.";
+  }
+
+  ajouterAuJournal(sorte, gagne, texte);
+  enregistrerEtat();
+  afficherEtat();
+  resultatRegagner.textContent = texte;
+}
+
+// Lit le montant écrit dans le champ, puis l'ajoute
+function regagnerDuChamp(cle, sorte, nom) {
+  messageRegagner.textContent = "";
+  resultatRegagner.textContent = "";
+
+  const montant = Number(regagnerMontant.value);
+  if (
+    regagnerMontant.value === "" ||
+    Number.isInteger(montant) === false ||
+    montant < 0
+  ) {
+    messageRegagner.textContent = "Entrer un montant (nombre entier).";
+    return;
+  }
+
+  appliquerGain(cle, montant, sorte, nom);
+  regagnerMontant.value = "";
+}
+
+boutonReparer.addEventListener("click", function () {
+  regagnerDuChamp("armure", "reparation", "Réparation");
+});
+
+boutonSoigner.addEventListener("click", function () {
+  regagnerDuChamp("vitalite", "soin", "Soin");
+});
+
+// La Régénération n'a pas besoin du champ : on connaît le montant
+boutonRegen.addEventListener("click", function () {
+  messageRegagner.textContent = "";
+  appliquerGain("vitalite", valeursMax.regen, "regeneration", "Régénération");
+});
+
 // ----------------------------------- Les protocoles ---------------------------------
+// Met à jour chaque bouton « Utiliser » selon l'état
+function afficherSurchauffes() {
+  // L'état n'est peut-être pas encore chargé
+  if (etat === null) {
+    return;
+  }
+  for (const element of boutonsCompetences) {
+    const id = element.competence.id;
+    const tours = etat.surchauffes[id] || 0;
+    const duTour = etat.competenceDuTour;
+
+    // On enlève le contour ; on le remet seulement sur la compétence choisie
+    element.bouton.classList.remove("choisie");
+
+    if (element.competence.ultime === true && etat.ultimes.includes(id)) {
+      element.bouton.disabled = true;
+      element.bouton.textContent = "Déjà utilisée (cette phase)";
+    } else if (tours > 0) {
+      element.bouton.disabled = true;
+      element.bouton.textContent = "Surchauffe : " + tours + " tour(s)";
+    } else if (duTour !== null && duTour.id === id) {
+      // La compétence choisie ce tour : la toucher encore l'annule
+      element.bouton.disabled = false;
+      element.bouton.classList.add("choisie");
+      element.bouton.textContent = "Choisie ce tour (toucher pour annuler)";
+    } else {
+      element.bouton.disabled = false;
+      element.bouton.textContent = "Utiliser";
+    }
+  }
+}
+
+// Fin du tour : la surchauffe de la compétence choisie commence
+function terminerTour() {
+  const duTour = etat.competenceDuTour;
+  let texte = "Fin du tour.";
+
+  if (duTour !== null) {
+    if (duTour.ultime) {
+      etat.ultimes.push(duTour.id);
+    } else {
+      etat.surchauffes[duTour.id] = duTour.tours;
+    }
+    texte =
+      "Fin du tour : " + duTour.nom + " (NDC " + duTour.ndc + ") utilisée.";
+    etat.competenceDuTour = null;
+  }
+
+  ajouterAuJournal("finTour", 0, texte);
+  enregistrerEtat();
+  afficherSurchauffes();
+}
+
+boutonFinTour.addEventListener("click", terminerTour);
+
+// Tous les boutons « Utiliser » de la page, avec leur compétence
+let boutonsCompetences = [];
+
+// Le joueur choisit une compétence pour ce tour (ou annule son choix)
+// tours : sa surchauffe (de niveau.json) ; l'ultime n'en a pas
+function utiliserCompetence(competence, ndc, tours) {
+  const duTour = etat.competenceDuTour;
+
+  if (duTour !== null && duTour.id === competence.id) {
+    // Toucher la compétence déjà choisie : on annule
+    etat.competenceDuTour = null;
+  } else {
+    // Sinon : elle devient LA compétence du tour (elle remplace l'autre)
+    etat.competenceDuTour = {
+      id: competence.id,
+      nom: competence.nom,
+      ndc: ndc,
+      tours: tours,
+      ultime: competence.ultime === true,
+    };
+  }
+
+  enregistrerEtat();
+  afficherSurchauffes();
+}
 
 // Fabrique le bloc d'UNE compétence apprise et le rapporte
 // competence : la compétence dans protocole.json
@@ -529,6 +701,16 @@ function fabriquerCompetenceCombat(
       "Surchauffe : " + surchauffe[position] + " tour(s).";
   }
   bloc.appendChild(texteSurchauffe);
+
+  // Le bouton « Utiliser » (son texte est écrit par afficherSurchauffes)
+  const bouton = document.createElement("button");
+  bouton.type = "button";
+  bouton.className = "bouton-utiliser";
+  bouton.addEventListener("click", function () {
+    utiliserCompetence(competence, ndc, surchauffe[position]);
+  });
+  bloc.appendChild(bouton);
+  boutonsCompetences.push({ bouton: bouton, competence: competence });
 
   // Le schéma de portée
   let dessin = null;
@@ -635,6 +817,7 @@ async function afficherProtocolesCombat() {
       );
     }
   }
+  afficherSurchauffes();
 }
 
 // ----------------------------------- Les identités de combat ---------------------------------
@@ -735,6 +918,8 @@ if (choisirPersonnageDeLAdresse() === false) {
   etatCombat.hidden = true;
   boiteDegats.hidden = true;
   boiteJournal.hidden = true;
+  boiteRegagner.hidden = true;
+  boiteTour.hidden = true;
 } else {
   remplirBascule();
   combatNom.textContent = personnageAffiche.nom;

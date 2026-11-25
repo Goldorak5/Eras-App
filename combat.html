@@ -26,14 +26,19 @@
 
       <!-- Message si le personnage n'est pas trouvé -->
       <p id="message-introuvable" class="erreur"></p>
-
       <!-- Le nom du personnage (rempli par JavaScript) -->
       <h1 id="combat-nom">Personnage</h1>
+
       <!-- Deux colonnes sur grand écran, une seule sur cellulaire -->
       <div class="deux-colonnes">
         <!-- Colonne de gauche : ce qu'on touche pendant le combat -->
         <div class="colonne">
-          <!-- L'état du combat en cours -->
+          <!-- Mon tour : terminer le tour (plus tard : début du tour) -->
+          <section id="boite-tour" class="boite-resultats">
+            <h2>Mon tour</h2>
+            <button id="bouton-fin-tour" type="button">Terminer le tour</button>
+          </section>
+          <!--------------------------- L'état du combat en cours ----------------->
           <section id="etat-combat" class="boite-resultats">
             <h2>État du combat</h2>
 
@@ -63,6 +68,7 @@
               Nouvelle phase de combat
             </button>
           </section>
+
           <!-- Recevoir des dégâts annoncés par le DM -->
           <section id="boite-degats" class="boite-resultats">
             <h2>Recevoir des dégâts</h2>
@@ -88,15 +94,36 @@
             <p id="resultat-degat" class="detail-valeur"></p>
             <button id="bouton-recevoir" type="button">Recevoir</button>
           </section>
+
+          <!-- Regagner de l'armure (réparation) ou de la vitalité (soin) -->
+          <section id="boite-regagner" class="boite-resultats">
+            <h2>Regagner</h2>
+
+            <label for="regagner-montant">Montant</label>
+            <input
+              id="regagner-montant"
+              type="number"
+              min="0"
+              placeholder="Ex. 5"
+            />
+            <p id="message-regagner" class="erreur"></p>
+            <p id="resultat-regagner" class="detail-valeur"></p>
+
+            <button id="bouton-reparer" type="button">
+              Réparation (armure)
+            </button>
+            <button id="bouton-soigner" type="button">Soin (vitalité)</button>
+            <button id="bouton-regen" type="button">Régénération</button>
+          </section>
         </div>
-        <!-- Colonne de droite : la fiche -->
+
+        <!------------------------- Colonne de droite : la fiche ------------------------------->
         <div class="colonne">
           <!-- Le journal : tout ce qui arrive pendant le combat -->
           <section id="boite-journal" class="boite-resultats">
             <h2>Journal du combat</h2>
             <div id="journal-liste"></div>
           </section>
-          <!-- Les valeurs de combat -->
           <!-- La fiche de combat : chaque ligne se replie -->
           <section id="fiche-combat" class="fiche">
             <div class="ligne-fiche">

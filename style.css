@@ -619,3 +619,12 @@ details[open] > summary {
     max-width: none;
   }
 }
+/* ----- Un bouton bloqué (ex. compétence en surchauffe) ----- */
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+compétence choisie ce tour : contour vert */
+.bouton-utiliser.choisie {
+  outline: 3px solid #29f745;
+}
