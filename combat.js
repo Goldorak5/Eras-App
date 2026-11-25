@@ -32,6 +32,14 @@ const boiteTour = document.getElementById("boite-tour");
 const boutonTour = document.getElementById("bouton-tour");
 const listeCasesTour = document.getElementById("cases-tour");
 const boutonContre = document.getElementById("bouton-contre");
+const boiteLancer = document.getElementById("boite-lancer");
+const lancerTitre = document.getElementById("lancer-titre");
+const lancerDes = document.getElementById("lancer-des");
+const lancerBonus = document.getElementById("lancer-bonus");
+const lancerTotal = document.getElementById("lancer-total");
+const messageLancer = document.getElementById("message-lancer");
+const resultatLancer = document.getElementById("resultat-lancer");
+const boutonInfliger = document.getElementById("bouton-infliger");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -202,9 +210,12 @@ function nouvellePhase(titre) {
   etat.surchauffes = {};
   etat.contreAttaque = false;
   etat.ultimes = [];
+  etat.tourEnCours = false;
+  etat.casesTour = {};
   etat.competenceDuTour = null;
   journal.push({ titre: titre, debut: Date.now(), evenements: [] });
   enregistrerEtat();
+  choisirALancer(null, 0);
   enregistrerJournal();
   afficherEtat();
   afficherJournal();
@@ -654,9 +665,109 @@ function commencerTour() {
   // 4. Le journal, puis on enregistre et on affiche tout
   texte = texte + ".";
   ajouterAuJournal("debutTour", gagne, texte);
+  choisirALancer(null, 0);
   enregistrerEtat();
   afficherEtat();
 }
+
+// ----------------------------------- Lancer les dégâts ---------------------------------
+
+// La compétence dont on lance les dégâts : { competence, ndc }, ou null
+let aLancer = null;
+
+// Choisit la compétence à lancer (null : on ferme la boîte)
+function choisirALancer(competence, ndc) {
+  if (competence === null) {
+    aLancer = null;
+  } else {
+    aLancer = { competence: competence, ndc: ndc };
+  }
+  lancerBonus.value = "";
+  lancerTotal.value = "";
+  messageLancer.textContent = "";
+  resultatLancer.textContent = "";
+  afficherLancer();
+}
+
+// Rapporte le type de dégât qui a cet id (dans type-degat.json)
+function trouverTypeParId(id) {
+  for (const type of typesDegat) {
+    if (type.id === id) {
+      return type;
+    }
+  }
+  return null;
+}
+
+// Montre les dés à lancer (avec les dés bonus), ou cache la boîte
+function afficherLancer() {
+  // Pas de compétence, ou une compétence sans dégâts : pas de boîte
+  if (
+    aLancer === null ||
+    aLancer.competence.typeDegat === null ||
+    aLancer.competence.typeDegat === undefined
+  ) {
+    boiteLancer.hidden = true;
+    return;
+  }
+  boiteLancer.hidden = false;
+
+  const competence = aLancer.competence;
+  const type = trouverTypeParId(competence.typeDegat);
+  lancerTitre.textContent = "Dégâts : " + competence.nom;
+
+  // Les dés au NDC, plus les dés bonus, regroupés par sorte
+  let texte = "Aucun dé : entrer le montant calculé.";
+  if (competence.des !== null) {
+    let des = calculerParNdc(competence.des, aLancer.ndc);
+    const bonus = lancerBonus.value.trim().toUpperCase();
+    if (bonus !== "") {
+      des = des + " + " + bonus;
+    }
+    texte = "À lancer : " + regrouperDes(des);
+  }
+
+  // Le DMG, seulement pour les types qui l'ajoutent
+  if (type.ajouteDmg) {
+    texte = texte + " (+ " + valeursMax.dmg + " DMG)";
+  }
+  lancerDes.textContent = texte + " · Type : " + type.nom;
+}
+
+// Les dés bonus changent : on réécrit la ligne « À lancer »
+lancerBonus.addEventListener("input", afficherLancer);
+
+// Le total lancé + le DMG = les dégâts infligés, notés au journal
+function infligerDegats() {
+  messageLancer.textContent = "";
+
+  const total = Number(lancerTotal.value);
+  if (
+    lancerTotal.value === "" ||
+    Number.isInteger(total) === false ||
+    total < 0
+  ) {
+    messageLancer.textContent = "Entrer le total des dés (nombre entier).";
+    return;
+  }
+
+  const competence = aLancer.competence;
+  const type = trouverTypeParId(competence.typeDegat);
+  let montant = total;
+  let texte = competence.nom + " : " + total;
+
+  if (type.ajouteDmg) {
+    montant = montant + valeursMax.dmg;
+    texte = texte + " + " + valeursMax.dmg + " (DMG)";
+  }
+  texte = texte + " = " + montant + " dégâts (" + type.nom + ").";
+
+  ajouterAuJournal("degatInflige", montant, texte);
+  resultatLancer.textContent = texte;
+  lancerTotal.value = "";
+}
+
+boutonInfliger.addEventListener("click", infligerDegats);
 
 // ----------------------------------- L'aide-mémoire du tour ---------------------------------
 
@@ -780,8 +891,15 @@ function utiliserCompetence(competence, ndc, tours) {
       ndc,
       "Contre-attaque : " + competence.nom + " (NDC " + ndc + ") utilisée.",
     );
+    // La boîte des dégâts suit le choix (annulé : on la ferme)
+    if (etat.competenceDuTour === null) {
+      choisirALancer(null, 0);
+    } else {
+      choisirALancer(competence, ndc);
+    }
     enregistrerEtat();
     afficherEtat();
+    choisirALancer(competence, ndc);
     return;
   }
 

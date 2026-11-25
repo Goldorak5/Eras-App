@@ -40,6 +40,28 @@
             <button id="bouton-tour" type="button">Début du tour</button>
             <button id="bouton-contre" type="button">Contre-attaque</button>
           </section>
+          <!-- Lancer les dégâts de la compétence choisie -->
+          <section id="boite-lancer" class="boite-resultats" hidden>
+            <h2 id="lancer-titre">Lancer les dégâts</h2>
+            <p id="lancer-des" class="detail-valeur"></p>
+
+            <label for="lancer-bonus">Dés bonus</label>
+            <input id="lancer-bonus" type="text" placeholder="Ex. 1D6" />
+
+            <label for="lancer-total">Total des dés lancés</label>
+            <input
+              id="lancer-total"
+              type="number"
+              min="0"
+              placeholder="Ex. 23"
+            />
+
+            <p id="message-lancer" class="erreur"></p>
+            <p id="resultat-lancer" class="detail-valeur"></p>
+            <button id="bouton-infliger" type="button">
+              Infliger les dégâts
+            </button>
+          </section>
           <!--------------------------- L'état du combat en cours ----------------->
           <section id="etat-combat" class="boite-resultats">
             <h2>État du combat</h2>
