@@ -3,7 +3,5 @@
   { "id": "mineure", "nom": "Action mineure", "obligatoire": true },
   { "id": "profession", "nom": "Action de profession", "obligatoire": false },
   { "id": "deplacement", "nom": "Déplacement", "obligatoire": false },
-  { "id": "jdc", "nom": "Jetons de connaissance", "obligatoire": false },
-  { "id": "dura", "nom": "Durabilite", "obligatoire": false },
-  { "id": "accro", "nom": "Accrobatie", "obligatoire": false }
+  { "id": "jdc", "nom": "Jetons de connaissance", "obligatoire": false }
 ]

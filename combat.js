@@ -29,6 +29,9 @@ const resultatRegagner = document.getElementById("resultat-regagner");
 const boutonReparer = document.getElementById("bouton-reparer");
 const boutonSoigner = document.getElementById("bouton-soigner");
 const boiteTour = document.getElementById("boite-tour");
+const boutonTour = document.getElementById("bouton-tour");
+const listeCasesTour = document.getElementById("cases-tour");
+const boutonContre = document.getElementById("bouton-contre");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -186,6 +189,7 @@ function etatDeDepart() {
     competenceDuTour: null,
     tourEnCours: false,
     casesTour: {},
+    contreAttaque: false,
   };
   enregistrerEtat();
   afficherEtat();
@@ -196,6 +200,7 @@ function etatDeDepart() {
 function nouvellePhase(titre) {
   etat.updates = [];
   etat.surchauffes = {};
+  etat.contreAttaque = false;
   etat.ultimes = [];
   etat.competenceDuTour = null;
   journal.push({ titre: titre, debut: Date.now(), evenements: [] });
@@ -297,6 +302,9 @@ async function demarrerEtat() {
     }
     if (etat.casesTour === undefined) {
       etat.casesTour = {};
+    }
+    if (etat.contreAttaque === undefined) {
+      etat.contreAttaque = false;
     }
     afficherEtat();
   }
@@ -572,6 +580,10 @@ function afficherSurchauffes() {
     } else if (tours > 0) {
       element.bouton.disabled = true;
       element.bouton.textContent = "Surchauffe : " + tours + " tour(s)";
+    } else if (etat.tourEnCours === false && etat.contreAttaque === false) {
+      // Hors de son tour : seulement en contre-attaque
+      element.bouton.disabled = true;
+      element.bouton.textContent = "Hors de mon tour";
     } else if (duTour !== null && duTour.id === id) {
       // La compétence choisie ce tour : la toucher encore l'annule
       element.bouton.disabled = false;
@@ -637,6 +649,7 @@ function commencerTour() {
   // 3. Un tour tout neuf : aucune case cochée
   etat.tourEnCours = true;
   etat.casesTour = {};
+  etat.contreAttaque = false;
 
   // 4. Le journal, puis on enregistre et on affiche tout
   texte = texte + ".";
@@ -696,6 +709,15 @@ function afficherTour() {
     // On coche seulement pendant son tour
     element.caseACocher.disabled = etat.tourEnCours === false;
   }
+  // La Contre-attaque : seulement hors de son tour
+  boutonContre.hidden = etat.tourEnCours;
+  boutonContre.classList.remove("choisie");
+  if (etat.contreAttaque) {
+    boutonContre.textContent = "Annuler la contre-attaque";
+    boutonContre.classList.add("choisie");
+  } else {
+    boutonContre.textContent = "Contre-attaque";
+  }
 }
 
 // Le bouton du tour : commencer, ou terminer (avec un avertissement)
@@ -732,12 +754,37 @@ function basculerTour() {
 
 boutonTour.addEventListener("click", basculerTour);
 
+// Contre-attaque : débloque les compétences (toucher encore pour annuler)
+boutonContre.addEventListener("click", function () {
+  etat.contreAttaque = !etat.contreAttaque;
+  enregistrerEtat();
+  afficherEtat();
+});
+
 // Tous les boutons « Utiliser » de la page, avec leur compétence
 let boutonsCompetences = [];
 
 // Le joueur choisit une compétence pour ce tour (ou annule son choix)
 // tours : sa surchauffe (de niveau.json) ; l'ultime n'en a pas
 function utiliserCompetence(competence, ndc, tours) {
+  // En contre-attaque : la compétence est utilisée tout de suite
+  if (etat.contreAttaque) {
+    if (competence.ultime === true) {
+      etat.ultimes.push(competence.id);
+    } else {
+      etat.surchauffes[competence.id] = tours;
+    }
+    etat.contreAttaque = false;
+    ajouterAuJournal(
+      "contreAttaque",
+      ndc,
+      "Contre-attaque : " + competence.nom + " (NDC " + ndc + ") utilisée.",
+    );
+    enregistrerEtat();
+    afficherEtat();
+    return;
+  }
+
   const duTour = etat.competenceDuTour;
 
   if (duTour !== null && duTour.id === competence.id) {

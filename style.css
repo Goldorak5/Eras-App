@@ -625,8 +625,8 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* La compétence choisie ce tour : contour vert */
-.bouton-utiliser.choisie {
+/* Le bouton choisi (compétence du tour, contre-attaque) : contour vert */
+button.choisie {
   outline: 3px solid #29f745;
 }
 /* ----- L'aide-mémoire du tour ----- */
