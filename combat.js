@@ -12,6 +12,12 @@ const etatCombat = document.getElementById("etat-combat");
 const etatArmure = document.getElementById("etat-armure");
 const etatVitalite = document.getElementById("etat-vitalite");
 const boutonNouvellePhase = document.getElementById("bouton-nouvelle-phase");
+const boiteDegats = document.getElementById("boite-degats");
+const degatMontant = document.getElementById("degat-montant");
+const degatType = document.getElementById("degat-type");
+const descriptionDegat = document.getElementById("description-degat");
+const messageDegat = document.getElementById("message-degat");
+const boutonRecevoir = document.getElementById("bouton-recevoir");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -114,6 +120,36 @@ boutonNouvellePhase.addEventListener("click", function () {
   nouvellePhase();
 });
 
+// ----------------------------------- Recevoir des dégâts ---------------------------------
+
+// Les 5 types de dégâts (remplis par chargerTypesDegat)
+let typesDegat = [];
+
+// Remplit la liste déroulante avec les types de type-degat.json
+async function chargerTypesDegat() {
+  const reponse = await fetch("data/type-degat.json");
+  typesDegat = await reponse.json();
+
+  for (const type of typesDegat) {
+    const choix = document.createElement("option");
+    choix.value = type.id;
+    choix.textContent = type.nom;
+    degatType.appendChild(choix);
+  }
+  afficherDescriptionDegat();
+}
+
+// Écrit la règle du type choisi sous la liste
+function afficherDescriptionDegat() {
+  for (const type of typesDegat) {
+    if (type.id === degatType.value) {
+      descriptionDegat.textContent = type.description;
+    }
+  }
+}
+
+// Quand le joueur change de type, on change la description
+degatType.addEventListener("change", afficherDescriptionDegat);
 // ----------------------------------- Les protocoles ---------------------------------
 
 // Fabrique le bloc d'UNE compétence apprise et le rapporte
@@ -158,7 +194,8 @@ function fabriquerCompetenceCombat(
   // L'effet
   const effet = document.createElement("span");
   effet.className = "detail-valeur";
-  effet.textContent = "Effet : " + calculerParNdc(competence.effet, ndc);
+  effet.textContent =
+    "Effet : " + regrouperDes(calculerParNdc(competence.effet, ndc));
   bloc.appendChild(effet);
 
   // Cible · Portée · Durée, sur une seule ligne

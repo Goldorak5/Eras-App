@@ -723,3 +723,25 @@ function calculerParNdc(texte, ndc) {
     },
   );
 }
+
+// Additionne les dés de même sorte qui se suivent avec « + »
+// ex. "2D8 + 2D6 + 1D8 + 1D6" → "3D8 + 3D6"
+// texte : le texte déjà calculé au NDC
+function regrouperDes(texte) {
+  return texte.replace(/\d+D\d+( \+ \d+D\d+)+/g, function (chaine) {
+    // 1. On compte les dés de chaque sorte (ex. { D8: 3, D6: 3 })
+    const totaux = {};
+    for (const de of chaine.split(" + ")) {
+      const morceaux = de.split("D");
+      const cle = "D" + morceaux[1];
+      totaux[cle] = (totaux[cle] || 0) + Number(morceaux[0]);
+    }
+
+    // 2. On réécrit chaque sorte une seule fois
+    const parties = [];
+    for (const cle in totaux) {
+      parties.push(totaux[cle] + cle);
+    }
+    return parties.join(" + ");
+  });
+}
