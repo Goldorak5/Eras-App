@@ -559,3 +559,33 @@ a.carte {
   padding-left: 12px;
   border-left: 3px solid #29f745;
 }
+
+/* ----- Le journal du combat ----- */
+summary {
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.ligne-journal {
+  display: flex;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #3a3441;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  color: #c9c3cf;
+}
+
+.ligne-journal strong {
+  flex-shrink: 0;
+  color: #29f745;
+}
+
+/* ----- Les tiroirs (details / summary) ----- */
+summary::marker {
+  color: #29f745;
+}
+
+details[open] > summary {
+  margin-bottom: 8px;
+}

@@ -78,38 +78,55 @@
         <p id="resultat-degat" class="detail-valeur"></p>
         <button id="bouton-recevoir" type="button">Recevoir</button>
       </section>
+      <!-- Le journal : tout ce qui arrive pendant le combat -->
+      <section id="boite-journal" class="boite-resultats">
+        <h2>Journal du combat</h2>
+        <div id="journal-liste"></div>
+      </section>
       <!-- Les valeurs de combat -->
+      <!-- La fiche de combat : chaque ligne se replie -->
       <section id="fiche-combat" class="fiche">
         <div class="ligne-fiche">
-          <span class="titre-ligne">Valeurs de combat</span>
-          <div id="combat-valeurs" class="adn-fiche">
-            <strong>Aucune</strong>
-          </div>
+          <details open>
+            <summary class="titre-ligne">Valeurs de combat</summary>
+            <div id="combat-valeurs" class="adn-fiche">
+              <strong>Aucune</strong>
+            </div>
+          </details>
         </div>
+
         <div class="ligne-fiche">
-          <span class="titre-ligne">Protocoles</span>
-          <div id="combat-protocoles" class="adn-fiche">
-            <strong>Aucun</strong>
-          </div>
+          <details open>
+            <summary class="titre-ligne">Protocoles</summary>
+            <div id="combat-protocoles" class="adn-fiche">
+              <strong>Aucun</strong>
+            </div>
+          </details>
         </div>
+
         <div class="ligne-fiche">
-          <span class="titre-ligne">Actions de branche</span>
-          <div id="combat-actions" class="adn-fiche">
-            <strong>Aucune</strong>
-          </div>
+          <details open>
+            <summary class="titre-ligne">Actions de branche</summary>
+            <div id="combat-actions" class="adn-fiche">
+              <strong>Aucune</strong>
+            </div>
+          </details>
         </div>
+
         <div class="ligne-fiche">
-          <span class="titre-ligne">Actions mineures générales</span>
-          <button id="bouton-mineures" type="button">
-            Montrer les actions mineures
-          </button>
-          <div id="liste-mineures" class="adn-fiche" hidden></div>
+          <details>
+            <summary class="titre-ligne">Actions mineures générales</summary>
+            <div id="liste-mineures" class="adn-fiche"></div>
+          </details>
         </div>
+
         <div class="ligne-fiche">
-          <span class="titre-ligne">Identités de combat</span>
-          <div id="combat-identites" class="adn-fiche">
-            <strong>Aucune</strong>
-          </div>
+          <details open>
+            <summary class="titre-ligne">Identités de combat</summary>
+            <div id="combat-identites" class="adn-fiche">
+              <strong>Aucune</strong>
+            </div>
+          </details>
         </div>
       </section>
     </main>

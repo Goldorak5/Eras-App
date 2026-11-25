@@ -4,7 +4,6 @@ const messageIntrouvable = document.getElementById("message-introuvable");
 const ficheCombat = document.getElementById("fiche-combat");
 const combatValeurs = document.getElementById("combat-valeurs");
 const combatActions = document.getElementById("combat-actions");
-const boutonMineures = document.getElementById("bouton-mineures");
 const listeMineures = document.getElementById("liste-mineures");
 const combatIdentites = document.getElementById("combat-identites");
 const combatProtocoles = document.getElementById("combat-protocoles");
@@ -21,8 +20,133 @@ const boutonRecevoir = document.getElementById("bouton-recevoir");
 const zoneDura = document.getElementById("zone-dura");
 const degatDura = document.getElementById("degat-dura");
 const resultatDegat = document.getElementById("resultat-degat");
+const boiteJournal = document.getElementById("boite-journal");
+const journalListe = document.getElementById("journal-liste");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
+
+// ----------------------------------- Le journal du combat ---------------------------------
+
+// Toutes les phases de combat du personnage, la plus récente à la fin
+// ex. [ { titre: "Combat 1", debut: 1764..., evenements: [ ... ] } ]
+let journal = [];
+
+// Écrit le journal dans le carnet de ce personnage
+function enregistrerJournal() {
+  localStorage.setItem(
+    "journal-" + personnageAffiche.id,
+    JSON.stringify(journal),
+  );
+}
+
+// Reprend le journal enregistré, ou en commence un avec une première phase
+function chargerJournal() {
+  const texteJournal = localStorage.getItem("journal-" + personnageAffiche.id);
+  if (texteJournal === null) {
+    journal = [{ titre: "Combat 1", debut: Date.now(), evenements: [] }];
+    enregistrerJournal();
+  } else {
+    journal = JSON.parse(texteJournal);
+  }
+  afficherJournal();
+}
+
+// Ajoute un événement à la phase en cours (la dernière de la liste)
+// sorte : ce qui est arrivé (ex. "degatRecu", "correction")
+// montant : le nombre en jeu (ex. 32)
+// texte : la phrase à montrer
+function ajouterAuJournal(sorte, montant, texte) {
+  const phaseEnCours = journal[journal.length - 1];
+  phaseEnCours.evenements.push({
+    quand: Date.now(),
+    sorte: sorte,
+    montant: montant,
+    texte: texte,
+  });
+  enregistrerJournal();
+  afficherJournal();
+}
+
+// Fabrique la ligne d'UN événement (l'heure, puis le texte) et la rapporte
+function fabriquerLigneJournal(evenement) {
+  const ligne = document.createElement("div");
+  ligne.className = "ligne-journal";
+
+  const heure = document.createElement("strong");
+  heure.textContent = new Date(evenement.quand).toLocaleTimeString("fr", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  const texte = document.createElement("span");
+  texte.textContent = evenement.texte;
+
+  ligne.appendChild(heure);
+  ligne.appendChild(texte);
+  return ligne;
+}
+
+// Fabrique le tiroir d'UNE phase de combat et le rapporte
+// position : sa place dans le journal (pour pouvoir la supprimer)
+// enCours : true pour la phase en cours (ouverte, sans bouton Supprimer)
+function fabriquerPhaseJournal(phase, position, enCours) {
+  const tiroir = document.createElement("details");
+  tiroir.open = enCours;
+
+  // Le titre, toujours visible
+  const titre = document.createElement("summary");
+  if (enCours) {
+    titre.textContent = phase.titre + " (en cours)";
+  } else {
+    titre.textContent = phase.titre;
+  }
+  tiroir.appendChild(titre);
+
+  // Les événements, le plus récent en haut
+  if (phase.evenements.length === 0) {
+    const vide = document.createElement("p");
+    vide.className = "detail-valeur";
+    vide.textContent = "Rien pour l'instant.";
+    tiroir.appendChild(vide);
+  }
+  for (let i = phase.evenements.length - 1; i >= 0; i--) {
+    tiroir.appendChild(fabriquerLigneJournal(phase.evenements[i]));
+  }
+
+  // Un combat passé peut être supprimé
+  if (enCours === false) {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "bouton-danger";
+    bouton.textContent = "Supprimer ce combat";
+    bouton.addEventListener("click", function () {
+      const accepte = confirm(
+        "Supprimer « " +
+          phase.titre +
+          " » du journal ?\n\n" +
+          "Cette action est impossible à annuler.",
+      );
+      if (accepte === false) {
+        return;
+      }
+      journal.splice(position, 1);
+      enregistrerJournal();
+      afficherJournal();
+    });
+    tiroir.appendChild(bouton);
+  }
+
+  return tiroir;
+}
+
+// Montre toutes les phases, la plus récente (en cours) en haut
+function afficherJournal() {
+  journalListe.textContent = "";
+  for (let i = journal.length - 1; i >= 0; i--) {
+    const enCours = i === journal.length - 1;
+    journalListe.appendChild(fabriquerPhaseJournal(journal[i], i, enCours));
+  }
+}
 
 // ----------------------------------- L'état du combat ---------------------------------
 
@@ -53,12 +177,61 @@ function etatDeDepart() {
   afficherEtat();
 }
 
-// Une nouvelle phase de combat : on retire les updates
+// Une nouvelle phase de combat : on retire les updates, et le journal ouvre une nouvelle page
 // (l'armure et la vitalité restent : on se soigne en phase scénaristique)
-function nouvellePhase() {
+function nouvellePhase(titre) {
   etat.updates = [];
+  journal.push({ titre: titre, debut: Date.now(), evenements: [] });
   enregistrerEtat();
+  enregistrerJournal();
   afficherEtat();
+  afficherJournal();
+}
+
+// Les noms affichés des deux valeurs suivies
+const nomsEtat = { armure: "Armure", vitalite: "Vitalité" };
+
+// Écrit la phrase d'une correction (ex. « Correction à la main : Armure +3 »)
+function ecrireCorrection(cle, montant) {
+  let texte = "Correction à la main : " + nomsEtat[cle] + " ";
+  if (montant > 0) {
+    texte = texte + "+" + montant;
+  } else {
+    texte = texte + "−" + -montant;
+  }
+  return texte;
+}
+
+// Note une correction ; les touches qui se suivent sur la même valeur sont regroupées
+function noterCorrection(cle, changement) {
+  const evenements = journal[journal.length - 1].evenements;
+  const dernier = evenements[evenements.length - 1];
+
+  if (
+    dernier !== undefined &&
+    dernier.sorte === "correction" &&
+    dernier.cle === cle
+  ) {
+    // Même valeur que la ligne d'avant : on additionne
+    dernier.montant = dernier.montant + changement;
+    if (dernier.montant === 0) {
+      evenements.pop(); // +1 puis −1 : rien n'a changé, on retire la ligne
+    } else {
+      dernier.texte = ecrireCorrection(cle, dernier.montant);
+    }
+  } else {
+    // Sinon : une nouvelle ligne
+    evenements.push({
+      quand: Date.now(),
+      sorte: "correction",
+      cle: cle,
+      montant: changement,
+      texte: ecrireCorrection(cle, changement),
+    });
+  }
+
+  enregistrerJournal();
+  afficherJournal();
 }
 
 // Ajoute ou enlève 1 point
@@ -77,6 +250,7 @@ function changerEtat(cle, changement) {
   }
 
   etat[cle] = nouveau;
+  noterCorrection(cle, changement);
   enregistrerEtat();
   afficherEtat();
 }
@@ -111,16 +285,22 @@ document.getElementById("vitalite-plus").addEventListener("click", function () {
   changerEtat("vitalite", 1);
 });
 
-// Le bouton « Nouvelle phase de combat » (on demande d'abord)
+// Le bouton « Nouvelle phase de combat » : on demande un titre
 boutonNouvellePhase.addEventListener("click", function () {
-  const accepte = confirm(
-    "Commencer une nouvelle phase de combat ?\n\n" +
-      "Les updates seront retirées. L'armure et la vitalité ne changent pas.",
+  let titre = prompt(
+    "Titre de la nouvelle phase de combat :\n" +
+      "(Les updates seront retirées. L'armure et la vitalité ne changent pas.)",
+    "Combat " + (journal.length + 1),
   );
-  if (accepte === false) {
+  // « Annuler » : on ne fait rien
+  if (titre === null) {
     return;
   }
-  nouvellePhase();
+  // Titre vide : on met le titre par défaut
+  if (titre.trim() === "") {
+    titre = "Combat " + (journal.length + 1);
+  }
+  nouvellePhase(titre);
 });
 
 // ----------------------------------- Recevoir des dégâts ---------------------------------
@@ -271,6 +451,7 @@ function recevoirDegats() {
       texte + " Le personnage est inconscient : ses updates sont retirées.";
   }
   // 7. On enregistre, on affiche, et on vide les champs
+  ajouterAuJournal("degatRecu", montant, texte);
   enregistrerEtat();
   afficherEtat();
   resultatDegat.textContent = texte;
@@ -369,16 +550,20 @@ function fabriquerCompetenceCombat(
   return bloc;
 }
 
-// Fabrique le bloc d'UN protocole (nom, passif, compétences apprises) et le rapporte
+// Fabrique le tiroir d'UN protocole (nom, passif, compétences apprises) et le rapporte
 // points : les NDC de ce protocole (ex. { homicide: 2, ... })
 function fabriquerProtocoleCombat(protocole, points, branches, surchauffe) {
+  // Le tiroir, ouvert au départ, avec le nom du protocole comme titre
+  const tiroir = document.createElement("details");
+  tiroir.open = true;
+
+  const titre = document.createElement("summary");
+  titre.textContent = protocole.nom;
+  tiroir.appendChild(titre);
+
+  // Le contenu : le passif, puis les compétences
   const bloc = document.createElement("div");
   bloc.className = "branche-bloc";
-
-  const nom = document.createElement("span");
-  nom.className = "branche-fiche";
-  nom.textContent = protocole.nom;
-  bloc.appendChild(nom);
 
   const passif = document.createElement("span");
   passif.className = "detail-valeur";
@@ -403,7 +588,8 @@ function fabriquerProtocoleCombat(protocole, points, branches, surchauffe) {
     position++;
   }
 
-  return bloc;
+  tiroir.appendChild(bloc);
+  return tiroir;
 }
 
 // Affiche les protocoles du personnage
@@ -542,27 +728,18 @@ async function chargerActionsMineures() {
   }
 }
 
-// Le bouton ouvre la liste, ou la referme
-boutonMineures.addEventListener("click", function () {
-  listeMineures.hidden = !listeMineures.hidden;
-
-  if (listeMineures.hidden) {
-    boutonMineures.textContent = "Montrer les actions mineures";
-  } else {
-    boutonMineures.textContent = "Cacher les actions mineures";
-  }
-});
-
 // On cherche le personnage de l'adresse (ex. combat.html?id=1763...)
 if (choisirPersonnageDeLAdresse() === false) {
   messageIntrouvable.textContent = "Personnage introuvable.";
   ficheCombat.hidden = true;
   etatCombat.hidden = true;
   boiteDegats.hidden = true;
+  boiteJournal.hidden = true;
 } else {
   remplirBascule();
   combatNom.textContent = personnageAffiche.nom;
   demarrerEtat();
+  chargerJournal();
   chargerTypesDegat();
   afficherValeurs(combatValeurs, false, ["armure", "vitalite"]);
   afficherActions(combatActions);

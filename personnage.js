@@ -44,6 +44,7 @@ boutonSupprimer.addEventListener("click", function () {
   localStorage.setItem("personnages", JSON.stringify(gardes));
   // On efface aussi son combat en cours
   localStorage.removeItem("combat-" + personnageAffiche.id);
+  localStorage.removeItem("journal-" + personnageAffiche.id);
   window.location.href = "accueil.html";
 });
 
