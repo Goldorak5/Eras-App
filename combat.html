@@ -33,10 +33,11 @@
       <div class="deux-colonnes">
         <!-- Colonne de gauche : ce qu'on touche pendant le combat -->
         <div class="colonne">
-          <!-- Mon tour : terminer le tour (plus tard : début du tour) -->
+          <!-- Mon tour : l'aide-mémoire, puis un seul bouton début / fin -->
           <section id="boite-tour" class="boite-resultats">
             <h2>Mon tour</h2>
-            <button id="bouton-fin-tour" type="button">Terminer le tour</button>
+            <div id="cases-tour"></div>
+            <button id="bouton-tour" type="button">Début du tour</button>
           </section>
           <!--------------------------- L'état du combat en cours ----------------->
           <section id="etat-combat" class="boite-resultats">
@@ -113,7 +114,6 @@
               Réparation (armure)
             </button>
             <button id="bouton-soigner" type="button">Soin (vitalité)</button>
-            <button id="bouton-regen" type="button">Régénération</button>
           </section>
         </div>
 

@@ -624,7 +624,22 @@ button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
-compétence choisie ce tour : contour vert */
+
+/* La compétence choisie ce tour : contour vert */
 .bouton-utiliser.choisie {
   outline: 3px solid #29f745;
+}
+/* ----- L'aide-mémoire du tour ----- */
+.case-tour {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 22px;
+}
+
+.case-tour input {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  flex-shrink: 0;
 }

@@ -28,9 +28,7 @@ const messageRegagner = document.getElementById("message-regagner");
 const resultatRegagner = document.getElementById("resultat-regagner");
 const boutonReparer = document.getElementById("bouton-reparer");
 const boutonSoigner = document.getElementById("bouton-soigner");
-const boutonRegen = document.getElementById("bouton-regen");
 const boiteTour = document.getElementById("boite-tour");
-const boutonFinTour = document.getElementById("bouton-fin-tour");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -174,6 +172,7 @@ function afficherEtat() {
   etatArmure.textContent = etat.armure + " / " + valeursMax.armure;
   etatVitalite.textContent = etat.vitalite + " / " + valeursMax.vitalite;
   afficherSurchauffes();
+  afficherTour();
 }
 
 // Le tout premier combat du personnage : tout au maximum, aucune update
@@ -185,6 +184,8 @@ function etatDeDepart() {
     surchauffes: {},
     ultimes: [],
     competenceDuTour: null,
+    tourEnCours: false,
+    casesTour: {},
   };
   enregistrerEtat();
   afficherEtat();
@@ -291,10 +292,14 @@ async function demarrerEtat() {
     if (etat.competenceDuTour === undefined) {
       etat.competenceDuTour = null;
     }
+    if (etat.tourEnCours === undefined) {
+      etat.tourEnCours = false;
+    }
+    if (etat.casesTour === undefined) {
+      etat.casesTour = {};
+    }
     afficherEtat();
   }
-  // Le bouton Régénération montre combien il redonne
-  boutonRegen.textContent = "Régénération (+" + valeursMax.regen + " vitalité)";
 }
 
 // Les 4 boutons − / +
@@ -546,12 +551,6 @@ boutonSoigner.addEventListener("click", function () {
   regagnerDuChamp("vitalite", "soin", "Soin");
 });
 
-// La Régénération n'a pas besoin du champ : on connaît le montant
-boutonRegen.addEventListener("click", function () {
-  messageRegagner.textContent = "";
-  appliquerGain("vitalite", valeursMax.regen, "regeneration", "Régénération");
-});
-
 // ----------------------------------- Les protocoles ---------------------------------
 // Met à jour chaque bouton « Utiliser » selon l'état
 function afficherSurchauffes() {
@@ -601,12 +600,137 @@ function terminerTour() {
     etat.competenceDuTour = null;
   }
 
+  etat.tourEnCours = false;
   ajouterAuJournal("finTour", 0, texte);
   enregistrerEtat();
-  afficherSurchauffes();
+  afficherEtat();
 }
 
-boutonFinTour.addEventListener("click", terminerTour);
+// Début du tour : on regarde tout ce que le personnage a
+function commencerTour() {
+  // 0. Une compétence choisie hors du tour : sa surchauffe commence d'abord
+  if (etat.competenceDuTour !== null) {
+    terminerTour();
+  }
+
+  let texte = "Début du tour";
+
+  // 1. La Régénération, dans la vitalité (pas si le personnage est mort)
+  let gagne = 0;
+  if (etat.vitalite > -11) {
+    const avant = etat.vitalite;
+    etat.vitalite = Math.min(valeursMax.vitalite, avant + valeursMax.regen);
+    gagne = etat.vitalite - avant;
+    texte = texte + " : Régénération +" + gagne + " vitalité";
+    if (avant <= 0 && etat.vitalite > 0) {
+      texte = texte + " (le personnage reprend conscience)";
+    }
+  }
+
+  // 2. Chaque compétence en surchauffe perd 1 tour
+  for (const id in etat.surchauffes) {
+    if (etat.surchauffes[id] > 0) {
+      etat.surchauffes[id] = etat.surchauffes[id] - 1;
+    }
+  }
+
+  // 3. Un tour tout neuf : aucune case cochée
+  etat.tourEnCours = true;
+  etat.casesTour = {};
+
+  // 4. Le journal, puis on enregistre et on affiche tout
+  texte = texte + ".";
+  ajouterAuJournal("debutTour", gagne, texte);
+  enregistrerEtat();
+  afficherEtat();
+}
+
+// ----------------------------------- L'aide-mémoire du tour ---------------------------------
+
+// Toutes les cases du tour, avec leur action (de action-tour.json)
+let casesDuTour = [];
+
+// Fabrique une case à cocher par action du tour
+async function chargerActionsTour() {
+  const reponse = await fetch("data/action-tour.json");
+  const actions = await reponse.json();
+
+  for (const action of actions) {
+    const etiquette = document.createElement("label");
+    etiquette.className = "case-tour";
+
+    const caseACocher = document.createElement("input");
+    caseACocher.type = "checkbox";
+    caseACocher.addEventListener("change", function () {
+      etat.casesTour[action.id] = caseACocher.checked;
+      enregistrerEtat();
+    });
+
+    const nom = document.createElement("span");
+    nom.textContent = action.nom;
+
+    etiquette.appendChild(caseACocher);
+    etiquette.appendChild(nom);
+    listeCasesTour.appendChild(etiquette);
+    casesDuTour.push({ caseACocher: caseACocher, action: action });
+  }
+
+  afficherTour();
+}
+
+// Écrit le texte du bouton et coche les cases selon l'état
+function afficherTour() {
+  // L'état n'est peut-être pas encore chargé
+  if (etat === null) {
+    return;
+  }
+
+  if (etat.tourEnCours) {
+    boutonTour.textContent = "Terminer le tour";
+  } else {
+    boutonTour.textContent = "Début du tour";
+  }
+
+  for (const element of casesDuTour) {
+    element.caseACocher.checked = etat.casesTour[element.action.id] === true;
+    // On coche seulement pendant son tour
+    element.caseACocher.disabled = etat.tourEnCours === false;
+  }
+}
+
+// Le bouton du tour : commencer, ou terminer (avec un avertissement)
+function basculerTour() {
+  if (etat.tourEnCours === false) {
+    commencerTour();
+    return;
+  }
+
+  // Les actions obligatoires pas encore cochées
+  const oubliees = [];
+  for (const element of casesDuTour) {
+    if (
+      element.action.obligatoire === true &&
+      etat.casesTour[element.action.id] !== true
+    ) {
+      oubliees.push(element.action.nom);
+    }
+  }
+
+  if (oubliees.length > 0) {
+    const accepte = confirm(
+      "Pas encore fait : " +
+        oubliees.join(", ") +
+        ".\n\nTerminer le tour quand même ?",
+    );
+    if (accepte === false) {
+      return;
+    }
+  }
+
+  terminerTour();
+}
+
+boutonTour.addEventListener("click", basculerTour);
 
 // Tous les boutons « Utiliser » de la page, avec leur compétence
 let boutonsCompetences = [];
@@ -629,9 +753,11 @@ function utiliserCompetence(competence, ndc, tours) {
       ultime: competence.ultime === true,
     };
   }
+  // Une compétence de combat, c'est l'action majeure du tour
+  etat.casesTour.majeure = etat.competenceDuTour !== null;
 
   enregistrerEtat();
-  afficherSurchauffes();
+  afficherEtat();
 }
 
 // Fabrique le bloc d'UNE compétence apprise et le rapporte
@@ -931,4 +1057,5 @@ if (choisirPersonnageDeLAdresse() === false) {
   chargerActionsMineures();
   afficherIdentitesCombat();
   afficherProtocolesCombat();
+  chargerActionsTour();
 }
