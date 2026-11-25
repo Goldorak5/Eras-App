@@ -669,3 +669,13 @@ button.choisie {
 .update-mobilite {
   border-left-color: #4fa3ff;
 }
+
+/* Les deux boutons d'une action mineure, côte à côte */
+.boutons-mineure {
+  display: flex;
+  gap: 8px;
+}
+
+.boutons-mineure button {
+  flex: 1;
+}

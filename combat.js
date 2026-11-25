@@ -191,6 +191,7 @@ function afficherEtat() {
   afficherSurchauffes();
   afficherTour();
   afficherUpdates();
+  afficherMineures();
 }
 
 // Le tout premier combat du personnage : tout au maximum, aucune update
@@ -208,6 +209,7 @@ function etatDeDepart() {
     pm: valeursMax.pm,
     jdc: valeursMax.jdc,
     dura: valeursMax.dura,
+    mineuresDuTour: [],
   };
   enregistrerEtat();
   afficherEtat();
@@ -220,6 +222,7 @@ function nouvellePhase(titre) {
   etat.surchauffes = {};
   etat.contreAttaque = false;
   etat.ultimes = [];
+  etat.mineuresDuTour = [];
   etat.tourEnCours = false;
   etat.casesTour = {};
   etat.competenceDuTour = null;
@@ -336,6 +339,9 @@ async function demarrerEtat() {
     }
     if (etat.contreAttaque === undefined) {
       etat.contreAttaque = false;
+    }
+    if (etat.mineuresDuTour === undefined) {
+      etat.mineuresDuTour = [];
     }
     // Un état enregistré avant K6d n'a pas encore PM, JDC et Durabilité
     for (const cle of ["pm", "jdc", "dura"]) {
@@ -659,6 +665,15 @@ function terminerTour() {
     }
   }
   etat.updates = gardees;
+  // Les actions mineures faites ce tour
+  if (etat.mineuresDuTour.length > 0) {
+    const noms = [];
+    for (const faite of etat.mineuresDuTour) {
+      noms.push(faite.nom);
+    }
+    texte = texte + " Actions mineures : " + noms.join(", ") + ".";
+  }
+  etat.mineuresDuTour = [];
   etat.tourEnCours = false;
   ajouterAuJournal("finTour", 0, texte);
   enregistrerEtat();
@@ -696,6 +711,7 @@ function commencerTour() {
   // 3. Un tour tout neuf : aucune case cochée
   etat.tourEnCours = true;
   etat.casesTour = {};
+  etat.mineuresDuTour = [];
   etat.contreAttaque = false;
   etat.pm = valeursMax.pm; // les PM dépensés reviennent
 
@@ -1400,7 +1416,10 @@ async function afficherIdentitesCombat() {
 
 // ----------------------------------- Les actions mineures générales ---------------------------------
 
-// Fabrique un bloc par action mineure (nom, coût, résumé)
+// Tous les boutons « Faire », avec leur action mineure
+let boutonsMineures = [];
+
+// Fabrique un bloc par action mineure (nom, coût, résumé, bouton « Faire »)
 async function chargerActionsMineures() {
   const reponse = await fetch("data/action-mineure.json");
   const actions = await reponse.json();
@@ -1428,11 +1447,135 @@ async function chargerActionsMineures() {
     resume.className = "detail-valeur";
     resume.textContent = action.resume;
 
+    // Deux boutons : faire (encore), et annuler la dernière fois
+    const boutons = document.createElement("div");
+    boutons.className = "boutons-mineure";
+
+    const boutonFaire = document.createElement("button");
+    boutonFaire.type = "button";
+    boutonFaire.className = "bouton-utiliser";
+    boutonFaire.addEventListener("click", function () {
+      faireMineure(action);
+    });
+
+    const boutonAnnuler = document.createElement("button");
+    boutonAnnuler.type = "button";
+    boutonAnnuler.className = "bouton-utiliser";
+    boutonAnnuler.textContent = "Annuler une fois";
+    boutonAnnuler.addEventListener("click", function () {
+      annulerMineure(action);
+    });
+
+    boutons.appendChild(boutonFaire);
+    boutons.appendChild(boutonAnnuler);
+    boutonsMineures.push({
+      boutonFaire: boutonFaire,
+      boutonAnnuler: boutonAnnuler,
+      action: action,
+    });
+
     ligne.appendChild(nom);
     ligne.appendChild(cout);
     bloc.appendChild(ligne);
     bloc.appendChild(resume);
+    bloc.appendChild(boutons);
     listeMineures.appendChild(bloc);
+  }
+
+  afficherMineures();
+}
+// Cherche la DERNIÈRE fois où cette action mineure a été faite ce tour (-1 = jamais)
+function derniereMineure(id) {
+  for (let i = etat.mineuresDuTour.length - 1; i >= 0; i--) {
+    if (etat.mineuresDuTour[i].id === id) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+// Compte combien de fois cette action mineure a été faite ce tour
+function compterMineure(id) {
+  let nombre = 0;
+  for (const faite of etat.mineuresDuTour) {
+    if (faite.id === id) {
+      nombre = nombre + 1;
+    }
+  }
+  return nombre;
+}
+
+// Faire une action mineure (encore une fois)
+function faireMineure(action) {
+  // On applique son effet et on note ce qui est vraiment gagné
+  const gains = {};
+  if (action.effet !== null) {
+    for (const cle in action.effet) {
+      const avant = etat[cle];
+      let apres = avant + action.effet[cle];
+      // Consolidation : jamais plus haut que le maximum
+      // (mais on n'enlève rien si on est déjà au-dessus, ex. Barrière)
+      if (action.limiteAuMaximum === true) {
+        apres = Math.max(avant, Math.min(valeursMax[cle], apres));
+      }
+      etat[cle] = apres;
+      gains[cle] = apres - avant;
+    }
+  }
+  etat.mineuresDuTour.push({ id: action.id, nom: action.nom, gains: gains });
+
+  // Une action mineure faite : la case du tour est cochée
+  etat.casesTour.mineure = true;
+
+  enregistrerEtat();
+  afficherEtat();
+}
+
+// Annuler la dernière fois où cette action mineure a été faite
+function annulerMineure(action) {
+  const position = derniereMineure(action.id);
+  if (position === -1) {
+    return;
+  }
+
+  // On rend exactement ce que cette fois-là avait donné
+  const faite = etat.mineuresDuTour[position];
+  for (const cle in faite.gains) {
+    etat[cle] = Math.max(0, etat[cle] - faite.gains[cle]);
+  }
+  etat.mineuresDuTour.splice(position, 1);
+
+  // Plus aucune action mineure : la case du tour se décoche
+  etat.casesTour.mineure = etat.mineuresDuTour.length > 0;
+
+  enregistrerEtat();
+  afficherEtat();
+}
+
+// Met à jour les deux boutons de chaque action mineure selon l'état
+function afficherMineures() {
+  // L'état n'est peut-être pas encore chargé
+  if (etat === null) {
+    return;
+  }
+  for (const element of boutonsMineures) {
+    const nombre = compterMineure(element.action.id);
+
+    // « Annuler » : seulement si l'action a été faite au moins une fois
+    element.boutonAnnuler.hidden = nombre === 0;
+    element.boutonFaire.classList.remove("choisie");
+
+    if (etat.tourEnCours === false) {
+      element.boutonFaire.disabled = true;
+      element.boutonFaire.textContent = "Hors de mon tour";
+    } else if (nombre > 0) {
+      element.boutonFaire.disabled = false;
+      element.boutonFaire.classList.add("choisie");
+      element.boutonFaire.textContent = "Faite " + nombre + " fois (refaire)";
+    } else {
+      element.boutonFaire.disabled = false;
+      element.boutonFaire.textContent = "Faire";
+    }
   }
 }
 

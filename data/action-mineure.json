@@ -4,7 +4,8 @@
     "nom": "Consolidation",
     "cout": 1,
     "resume": "+1 Durabilité.",
-    "effet": { "dura": 1 }
+    "effet": { "dura": 1 },
+    "limiteAuMaximum": true
   },
   {
     "id": "etat-defensif",
