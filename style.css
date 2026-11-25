@@ -643,3 +643,29 @@ button.choisie {
   margin: 0;
   flex-shrink: 0;
 }
+/* ----- Les updates ----- */
+.carte-update {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background-color: #1c1820;
+  border-left: 6px solid #8a7a80;
+  border-radius: 12px;
+}
+
+.update-benefique {
+  border-left-color: #29f745;
+}
+
+.update-incapacitant {
+  border-left-color: #ff9f40;
+}
+
+.update-malicieux {
+  border-left-color: #ff6b6b;
+}
+
+.update-mobilite {
+  border-left-color: #4fa3ff;
+}
