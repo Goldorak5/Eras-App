@@ -8,8 +8,6 @@ const listeMineures = document.getElementById("liste-mineures");
 const combatIdentites = document.getElementById("combat-identites");
 const combatProtocoles = document.getElementById("combat-protocoles");
 const etatCombat = document.getElementById("etat-combat");
-const etatArmure = document.getElementById("etat-armure");
-const etatVitalite = document.getElementById("etat-vitalite");
 const boutonNouvellePhase = document.getElementById("bouton-nouvelle-phase");
 const boiteDegats = document.getElementById("boite-degats");
 const degatMontant = document.getElementById("degat-montant");
@@ -172,6 +170,8 @@ function afficherJournal() {
 let etat = null;
 let valeursMax = {};
 let cleEtat = "";
+// Les valeurs suivies avec − / + (même ordre que sur la page)
+const clesSuivies = ["armure", "vitalite", "pm", "jdc", "dura"];
 
 // Écrit l'état dans le carnet de ce personnage
 function enregistrerEtat() {
@@ -180,8 +180,10 @@ function enregistrerEtat() {
 
 // Écrit « actuel / maximum » sur la page
 function afficherEtat() {
-  etatArmure.textContent = etat.armure + " / " + valeursMax.armure;
-  etatVitalite.textContent = etat.vitalite + " / " + valeursMax.vitalite;
+  for (const cle of clesSuivies) {
+    document.getElementById("etat-" + cle).textContent =
+      etat[cle] + " / " + valeursMax[cle];
+  }
   afficherSurchauffes();
   afficherTour();
 }
@@ -198,6 +200,9 @@ function etatDeDepart() {
     tourEnCours: false,
     casesTour: {},
     contreAttaque: false,
+    pm: valeursMax.pm,
+    jdc: valeursMax.jdc,
+    dura: valeursMax.dura,
   };
   enregistrerEtat();
   afficherEtat();
@@ -213,6 +218,9 @@ function nouvellePhase(titre) {
   etat.tourEnCours = false;
   etat.casesTour = {};
   etat.competenceDuTour = null;
+  etat.pm = valeursMax.pm;
+  etat.jdc = valeursMax.jdc;
+  etat.dura = valeursMax.dura;
   journal.push({ titre: titre, debut: Date.now(), evenements: [] });
   enregistrerEtat();
   choisirALancer(null, 0);
@@ -221,12 +229,18 @@ function nouvellePhase(titre) {
   afficherJournal();
 }
 
-// Les noms affichés des deux valeurs suivies
-const nomsEtat = { armure: "Armure", vitalite: "Vitalité" };
+// Les noms affichés des valeurs suivies
+const nomsEtat = {
+  armure: "Armure",
+  vitalite: "Vitalité",
+  pm: "PM",
+  jdc: "JDC",
+  dura: "Durabilité",
+};
 
-// Écrit la phrase d'une correction (ex. « Correction à la main : Armure +3 »)
+// Écrit la phrase d'un changement à la main (ex. « PM −2 »)
 function ecrireCorrection(cle, montant) {
-  let texte = "Correction à la main : " + nomsEtat[cle] + " ";
+  let texte = nomsEtat[cle] + " ";
   if (montant > 0) {
     texte = texte + "+" + montant;
   } else {
@@ -268,17 +282,18 @@ function noterCorrection(cle, changement) {
 }
 
 // Ajoute ou enlève 1 point
-// cle : "armure" ou "vitalite"
+// cle : une des clesSuivies (ex. "pm")
 // changement : 1 pour ajouter, -1 pour enlever
 function changerEtat(cle, changement) {
   const nouveau = etat[cle] + changement;
 
-  // Jamais plus haut que le maximum
-  if (nouveau > valeursMax[cle]) {
+  // L'armure et la vitalité ne dépassent jamais leur maximum
+  // (PM, JDC et Durabilité, oui : Sprint, Focus, Barrière)
+  if ((cle === "armure" || cle === "vitalite") && nouveau > valeursMax[cle]) {
     return;
   }
-  // L'armure ne descend pas sous 0 (la vitalité, oui : inconscient ou mort)
-  if (cle === "armure" && nouveau < 0) {
+  // Seule la vitalité descend sous 0 (inconscient ou mort)
+  if (cle !== "vitalite" && nouveau < 0) {
     return;
   }
 
@@ -317,25 +332,27 @@ async function demarrerEtat() {
     if (etat.contreAttaque === undefined) {
       etat.contreAttaque = false;
     }
+    // Un état enregistré avant K6d n'a pas encore PM, JDC et Durabilité
+    for (const cle of ["pm", "jdc", "dura"]) {
+      if (etat[cle] === undefined) {
+        etat[cle] = valeursMax[cle];
+      }
+    }
     afficherEtat();
   }
 }
 
-// Les 4 boutons − / +
-document.getElementById("armure-moins").addEventListener("click", function () {
-  changerEtat("armure", -1);
-});
-document.getElementById("armure-plus").addEventListener("click", function () {
-  changerEtat("armure", 1);
-});
-document
-  .getElementById("vitalite-moins")
-  .addEventListener("click", function () {
-    changerEtat("vitalite", -1);
+// Les boutons − / + de chaque valeur suivie
+for (const cle of clesSuivies) {
+  document
+    .getElementById(cle + "-moins")
+    .addEventListener("click", function () {
+      changerEtat(cle, -1);
+    });
+  document.getElementById(cle + "-plus").addEventListener("click", function () {
+    changerEtat(cle, 1);
   });
-document.getElementById("vitalite-plus").addEventListener("click", function () {
-  changerEtat("vitalite", 1);
-});
+}
 
 // Le bouton « Nouvelle phase de combat » : on demande un titre
 boutonNouvellePhase.addEventListener("click", function () {
@@ -439,16 +456,13 @@ function recevoirDegats() {
   // 3. Environnemental : chaque point de Durabilité diminue de 20 %
   if (type.reductionParDura !== null) {
     const dura = Number(degatDura.value);
-    if (
-      Number.isInteger(dura) === false ||
-      dura < 0 ||
-      dura > valeursMax.dura
-    ) {
+    if (Number.isInteger(dura) === false || dura < 0 || dura > etat.dura) {
       messageDegat.textContent =
-        "Entrer une Durabilité de 0 à " + valeursMax.dura + ".";
+        "Entrer une Durabilité de 0 à " + etat.dura + ".";
       return;
     }
     if (dura > 0) {
+      etat.dura = etat.dura - dura; // la Durabilité consommée est retirée
       avant = montant;
       const reduction = Math.min(100, dura * type.reductionParDura);
       montant = Math.floor((montant * (100 - reduction)) / 100);
@@ -661,6 +675,7 @@ function commencerTour() {
   etat.tourEnCours = true;
   etat.casesTour = {};
   etat.contreAttaque = false;
+  etat.pm = valeursMax.pm; // les PM dépensés reviennent
 
   // 4. Le journal, puis on enregistre et on affiche tout
   texte = texte + ".";
@@ -891,12 +906,6 @@ function utiliserCompetence(competence, ndc, tours) {
       ndc,
       "Contre-attaque : " + competence.nom + " (NDC " + ndc + ") utilisée.",
     );
-    // La boîte des dégâts suit le choix (annulé : on la ferme)
-    if (etat.competenceDuTour === null) {
-      choisirALancer(null, 0);
-    } else {
-      choisirALancer(competence, ndc);
-    }
     enregistrerEtat();
     afficherEtat();
     choisirALancer(competence, ndc);
@@ -918,13 +927,20 @@ function utiliserCompetence(competence, ndc, tours) {
       ultime: competence.ultime === true,
     };
   }
+
   // Une compétence de combat, c'est l'action majeure du tour
   etat.casesTour.majeure = etat.competenceDuTour !== null;
+
+  // La boîte des dégâts suit le choix (annulé : on la ferme)
+  if (etat.competenceDuTour === null) {
+    choisirALancer(null, 0);
+  } else {
+    choisirALancer(competence, ndc);
+  }
 
   enregistrerEtat();
   afficherEtat();
 }
-
 // Fabrique le bloc d'UNE compétence apprise et le rapporte
 // competence : la compétence dans protocole.json
 // ndc : son niveau de compétence (1 à 3)
@@ -1217,7 +1233,13 @@ if (choisirPersonnageDeLAdresse() === false) {
   demarrerEtat();
   chargerJournal();
   chargerTypesDegat();
-  afficherValeurs(combatValeurs, false, ["armure", "vitalite"]);
+  afficherValeurs(combatValeurs, false, [
+    "armure",
+    "vitalite",
+    "pm",
+    "jdc",
+    "dura",
+  ]);
   afficherActions(combatActions);
   chargerActionsMineures();
   afficherIdentitesCombat();
