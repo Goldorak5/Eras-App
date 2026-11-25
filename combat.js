@@ -42,6 +42,9 @@ const boiteUpdates = document.getElementById("boite-updates");
 const listeUpdates = document.getElementById("liste-updates");
 const updateChoix = document.getElementById("update-choix");
 const boutonAjouterUpdate = document.getElementById("bouton-ajouter-update");
+const boiteVie = document.getElementById("boite-vie");
+const ongletDegats = document.getElementById("onglet-degats");
+const ongletSoins = document.getElementById("onglet-soins");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -1028,6 +1031,20 @@ async function chargerActionsTour() {
   const reponse = await fetch("data/action-tour.json");
   const actions = await reponse.json();
 
+  // Les actions mineures des branches les plus hautes, en premier
+  const gagnantes = await trouverBranchesPlusHautes();
+  const speciales = [];
+  for (const branche of gagnantes) {
+    speciales.push({
+      id: "branche-" + branche.id,
+      nom: branche.actionMineure.nom,
+      cout: 1,
+      resume: branche.actionMineure.description || "Description à venir.",
+      effet: null,
+      couleur: branche.couleur,
+    });
+  }
+  const toutes = speciales.concat(actions);
   for (const action of actions) {
     const etiquette = document.createElement("label");
     etiquette.className = "case-tour";
@@ -1424,7 +1441,7 @@ async function chargerActionsMineures() {
   const reponse = await fetch("data/action-mineure.json");
   const actions = await reponse.json();
 
-  for (const action of actions) {
+  for (const action of toutes) {
     const bloc = document.createElement("div");
     bloc.className = "branche-bloc";
 
@@ -1473,6 +1490,14 @@ async function chargerActionsMineures() {
       boutonAnnuler: boutonAnnuler,
       action: action,
     });
+
+    // Une action de branche : la boule de sa couleur, devant le nom
+    if (action.couleur !== undefined) {
+      const boule = document.createElement("span");
+      boule.className = "boule";
+      boule.style.backgroundColor = action.couleur;
+      ligne.appendChild(boule);
+    }
 
     ligne.appendChild(nom);
     ligne.appendChild(cout);
@@ -1579,16 +1604,38 @@ function afficherMineures() {
   }
 }
 
+// ----------------------------------- Les onglets dégâts / soins ---------------------------------
+
+// Montre une seule partie de la boîte : les dégâts (true) ou les soins (false)
+function montrerOnglet(montrerDegats) {
+  boiteDegats.hidden = !montrerDegats;
+  boiteRegagner.hidden = montrerDegats;
+
+  ongletDegats.classList.remove("actif");
+  ongletSoins.classList.remove("actif");
+  if (montrerDegats) {
+    ongletDegats.classList.add("actif");
+  } else {
+    ongletSoins.classList.add("actif");
+  }
+}
+
+ongletDegats.addEventListener("click", function () {
+  montrerOnglet(true);
+});
+ongletSoins.addEventListener("click", function () {
+  montrerOnglet(false);
+});
+
 // On cherche le personnage de l'adresse (ex. combat.html?id=1763...)
 if (choisirPersonnageDeLAdresse() === false) {
   messageIntrouvable.textContent = "Personnage introuvable.";
   ficheCombat.hidden = true;
   etatCombat.hidden = true;
-  boiteDegats.hidden = true;
   boiteJournal.hidden = true;
-  boiteRegagner.hidden = true;
   boiteTour.hidden = true;
   boiteUpdates.hidden = true;
+  boiteVie.hidden = true;
 } else {
   remplirBascule();
   combatNom.textContent = personnageAffiche.nom;
@@ -1608,4 +1655,5 @@ if (choisirPersonnageDeLAdresse() === false) {
   afficherProtocolesCombat();
   chargerActionsTour();
   chargerUpdates();
+  afficherActions(combatActions, false);
 }

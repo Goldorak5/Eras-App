@@ -609,20 +609,18 @@ function fabriquerAction(sorte, action, branche) {
   return bloc;
 }
 
-// Affiche les actions des branches les plus hautes dans l'élément donné
-// endroit : l'élément de la page à remplir (ex. la ligne des actions de la fiche)
-async function afficherActions(endroit) {
-  // 1. Le total de l'ADN (sans ADN, pas d'actions)
+// Rapporte les branches qui ont le plus haut total d'ADN (égalité : plusieurs)
+// Rapporte une liste vide si l'ADN n'est pas encore lancé
+async function trouverBranchesPlusHautes() {
   const adnTotal = await calculerAdnTotal();
   if (adnTotal === null) {
-    return;
+    return [];
   }
 
-  // 2. Les branches, avec leurs actions
   const reponse = await fetch("data/adn.json");
   const branches = await reponse.json();
 
-  // 3. On cherche le plus haut total
+  // On cherche le plus haut total
   let plusHaut = 0;
   for (const branche of branches) {
     if (adnTotal[branche.id] > plusHaut) {
@@ -630,19 +628,38 @@ async function afficherActions(endroit) {
     }
   }
 
-  // 4. On efface « À calculer »
-  endroit.textContent = "";
-
-  // 5. Chaque branche qui a ce plus haut total donne ses deux actions
+  // On garde toutes les branches qui ont ce total
+  const gagnantes = [];
   for (const branche of branches) {
     if (adnTotal[branche.id] === plusHaut) {
+      gagnantes.push(branche);
+    }
+  }
+  return gagnantes;
+}
+
+// Affiche les actions des branches les plus hautes
+// endroit : l'élément de la page où les écrire
+// avecMineure : true = action mineure + rapide (fiche détaillée),
+//               false = seulement l'action rapide (fiche de combat)
+async function afficherActions(endroit, avecMineure) {
+  const gagnantes = await trouverBranchesPlusHautes();
+  if (gagnantes.length === 0) {
+    return;
+  }
+
+  // On efface « Aucune »
+  endroit.textContent = "";
+
+  for (const branche of gagnantes) {
+    if (avecMineure) {
       endroit.appendChild(
         fabriquerAction("Action mineure", branche.actionMineure, branche),
       );
-      endroit.appendChild(
-        fabriquerAction("Action rapide", branche.actionRapide, branche),
-      );
     }
+    endroit.appendChild(
+      fabriquerAction("Action rapide", branche.actionRapide, branche),
+    );
   }
 }
 // Les mots à afficher pour les charges (ex. "phase" → « par phase de combat »)

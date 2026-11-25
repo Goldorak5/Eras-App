@@ -134,71 +134,64 @@
             </button>
           </section>
 
-          <!-- Recevoir des dégâts annoncés par le DM -->
-          <section id="boite-degats" class="boite-resultats">
-            <h2>Recevoir des dégâts</h2>
-
-            <label for="degat-montant">Montant</label>
-            <input
-              id="degat-montant"
-              type="number"
-              min="0"
-              placeholder="Ex. 12"
-            />
-
-            <label for="degat-type">Type de dégât</label>
-            <select id="degat-type"></select>
-            <p id="description-degat" class="detail-valeur"></p>
-
-            <!-- Seulement pour les dégâts environnementaux -->
-            <div id="zone-dura" hidden>
-              <label for="degat-dura">Durabilité consommée</label>
-              <input id="degat-dura" type="number" min="0" value="0" />
+          <!-- Recevoir des dégâts ou un soin : une boîte, deux onglets -->
+          <section id="boite-vie" class="boite-resultats">
+            <div class="onglets">
+              <button id="onglet-degats" type="button" class="actif">
+                Recevoir des dégâts
+              </button>
+              <button id="onglet-soins" type="button">Recevoir un soin</button>
             </div>
-            <p id="message-degat" class="erreur"></p>
-            <p id="resultat-degat" class="detail-valeur"></p>
-            <button id="bouton-recevoir" type="button">Recevoir</button>
-          </section>
 
-          <!-- Regagner de l'armure (réparation) ou de la vitalité (soin) -->
-          <section id="boite-regagner" class="boite-resultats">
-            <h2>Regagner</h2>
+            <!-- Onglet 1 : les dégâts annoncés par le DM -->
+            <div id="boite-degats" class="zone-onglet">
+              <label for="degat-montant">Montant</label>
+              <input
+                id="degat-montant"
+                type="number"
+                min="0"
+                placeholder="Ex. 12"
+              />
 
-            <label for="regagner-montant">Montant</label>
-            <input
-              id="regagner-montant"
-              type="number"
-              min="0"
-              placeholder="Ex. 5"
-            />
-            <p id="message-regagner" class="erreur"></p>
-            <p id="resultat-regagner" class="detail-valeur"></p>
+              <label for="degat-type">Type de dégât</label>
+              <select id="degat-type"></select>
+              <p id="description-degat" class="detail-valeur"></p>
 
-            <button id="bouton-reparer" type="button">
-              Réparation (armure)
-            </button>
-            <button id="bouton-soigner" type="button">Soin (vitalité)</button>
+              <!-- Seulement pour les dégâts environnementaux -->
+              <div id="zone-dura" hidden>
+                <label for="degat-dura">Durabilité consommée</label>
+                <input id="degat-dura" type="number" min="0" value="0" />
+              </div>
+              <p id="message-degat" class="erreur"></p>
+              <p id="resultat-degat" class="detail-valeur"></p>
+              <button id="bouton-recevoir" type="button">Recevoir</button>
+            </div>
+
+            <!-- Onglet 2 : regagner de l'armure (réparation) ou de la vitalité (soin) -->
+            <div id="boite-regagner" class="zone-onglet" hidden>
+              <label for="regagner-montant">Montant</label>
+              <input
+                id="regagner-montant"
+                type="number"
+                min="0"
+                placeholder="Ex. 5"
+              />
+              <p id="message-regagner" class="erreur"></p>
+              <p id="resultat-regagner" class="detail-valeur"></p>
+
+              <button id="bouton-reparer" type="button">
+                Réparation (armure)
+              </button>
+              <button id="bouton-soigner" type="button">Soin (vitalité)</button>
+            </div>
           </section>
         </div>
 
         <!------------------------- Colonne de droite : la fiche ------------------------------->
         <div class="colonne">
-          <!-- Le journal : tout ce qui arrive pendant le combat -->
-          <section id="boite-journal" class="boite-resultats">
-            <h2>Journal du combat</h2>
-            <div id="journal-liste"></div>
-          </section>
           <!-- La fiche de combat : chaque ligne se replie -->
           <section id="fiche-combat" class="fiche">
-            <div class="ligne-fiche">
-              <details open>
-                <summary class="titre-ligne">Valeurs de combat</summary>
-                <div id="combat-valeurs" class="adn-fiche">
-                  <strong>Aucune</strong>
-                </div>
-              </details>
-            </div>
-
+            <!-- D'abord le plus important : protocoles et actions mineures -->
             <div class="ligne-fiche">
               <details open>
                 <summary class="titre-ligne">Protocoles</summary>
@@ -210,19 +203,29 @@
 
             <div class="ligne-fiche">
               <details open>
-                <summary class="titre-ligne">Actions de branche</summary>
-                <div id="combat-actions" class="adn-fiche">
+                <summary class="titre-ligne">
+                  Actions mineures générales
+                </summary>
+                <div id="liste-mineures" class="adn-fiche"></div>
+              </details>
+            </div>
+
+            <!-- Ensuite : à consulter au besoin -->
+            <div class="ligne-fiche">
+              <details open>
+                <summary class="titre-ligne">Valeurs de combat</summary>
+                <div id="combat-valeurs" class="adn-fiche">
                   <strong>Aucune</strong>
                 </div>
               </details>
             </div>
 
             <div class="ligne-fiche">
-              <details>
-                <summary class="titre-ligne">
-                  Actions mineures générales
-                </summary>
-                <div id="liste-mineures" class="adn-fiche"></div>
+              <details open>
+                <summary class="titre-ligne">Actions rapide</summary>
+                <div id="combat-actions" class="adn-fiche">
+                  <strong>Aucune</strong>
+                </div>
               </details>
             </div>
 
@@ -234,6 +237,12 @@
                 </div>
               </details>
             </div>
+          </section>
+
+          <!-- Le journal, tout à la fin : tout ce qui arrive pendant le combat -->
+          <section id="boite-journal" class="boite-resultats">
+            <h2>Journal du combat</h2>
+            <div id="journal-liste"></div>
           </section>
         </div>
       </div>

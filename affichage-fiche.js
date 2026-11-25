@@ -329,4 +329,5 @@ function afficherFiche() {
   afficherProtocole();
   afficherActions(ficheActions);
   afficherIdentites();
+  afficherActions(ficheActions, true);
 }

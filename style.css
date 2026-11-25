@@ -679,3 +679,28 @@ button.choisie {
 .boutons-mineure button {
   flex: 1;
 }
+/* ----- Les onglets d'une boîte (dégâts / soins) ----- */
+.onglets {
+  display: flex;
+  gap: 8px;
+}
+
+.onglets button {
+  flex: 1;
+  padding: 10px 8px;
+  background-color: transparent;
+  border: 2px solid #29f745;
+  font-size: 20px;
+}
+
+.onglets button.actif {
+  background-color: #29f745;
+  color: #1c1820;
+}
+
+/* Une partie d'onglet : ses champs empilés, comme dans une boîte */
+.zone-onglet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
