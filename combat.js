@@ -18,6 +18,9 @@ const degatType = document.getElementById("degat-type");
 const descriptionDegat = document.getElementById("description-degat");
 const messageDegat = document.getElementById("message-degat");
 const boutonRecevoir = document.getElementById("bouton-recevoir");
+const zoneDura = document.getElementById("zone-dura");
+const degatDura = document.getElementById("degat-dura");
+const resultatDegat = document.getElementById("resultat-degat");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -124,8 +127,10 @@ boutonNouvellePhase.addEventListener("click", function () {
 
 // Les 5 types de dégâts (remplis par chargerTypesDegat)
 let typesDegat = [];
+// "organique" ou "robotique" (selon la race du personnage)
+let typeEntite = "";
 
-// Remplit la liste déroulante avec les types de type-degat.json
+// Remplit la liste déroulante, et trouve le type d'entité du personnage
 async function chargerTypesDegat() {
   const reponse = await fetch("data/type-degat.json");
   typesDegat = await reponse.json();
@@ -136,20 +141,144 @@ async function chargerTypesDegat() {
     choix.textContent = type.nom;
     degatType.appendChild(choix);
   }
+
+  const race = await trouverChoix("race", "data/race.json");
+  typeEntite = race.typeEntite;
+
   afficherDescriptionDegat();
 }
 
-// Écrit la règle du type choisi sous la liste
-function afficherDescriptionDegat() {
+// Rapporte le type choisi dans la liste
+function trouverTypeDegat() {
   for (const type of typesDegat) {
     if (type.id === degatType.value) {
-      descriptionDegat.textContent = type.description;
+      return type;
     }
   }
 }
 
+// Écrit la règle du type choisi, et montre la Durabilité si le type l'utilise
+function afficherDescriptionDegat() {
+  const type = trouverTypeDegat();
+  descriptionDegat.textContent = type.description;
+  zoneDura.hidden = type.reductionParDura === null;
+}
+
 // Quand le joueur change de type, on change la description
 degatType.addEventListener("change", afficherDescriptionDegat);
+
+// Calcule les dégâts reçus et les retire de l'armure, puis de la vitalité
+function recevoirDegats() {
+  messageDegat.textContent = "";
+  resultatDegat.textContent = "";
+  const type = trouverTypeDegat();
+
+  // 1. Le montant annoncé par le DM
+  let montant = Number(degatMontant.value);
+  if (
+    degatMontant.value === "" ||
+    Number.isInteger(montant) === false ||
+    montant < 0
+  ) {
+    messageDegat.textContent = "Entrer un montant de dégâts (nombre entier).";
+    return;
+  }
+
+  // Le calcul écrit étape par étape (ex. « 29 dégâts + 5 (...) − 2 (...) »)
+  let calcul = montant + " dégâts";
+  // avant : le montant avant chaque étape, pour savoir combien elle a changé
+  let avant = montant;
+
+  // 2. Bonus contre l'entité du personnage (ex. +20 %), avant la Résistance
+  const bonusEntite = type.bonusContreEntite[typeEntite];
+  if (bonusEntite !== undefined) {
+    montant = Math.floor((montant * (100 + bonusEntite)) / 100);
+    calcul =
+      calcul +
+      " + " +
+      (montant - avant) +
+      " (+" +
+      bonusEntite +
+      " % contre " +
+      typeEntite +
+      ")";
+  }
+
+  // 3. Environnemental : chaque point de Durabilité diminue de 20 %
+  if (type.reductionParDura !== null) {
+    const dura = Number(degatDura.value);
+    if (
+      Number.isInteger(dura) === false ||
+      dura < 0 ||
+      dura > valeursMax.dura
+    ) {
+      messageDegat.textContent =
+        "Entrer une Durabilité de 0 à " + valeursMax.dura + ".";
+      return;
+    }
+    if (dura > 0) {
+      avant = montant;
+      const reduction = Math.min(100, dura * type.reductionParDura);
+      montant = Math.floor((montant * (100 - reduction)) / 100);
+      calcul =
+        calcul +
+        " − " +
+        (avant - montant) +
+        " (" +
+        dura +
+        " Durabilité, −" +
+        reduction +
+        " %)";
+    }
+  }
+
+  // 4. La Résistance : seulement si le type la permet et s'il reste de l'armure
+  if (type.resistance === true && etat.armure > 0) {
+    avant = montant;
+    montant = Math.max(0, montant - valeursMax.res);
+    const retire = avant - montant;
+    if (retire >= 0) {
+      calcul = calcul + " − " + retire + " (Résistance)";
+    } else {
+      calcul = calcul + " + " + -retire + " (Résistance négative)";
+    }
+  }
+
+  // 5. L'armure d'abord, puis le reste dans la vitalité (Vorace : tout dans la vitalité)
+  let surArmure = 0;
+  if (type.directVitalite === false) {
+    surArmure = Math.min(montant, etat.armure);
+  }
+  const surVitalite = montant - surArmure;
+  etat.armure = etat.armure - surArmure;
+  etat.vitalite = etat.vitalite - surVitalite;
+
+  // 6. Le calcul complet, puis inconscient ou mort
+  let texte =
+    calcul +
+    " = " +
+    montant +
+    " → armure −" +
+    surArmure +
+    ", vitalité −" +
+    surVitalite +
+    ".";
+  if (etat.vitalite <= -11) {
+    texte = texte + " Le personnage est mort.";
+  } else if (etat.vitalite <= 0) {
+    etat.updates = [];
+    texte =
+      texte + " Le personnage est inconscient : ses updates sont retirées.";
+  }
+  // 7. On enregistre, on affiche, et on vide les champs
+  enregistrerEtat();
+  afficherEtat();
+  resultatDegat.textContent = texte;
+  degatMontant.value = "";
+  degatDura.value = 0;
+}
+
+boutonRecevoir.addEventListener("click", recevoirDegats);
 // ----------------------------------- Les protocoles ---------------------------------
 
 // Fabrique le bloc d'UNE compétence apprise et le rapporte
@@ -429,10 +558,12 @@ if (choisirPersonnageDeLAdresse() === false) {
   messageIntrouvable.textContent = "Personnage introuvable.";
   ficheCombat.hidden = true;
   etatCombat.hidden = true;
+  boiteDegats.hidden = true;
 } else {
   remplirBascule();
   combatNom.textContent = personnageAffiche.nom;
   demarrerEtat();
+  chargerTypesDegat();
   afficherValeurs(combatValeurs, false, ["armure", "vitalite"]);
   afficherActions(combatActions);
   chargerActionsMineures();
