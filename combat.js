@@ -50,6 +50,11 @@ const compteMineures = document.getElementById("compte-mineures");
 const boutonCritiqueMineure = document.getElementById("bouton-critique-mineure");
 const boutonAnnulerCritique = document.getElementById("bouton-annuler-critique");
 const boutonEchange = document.getElementById("bouton-echange");
+const compteMajeures = document.getElementById("compte-majeures");
+const boutonCritiqueMajeure = document.getElementById("bouton-critique-majeure");
+const boutonAnnulerCritiqueMajeure = document.getElementById(
+  "bouton-annuler-critique-majeure",
+);
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -209,6 +214,7 @@ function afficherEtat() {
   afficherUpdates();
   afficherMineures();
   afficherMineuresEnPlus();
+  afficherMajeuresEnPlus();
 }
 
 // Le tout premier combat du personnage : tout au maximum, aucune update
@@ -229,6 +235,8 @@ function etatDeDepart() {
     mineuresDuTour: [],
     critiquesMineures: 0,
     echangeMajeure: false,
+    competencesUtilisees: [],
+    critiquesMajeures: 0,
 
   };
   enregistrerEtat();
@@ -251,6 +259,8 @@ function nouvellePhase(titre) {
   etat.dura = valeursMax.dura;
   etat.critiquesMineures = 0;
   etat.echangeMajeure = false;
+    etat.competencesUtilisees = [];
+  etat.critiquesMajeures = 0;
   journal.push({ titre: titre, debut: Date.now(), evenements: [] });
   enregistrerEtat();
   choisirALancer(null, 0);
@@ -370,6 +380,12 @@ async function demarrerEtat() {
     }
     if (etat.echangeMajeure === undefined) {
       etat.echangeMajeure = false;
+    }
+        if (etat.competencesUtilisees === undefined) {
+      etat.competencesUtilisees = [];
+    }
+    if (etat.critiquesMajeures === undefined) {
+      etat.critiquesMajeures = 0;
     }
     // Un état enregistré avant K6d n'a pas encore PM, JDC et Durabilité
     for (const cle of ["pm", "jdc", "dura"]) {
@@ -634,14 +650,12 @@ function afficherSurchauffes() {
     const id = element.competence.id;
     const tours = etat.surchauffes[id] || 0;
     const duTour = etat.competenceDuTour;
-    // La compétence du tour a-t-elle déjà été utilisée (dégâts ou échec) ?
-    const dejaUtilisee = duTour !== null && duTour.utilisee === true;
 
-    // On enlève le contour ; on le remet seulement sur la compétence choisie
+    // On enlève le contour ; on le remet seulement sur les compétences du tour
     element.bouton.classList.remove("choisie");
 
-    if (dejaUtilisee && duTour.id === id) {
-      // Utilisée ce tour : verrouillée, on ne peut plus l'annuler
+    if (estUtiliseeCeTour(id)) {
+      // Lancée ce tour : verrouillée
       element.bouton.disabled = true;
       element.bouton.classList.add("choisie");
       element.bouton.textContent = "Utilisée ce tour";
@@ -662,15 +676,19 @@ function afficherSurchauffes() {
       // La majeure a été échangée contre 2 mineures : plus de compétence ce tour
       element.bouton.disabled = true;
       element.bouton.textContent = "Majeure échangée";
-    } else if (dejaUtilisee) {
-      // Une autre compétence a déjà été utilisée : l'action majeure est faite
+    } else if (etat.tourEnCours && degatsEnAttente()) {
+      // Une compétence lancée attend encore ses dégâts
       element.bouton.disabled = true;
-      element.bouton.textContent = "Action majeure déjà faite";
+      element.bouton.textContent = "Infliger d'abord les dégâts";
     } else if (duTour !== null && duTour.id === id) {
-      // La compétence choisie ce tour : la toucher encore l'annule
+      // La compétence choisie : la toucher encore l'annule
       element.bouton.disabled = false;
       element.bouton.classList.add("choisie");
       element.bouton.textContent = "Choisie ce tour (toucher pour annuler)";
+    } else if (etat.tourEnCours && majeureDisponible() === false) {
+      // Plus de majeure (il faut un 20 pour en avoir une autre)
+      element.bouton.disabled = true;
+      element.bouton.textContent = "Action majeure déjà faite";
     } else {
       element.bouton.disabled = false;
       element.bouton.textContent = "Utiliser";
@@ -678,24 +696,31 @@ function afficherSurchauffes() {
   }
 }
 
-// Fin du tour : la surchauffe de la compétence choisie commence
+// Fin du tour : la compétence encore choisie est verrouillée, puis tout est noté au journal
 function terminerTour() {
-  const duTour = etat.competenceDuTour;
   let texte = "Fin du tour.";
 
-  if (duTour !== null) {
-    // Pas encore utilisée (ex. compétence sans dégâts) : sa surchauffe commence ici
-    if (duTour.utilisee !== true) {
-      if (duTour.ultime) {
-        etat.ultimes.push(duTour.id);
-      } else {
-        etat.surchauffes[duTour.id] = duTour.tours;
-      }
-      texte =
-        "Fin du tour : " + duTour.nom + " (NDC " + duTour.ndc + ") utilisée.";
+  // Une compétence choisie mais pas lancée (ex. sans dégâts) : sa surchauffe commence ici
+  verrouillerCompetence();
+
+  // Les compétences utilisées ce tour
+  if (etat.competencesUtilisees.length > 0) {
+    const noms = [];
+    for (const utilisee of etat.competencesUtilisees) {
+      noms.push(utilisee.nom + " (NDC " + utilisee.ndc + ")");
     }
-    etat.competenceDuTour = null;
+    texte = texte + " Compétences : " + noms.join(", ") + ".";
   }
+  if (etat.critiquesMajeures > 0) {
+    texte =
+      texte +
+      " 20 sur une action majeure : " +
+      etat.critiquesMajeures +
+      " fois.";
+  }
+  etat.competencesUtilisees = [];
+  etat.critiquesMajeures = 0;
+
   // Les updates qui comptent en tours actifs perdent 1 ; à 0, elles finissent
   const gardees = [];
   for (const active of etat.updates) {
@@ -774,6 +799,8 @@ function commencerTour() {
   etat.casesTour = {};
   etat.mineuresDuTour = [];
   etat.contreAttaque = false;
+    etat.competencesUtilisees = [];
+  etat.critiquesMajeures = 0;
   etat.pm = valeursMax.pm; // les PM dépensés reviennent
     etat.critiquesMineures = 0;
   etat.echangeMajeure = false;
@@ -863,20 +890,13 @@ lancerBonus.addEventListener("input", afficherLancer);
 function terminerCompetence(sorte, montant, texte) {
   ajouterAuJournal(sorte, montant, texte);
 
-  // La compétence du tour : sa surchauffe commence maintenant
-  // (en contre-attaque, competenceDuTour est null : la surchauffe est déjà faite)
-  const duTour = etat.competenceDuTour;
+  // La compétence choisie : verrouillée, sa surchauffe commence maintenant
+  // (contre-attaque ou déjà verrouillée par un 20 : competenceDuTour est null, rien à faire)
   if (
-    duTour !== null &&
-    duTour.id === aLancer.competence.id &&
-    duTour.utilisee !== true
+    etat.competenceDuTour !== null &&
+    etat.competenceDuTour.id === aLancer.competence.id
   ) {
-    if (duTour.ultime) {
-      etat.ultimes.push(duTour.id);
-    } else {
-      etat.surchauffes[duTour.id] = duTour.tours;
-    }
-    duTour.utilisee = true;
+    verrouillerCompetence();
   }
 
   aLancer.fait = true;
@@ -1234,14 +1254,8 @@ let boutonsCompetences = [];
 // Le joueur choisit une compétence pour ce tour (ou annule son choix)
 // tours : sa surchauffe (de niveau.json) ; l'ultime n'en a pas
 function utiliserCompetence(competence, ndc, tours) {
-  // Compétence déjà utilisée ce tour : plus moyen de changer
-  if (
-    etat.competenceDuTour !== null &&
-    etat.competenceDuTour.utilisee === true
-  ) {
-    return;
-  }
-  // En contre-attaque : la compétence est utilisée tout de suite
+
+    // En contre-attaque : la compétence est utilisée tout de suite
   if (etat.contreAttaque) {
     if (competence.ultime === true) {
       etat.ultimes.push(competence.id);
@@ -1273,12 +1287,11 @@ function utiliserCompetence(competence, ndc, tours) {
       ndc: ndc,
       tours: tours,
       ultime: competence.ultime === true,
-      utilisee: false,
     };
   }
 
   // Une compétence de combat, c'est l'action majeure du tour
-  etat.casesTour.majeure = etat.competenceDuTour !== null;
+cocherMajeure();
 
   // La boîte des dégâts suit le choix (annulé : on la ferme)
   if (etat.competenceDuTour === null) {
@@ -1742,7 +1755,7 @@ async function chargerReglesTour() {
 
 // Combien d'actions mineures sont permises ce tour
 function mineuresPermises() {
-  // 1 de base, + 2 par 20 obtenu sur une action mineure
+  // 2 de base, + 2 par 20 obtenu sur une action mineure
   let permises = mineuresDeBase + etat.critiquesMineures * 2;
   // + 2 si l'action majeure a été échangée
   if (etat.echangeMajeure) {
@@ -1774,9 +1787,9 @@ function afficherMineuresEnPlus() {
   compteMineures.textContent =
     "Actions mineures : " + utilisees + " / " + permises;
 
-  // Un 20 : seulement pendant son tour, et pas plus de 20 que d'actions mineures faites
-  boutonCritiqueMineure.disabled =
-    horsTour || etat.critiquesMineures >= etat.mineuresDuTour.length;
+    // Il faut une majeure libre (de base ou gagnée par un 20), et aucune compétence choisie
+    boutonEchange.disabled =
+      horsTour || etat.competenceDuTour !== null || majeureDisponible() === false;
 
   // Annuler un 20 : seulement s'il y en a un, et si les 2 mineures ne sont pas déjà dépensées
   boutonAnnulerCritique.hidden = etat.critiquesMineures === 0;
@@ -1812,12 +1825,131 @@ boutonAnnulerCritique.addEventListener("click", function () {
 // Échanger (ou annuler l'échange) : la case « Action majeure » suit
 boutonEchange.addEventListener("click", function () {
   etat.echangeMajeure = !etat.echangeMajeure;
-  etat.casesTour.majeure = etat.echangeMajeure;
+  cocherMajeure();
+  enregistrerEtat();
+  afficherEtat();
+});
+
+// ----------------------------------- Les actions majeures en plus ---------------------------------
+
+// Verrouille la compétence choisie : sa surchauffe commence, elle passe dans la liste des utilisées
+function verrouillerCompetence() {
+  const duTour = etat.competenceDuTour;
+  if (duTour === null) {
+    return; // rien de choisi (ex. déjà verrouillée par un 20)
+  }
+  if (duTour.ultime) {
+    etat.ultimes.push(duTour.id);
+  } else {
+    etat.surchauffes[duTour.id] = duTour.tours;
+  }
+  etat.competencesUtilisees.push({
+    id: duTour.id,
+    nom: duTour.nom,
+    ndc: duTour.ndc,
+  });
+  etat.competenceDuTour = null;
+}
+
+// Cette compétence a-t-elle déjà été lancée ce tour ?
+function estUtiliseeCeTour(id) {
+  for (const utilisee of etat.competencesUtilisees) {
+    if (utilisee.id === id) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// 1 majeure de base, + 1 par 20
+function majeuresPermises() {
+  return 1 + etat.critiquesMajeures;
+}
+
+// Les compétences de ce tour : les utilisées + celle choisie en ce moment
+function compterCompetencesDuTour() {
+  let nombre = etat.competencesUtilisees.length;
+  if (etat.competenceDuTour !== null) {
+    nombre = nombre + 1;
+  }
+  return nombre;
+}
+
+// Les majeures dépensées : les compétences + l'échange
+function majeuresDepensees() {
+  let depensees = compterCompetencesDuTour();
+  if (etat.echangeMajeure) {
+    depensees = depensees + 1;
+  }
+  return depensees;
+}
+
+// Reste-t-il une majeure pour une NOUVELLE compétence ?
+// (la compétence choisie ne compte pas : on peut toujours changer d'idée)
+function majeureDisponible() {
+  let bloquees = etat.competencesUtilisees.length;
+  if (etat.echangeMajeure) {
+    bloquees = bloquees + 1;
+  }
+  return majeuresPermises() > bloquees;
+}
+
+// La case « Action majeure » est cochée dès qu'une majeure est dépensée
+function cocherMajeure() {
+  etat.casesTour.majeure = majeuresDepensees() > 0;
+}
+
+// Une compétence verrouillée par un 20 attend encore ses dégâts ?
+function degatsEnAttente() {
+  if (aLancer === null || aLancer.fait) {
+    return false;
+  }
+  const typeDegat = aLancer.competence.typeDegat;
+  if (typeDegat === null || typeDegat === undefined) {
+    return false; // pas de dégâts à lancer
+  }
+  return estUtiliseeCeTour(aLancer.competence.id);
+}
+
+// Écrit le compte des majeures, puis bloque ou débloque les 2 boutons du 20
+function afficherMajeuresEnPlus() {
+  if (etat === null) {
+    return;
+  }
+  const horsTour = etat.tourEnCours === false;
+
+  compteMajeures.textContent =
+    "Actions majeures : " + majeuresDepensees() + " / " + majeuresPermises();
+
+  // Un 20 : pendant son tour, pas après un échange, et pas plus de 20 que de compétences lancées
+  boutonCritiqueMajeure.disabled =
+    horsTour ||
+    etat.echangeMajeure ||
+    etat.critiquesMajeures >= compterCompetencesDuTour();
+
+  // Annuler un 20 : seulement si la majeure gagnée n'est pas déjà dépensée
+  boutonAnnulerCritiqueMajeure.hidden = etat.critiquesMajeures === 0;
+  boutonAnnulerCritiqueMajeure.disabled =
+    majeuresDepensees() >= majeuresPermises();
+}
+
+// Un 20 pendant une action majeure : la compétence est lancée (verrouillée), +1 majeure
+boutonCritiqueMajeure.addEventListener("click", function () {
+  verrouillerCompetence();
+  etat.critiquesMajeures = etat.critiquesMajeures + 1;
+  enregistrerEtat();
+  afficherEtat();
+});
+
+// Erreur : on retire un 20 (la compétence reste utilisée)
+boutonAnnulerCritiqueMajeure.addEventListener("click", function () {
+  etat.critiquesMajeures = etat.critiquesMajeures - 1;
   enregistrerEtat();
   afficherEtat();
 });
 
 // ----------------------------------- Les onglets dégâts / soins ---------------------------------
+
 
 // Montre une seule partie de la boîte : les dégâts (true) ou les soins (false)
 function montrerOnglet(montrerDegats) {
