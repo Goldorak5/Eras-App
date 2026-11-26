@@ -327,7 +327,6 @@ function afficherFiche() {
   afficherChoix("sexe", "data/sexe.json", ficheSexe);
   afficherAdn();
   afficherProtocole();
-  afficherActions(ficheActions);
   afficherIdentites();
   afficherActions(ficheActions, true);
 }

@@ -1031,20 +1031,6 @@ async function chargerActionsTour() {
   const reponse = await fetch("data/action-tour.json");
   const actions = await reponse.json();
 
-  // Les actions mineures des branches les plus hautes, en premier
-  const gagnantes = await trouverBranchesPlusHautes();
-  const speciales = [];
-  for (const branche of gagnantes) {
-    speciales.push({
-      id: "branche-" + branche.id,
-      nom: branche.actionMineure.nom,
-      cout: 1,
-      resume: branche.actionMineure.description || "Description à venir.",
-      effet: null,
-      couleur: branche.couleur,
-    });
-  }
-  const toutes = speciales.concat(actions);
   for (const action of actions) {
     const etiquette = document.createElement("label");
     etiquette.className = "case-tour";
@@ -1441,6 +1427,21 @@ async function chargerActionsMineures() {
   const reponse = await fetch("data/action-mineure.json");
   const actions = await reponse.json();
 
+  // Les actions mineures des branches les plus hautes, en premier
+  const gagnantes = await trouverBranchesPlusHautes();
+  const speciales = [];
+  for (const branche of gagnantes) {
+    speciales.push({
+      id: "branche-" + branche.id,
+      nom: branche.actionMineure.nom,
+      cout: 1,
+      resume: branche.actionMineure.description || "Description à venir.",
+      effet: null,
+      couleur: branche.couleur,
+    });
+  }
+  const toutes = speciales.concat(actions);
+
   for (const action of toutes) {
     const bloc = document.createElement("div");
     bloc.className = "branche-bloc";
@@ -1649,7 +1650,6 @@ if (choisirPersonnageDeLAdresse() === false) {
     "jdc",
     "dura",
   ]);
-  afficherActions(combatActions);
   chargerActionsMineures();
   afficherIdentitesCombat();
   afficherProtocolesCombat();
