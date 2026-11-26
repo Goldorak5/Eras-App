@@ -46,6 +46,10 @@ const boutonAjouterUpdate = document.getElementById("bouton-ajouter-update");
 const boiteVie = document.getElementById("boite-vie");
 const ongletDegats = document.getElementById("onglet-degats");
 const ongletSoins = document.getElementById("onglet-soins");
+const compteMineures = document.getElementById("compte-mineures");
+const boutonCritiqueMineure = document.getElementById("bouton-critique-mineure");
+const boutonAnnulerCritique = document.getElementById("bouton-annuler-critique");
+const boutonEchange = document.getElementById("bouton-echange");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -204,6 +208,7 @@ function afficherEtat() {
   afficherTour();
   afficherUpdates();
   afficherMineures();
+  afficherMineuresEnPlus();
 }
 
 // Le tout premier combat du personnage : tout au maximum, aucune update
@@ -222,6 +227,9 @@ function etatDeDepart() {
     jdc: valeursMax.jdc,
     dura: valeursMax.dura,
     mineuresDuTour: [],
+    critiquesMineures: 0,
+    echangeMajeure: false,
+
   };
   enregistrerEtat();
   afficherEtat();
@@ -241,6 +249,8 @@ function nouvellePhase(titre) {
   etat.pm = valeursMax.pm;
   etat.jdc = valeursMax.jdc;
   etat.dura = valeursMax.dura;
+  etat.critiquesMineures = 0;
+  etat.echangeMajeure = false;
   journal.push({ titre: titre, debut: Date.now(), evenements: [] });
   enregistrerEtat();
   choisirALancer(null, 0);
@@ -354,6 +364,12 @@ async function demarrerEtat() {
     }
     if (etat.mineuresDuTour === undefined) {
       etat.mineuresDuTour = [];
+    }
+        if (etat.critiquesMineures === undefined) {
+      etat.critiquesMineures = 0;
+    }
+    if (etat.echangeMajeure === undefined) {
+      etat.echangeMajeure = false;
     }
     // Un état enregistré avant K6d n'a pas encore PM, JDC et Durabilité
     for (const cle of ["pm", "jdc", "dura"]) {
@@ -642,6 +658,10 @@ function afficherSurchauffes() {
       // Hors de son tour : seulement en contre-attaque
       element.bouton.disabled = true;
       element.bouton.textContent = "Hors de mon tour";
+    } else if (etat.echangeMajeure) {
+      // La majeure a été échangée contre 2 mineures : plus de compétence ce tour
+      element.bouton.disabled = true;
+      element.bouton.textContent = "Majeure échangée";
     } else if (dejaUtilisee) {
       // Une autre compétence a déjà été utilisée : l'action majeure est faite
       element.bouton.disabled = true;
@@ -703,6 +723,18 @@ function terminerTour() {
     texte = texte + " Actions mineures : " + noms.join(", ") + ".";
   }
   etat.mineuresDuTour = [];
+    if (etat.critiquesMineures > 0) {
+    texte =
+      texte +
+      " 20 sur une action mineure : " +
+      etat.critiquesMineures +
+      " fois.";
+  }
+  if (etat.echangeMajeure) {
+    texte = texte + " Action majeure échangée contre 2 mineures.";
+  }
+  etat.critiquesMineures = 0;
+  etat.echangeMajeure = false;
   etat.tourEnCours = false;
   ajouterAuJournal("finTour", 0, texte);
   enregistrerEtat();
@@ -743,6 +775,8 @@ function commencerTour() {
   etat.mineuresDuTour = [];
   etat.contreAttaque = false;
   etat.pm = valeursMax.pm; // les PM dépensés reviennent
+    etat.critiquesMineures = 0;
+  etat.echangeMajeure = false;
 
   // 4. Le journal, puis on enregistre et on affiche tout
   texte = texte + ".";
@@ -1610,23 +1644,28 @@ function compterMineure(id) {
 }
 
 // Faire une action mineure (encore une fois)
-function faireMineure(action) {
+function faireMineure(actionMineure) {
   // On applique son effet et on note ce qui est vraiment gagné
   const gains = {};
-  if (action.effet !== null) {
-    for (const cle in action.effet) {
+  if (actionMineure.effet !== null) {
+    for (const cle in actionMineure.effet) {
       const avant = etat[cle];
-      let apres = avant + action.effet[cle];
+      let apres = avant + actionMineure.effet[cle];
       // Consolidation : jamais plus haut que le maximum
       // (mais on n'enlève rien si on est déjà au-dessus, ex. Barrière)
-      if (action.limiteAuMaximum === true) {
+      if (actionMineure.limiteAuMaximum === true) {
         apres = Math.max(avant, Math.min(valeursMax[cle], apres));
       }
       etat[cle] = apres;
       gains[cle] = apres - avant;
     }
   }
-  etat.mineuresDuTour.push({ id: action.id, nom: action.nom, gains: gains });
+  etat.mineuresDuTour.push({
+    id: actionMineure.id,
+    nom: actionMineure.nom,
+    cout: actionMineure.cout,
+    gains: gains,
+  });
 
   // Une action mineure faite : la case du tour est cochée
   etat.casesTour.mineure = true;
@@ -1672,6 +1711,10 @@ function afficherMineures() {
     if (etat.tourEnCours === false) {
       element.boutonFaire.disabled = true;
       element.boutonFaire.textContent = "Hors de mon tour";
+    } else if (mineuresUtilisees() + element.action.cout > mineuresPermises()) {
+      // Plus assez d'actions mineures pour celle-ci
+      element.boutonFaire.disabled = true;
+      element.boutonFaire.textContent = "Pas assez d'actions mineures";
     } else if (nombre > 0) {
       element.boutonFaire.disabled = false;
       element.boutonFaire.classList.add("choisie");
@@ -1682,6 +1725,97 @@ function afficherMineures() {
     }
   }
 }
+
+
+// ----------------------------------- Les actions mineures en plus ---------------------------------
+// Le nombre d'actions mineures de chaque tour (lu dans niveau.json)
+let mineuresDeBase = 0;
+
+// Lit la règle du tour dans niveau.json, puis met à jour les boutons
+async function chargerReglesTour() {
+  const reponse = await fetch("data/niveau.json");
+  const regles = await reponse.json();
+  mineuresDeBase = regles.combat.mineuresParTour;
+  afficherMineures();
+  afficherMineuresEnPlus();
+}
+
+// Combien d'actions mineures sont permises ce tour
+function mineuresPermises() {
+  // 1 de base, + 2 par 20 obtenu sur une action mineure
+  let permises = mineuresDeBase + etat.critiquesMineures * 2;
+  // + 2 si l'action majeure a été échangée
+  if (etat.echangeMajeure) {
+    permises = permises + 2;
+  }
+  return permises;
+}
+
+// Combien d'actions mineures sont déjà dépensées ce tour
+function mineuresUtilisees() {
+  let utilisees = 0;
+  for (const faite of etat.mineuresDuTour) {
+    // Une ancienne action enregistrée sans coût compte pour 1
+    utilisees = utilisees + (faite.cout || 1);
+  }
+  return utilisees;
+}
+
+// Écrit le compte, puis bloque ou débloque les 3 boutons
+function afficherMineuresEnPlus() {
+  // L'état n'est peut-être pas encore chargé
+  if (etat === null) {
+    return;
+  }
+  const permises = mineuresPermises();
+  const utilisees = mineuresUtilisees();
+  const horsTour = etat.tourEnCours === false;
+
+  compteMineures.textContent =
+    "Actions mineures : " + utilisees + " / " + permises;
+
+  // Un 20 : seulement pendant son tour, et pas plus de 20 que d'actions mineures faites
+  boutonCritiqueMineure.disabled =
+    horsTour || etat.critiquesMineures >= etat.mineuresDuTour.length;
+
+  // Annuler un 20 : seulement s'il y en a un, et si les 2 mineures ne sont pas déjà dépensées
+  boutonAnnulerCritique.hidden = etat.critiquesMineures === 0;
+  boutonAnnulerCritique.disabled = utilisees > permises - 2;
+
+  // L'échange de la majeure
+  boutonEchange.classList.remove("choisie");
+  if (etat.echangeMajeure) {
+    boutonEchange.textContent = "Annuler l'échange";
+    boutonEchange.classList.add("choisie");
+    boutonEchange.disabled = utilisees > permises - 2;
+  } else {
+    boutonEchange.textContent = "Échanger ma majeure contre 2 mineures";
+    // Impossible si une compétence est déjà choisie (la majeure est prise)
+    boutonEchange.disabled = horsTour || etat.competenceDuTour !== null;
+  }
+}
+
+// Un 20 pendant une action mineure : 2 actions mineures de plus
+boutonCritiqueMineure.addEventListener("click", function () {
+  etat.critiquesMineures = etat.critiquesMineures + 1;
+  enregistrerEtat();
+  afficherEtat();
+});
+
+// Erreur : on retire un 20
+boutonAnnulerCritique.addEventListener("click", function () {
+  etat.critiquesMineures = etat.critiquesMineures - 1;
+  enregistrerEtat();
+  afficherEtat();
+});
+
+// Échanger (ou annuler l'échange) : la case « Action majeure » suit
+boutonEchange.addEventListener("click", function () {
+  etat.echangeMajeure = !etat.echangeMajeure;
+  etat.casesTour.majeure = etat.echangeMajeure;
+  enregistrerEtat();
+  afficherEtat();
+});
 
 // ----------------------------------- Les onglets dégâts / soins ---------------------------------
 
@@ -1733,5 +1867,6 @@ if (choisirPersonnageDeLAdresse() === false) {
   afficherProtocolesCombat();
   chargerActionsTour();
   chargerUpdates();
+  chargerReglesTour();
   afficherActions(combatActions, false);
 }
