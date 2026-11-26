@@ -670,13 +670,14 @@ button.choisie {
   border-left-color: #4fa3ff;
 }
 
-/* Les deux boutons d'une action mineure, côte à côte */
-.boutons-mineure {
+.boutons-mineure,
+.boutons-lancer {
   display: flex;
   gap: 8px;
 }
 
-.boutons-mineure button {
+.boutons-mineure button,
+.boutons-lancer button {
   flex: 1;
 }
 /* ----- Les onglets d'une boîte (dégâts / soins) ----- */

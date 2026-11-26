@@ -67,9 +67,12 @@
 
             <p id="message-lancer" class="erreur"></p>
             <p id="resultat-lancer" class="detail-valeur"></p>
-            <button id="bouton-infliger" type="button">
-              Infliger les dégâts
-            </button>
+            <div class="boutons-lancer">
+              <button id="bouton-infliger" type="button">
+                Infliger les dégâts
+              </button>
+              <button id="bouton-echec" type="button">Échec</button>
+            </div>
           </section>
           <!--------------------------- L'état du combat en cours ----------------->
           <section id="etat-combat" class="boite-resultats">
@@ -193,7 +196,7 @@
           <section id="fiche-combat" class="fiche">
             <!-- D'abord le plus important : protocoles et actions mineures -->
             <div class="ligne-fiche">
-              <details open>
+              <details>
                 <summary class="titre-ligne">Protocoles</summary>
                 <div id="combat-protocoles" class="adn-fiche">
                   <strong>Aucun</strong>
@@ -202,7 +205,7 @@
             </div>
 
             <div class="ligne-fiche">
-              <details open>
+              <details>
                 <summary class="titre-ligne">
                   Actions mineures générales
                 </summary>
@@ -212,7 +215,7 @@
 
             <!-- Ensuite : à consulter au besoin -->
             <div class="ligne-fiche">
-              <details open>
+              <details>
                 <summary class="titre-ligne">Valeurs de combat</summary>
                 <div id="combat-valeurs" class="adn-fiche">
                   <strong>Aucune</strong>
@@ -221,7 +224,7 @@
             </div>
 
             <div class="ligne-fiche">
-              <details open>
+              <details>
                 <summary class="titre-ligne">Actions rapide</summary>
                 <div id="combat-actions" class="adn-fiche">
                   <strong>Aucune</strong>
@@ -230,7 +233,7 @@
             </div>
 
             <div class="ligne-fiche">
-              <details open>
+              <details>
                 <summary class="titre-ligne">Identités de combat</summary>
                 <div id="combat-identites" class="adn-fiche">
                   <strong>Aucune</strong>

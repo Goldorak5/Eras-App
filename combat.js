@@ -38,6 +38,7 @@ const lancerTotal = document.getElementById("lancer-total");
 const messageLancer = document.getElementById("message-lancer");
 const resultatLancer = document.getElementById("resultat-lancer");
 const boutonInfliger = document.getElementById("bouton-infliger");
+const boutonEchec = document.getElementById("bouton-echec");
 const boiteUpdates = document.getElementById("boite-updates");
 const listeUpdates = document.getElementById("liste-updates");
 const updateChoix = document.getElementById("update-choix");
@@ -53,6 +54,8 @@ let etendueCombat = 1;
 // Toutes les phases de combat du personnage, la plus récente à la fin
 // ex. [ { titre: "Combat 1", debut: 1764..., evenements: [ ... ] } ]
 let journal = [];
+// La phase en cours est-elle ouverte ? (fermée au départ)
+let journalOuvert = false;
 
 // Écrit le journal dans le carnet de ce personnage
 function enregistrerJournal() {
@@ -114,7 +117,13 @@ function fabriquerLigneJournal(evenement) {
 // enCours : true pour la phase en cours (ouverte, sans bouton Supprimer)
 function fabriquerPhaseJournal(phase, position, enCours) {
   const tiroir = document.createElement("details");
-  tiroir.open = enCours;
+  // La phase en cours : on garde le choix du joueur (ouvert ou fermé)
+  if (enCours) {
+    tiroir.open = journalOuvert;
+    tiroir.addEventListener("toggle", function () {
+      journalOuvert = tiroir.open;
+    });
+  }
 
   // Le titre, toujours visible
   const titre = document.createElement("summary");
@@ -609,11 +618,21 @@ function afficherSurchauffes() {
     const id = element.competence.id;
     const tours = etat.surchauffes[id] || 0;
     const duTour = etat.competenceDuTour;
+    // La compétence du tour a-t-elle déjà été utilisée (dégâts ou échec) ?
+    const dejaUtilisee = duTour !== null && duTour.utilisee === true;
 
     // On enlève le contour ; on le remet seulement sur la compétence choisie
     element.bouton.classList.remove("choisie");
 
-    if (element.competence.ultime === true && etat.ultimes.includes(id)) {
+    if (dejaUtilisee && duTour.id === id) {
+      // Utilisée ce tour : verrouillée, on ne peut plus l'annuler
+      element.bouton.disabled = true;
+      element.bouton.classList.add("choisie");
+      element.bouton.textContent = "Utilisée ce tour";
+    } else if (
+      element.competence.ultime === true &&
+      etat.ultimes.includes(id)
+    ) {
       element.bouton.disabled = true;
       element.bouton.textContent = "Déjà utilisée (cette phase)";
     } else if (tours > 0) {
@@ -623,6 +642,10 @@ function afficherSurchauffes() {
       // Hors de son tour : seulement en contre-attaque
       element.bouton.disabled = true;
       element.bouton.textContent = "Hors de mon tour";
+    } else if (dejaUtilisee) {
+      // Une autre compétence a déjà été utilisée : l'action majeure est faite
+      element.bouton.disabled = true;
+      element.bouton.textContent = "Action majeure déjà faite";
     } else if (duTour !== null && duTour.id === id) {
       // La compétence choisie ce tour : la toucher encore l'annule
       element.bouton.disabled = false;
@@ -641,13 +664,16 @@ function terminerTour() {
   let texte = "Fin du tour.";
 
   if (duTour !== null) {
-    if (duTour.ultime) {
-      etat.ultimes.push(duTour.id);
-    } else {
-      etat.surchauffes[duTour.id] = duTour.tours;
+    // Pas encore utilisée (ex. compétence sans dégâts) : sa surchauffe commence ici
+    if (duTour.utilisee !== true) {
+      if (duTour.ultime) {
+        etat.ultimes.push(duTour.id);
+      } else {
+        etat.surchauffes[duTour.id] = duTour.tours;
+      }
+      texte =
+        "Fin du tour : " + duTour.nom + " (NDC " + duTour.ndc + ") utilisée.";
     }
-    texte =
-      "Fin du tour : " + duTour.nom + " (NDC " + duTour.ndc + ") utilisée.";
     etat.competenceDuTour = null;
   }
   // Les updates qui comptent en tours actifs perdent 1 ; à 0, elles finissent
@@ -728,7 +754,7 @@ function commencerTour() {
 
 // ----------------------------------- Lancer les dégâts ---------------------------------
 
-// La compétence dont on lance les dégâts : { competence, ndc }, ou null
+// La compétence dont on lance les dégâts : { competence, ndc, fait }, ou null
 let aLancer = null;
 
 // Choisit la compétence à lancer (null : on ferme la boîte)
@@ -736,7 +762,7 @@ function choisirALancer(competence, ndc) {
   if (competence === null) {
     aLancer = null;
   } else {
-    aLancer = { competence: competence, ndc: ndc };
+    aLancer = { competence: competence, ndc: ndc, fait: false };
   }
   lancerBonus.value = "";
   lancerTotal.value = "";
@@ -768,6 +794,10 @@ function afficherLancer() {
   }
   boiteLancer.hidden = false;
 
+  // Déjà infligés (ou échec) : les deux boutons sont grisés
+  boutonInfliger.disabled = aLancer.fait;
+  boutonEchec.disabled = aLancer.fait;
+
   const competence = aLancer.competence;
   const type = trouverTypeParId(competence.typeDegat);
   lancerTitre.textContent = "Dégâts : " + competence.nom;
@@ -793,7 +823,36 @@ function afficherLancer() {
 // Les dés bonus changent : on réécrit la ligne « À lancer »
 lancerBonus.addEventListener("input", afficherLancer);
 
-// Le total lancé + le DMG = les dégâts infligés, notés au journal
+// La même routine pour « Infliger » et « Échec » :
+// note au journal, commence la surchauffe, verrouille la compétence
+// sorte, montant, texte : pour le journal
+function terminerCompetence(sorte, montant, texte) {
+  ajouterAuJournal(sorte, montant, texte);
+
+  // La compétence du tour : sa surchauffe commence maintenant
+  // (en contre-attaque, competenceDuTour est null : la surchauffe est déjà faite)
+  const duTour = etat.competenceDuTour;
+  if (
+    duTour !== null &&
+    duTour.id === aLancer.competence.id &&
+    duTour.utilisee !== true
+  ) {
+    if (duTour.ultime) {
+      etat.ultimes.push(duTour.id);
+    } else {
+      etat.surchauffes[duTour.id] = duTour.tours;
+    }
+    duTour.utilisee = true;
+  }
+
+  aLancer.fait = true;
+  resultatLancer.textContent = texte;
+  enregistrerEtat();
+  afficherEtat();
+  afficherLancer();
+}
+
+// Le total lancé + le DMG = les dégâts infligés
 function infligerDegats() {
   messageLancer.textContent = "";
 
@@ -818,12 +877,23 @@ function infligerDegats() {
   }
   texte = texte + " = " + montant + " dégâts (" + type.nom + ").";
 
-  ajouterAuJournal("degatInflige", montant, texte);
-  resultatLancer.textContent = texte;
   lancerTotal.value = "";
+  terminerCompetence("degatInflige", montant, texte);
+}
+
+// Le défenseur a réussi sa défense : compétence utilisée, aucun dégât
+function echecCompetence() {
+  messageLancer.textContent = "";
+  const texte =
+    aLancer.competence.nom +
+    " (NDC " +
+    aLancer.ndc +
+    ") : échec, le défenseur a réussi sa défense.";
+  terminerCompetence("echec", 0, texte);
 }
 
 boutonInfliger.addEventListener("click", infligerDegats);
+boutonEchec.addEventListener("click", echecCompetence);
 
 // ----------------------------------- Les updates ---------------------------------
 
@@ -1130,6 +1200,13 @@ let boutonsCompetences = [];
 // Le joueur choisit une compétence pour ce tour (ou annule son choix)
 // tours : sa surchauffe (de niveau.json) ; l'ultime n'en a pas
 function utiliserCompetence(competence, ndc, tours) {
+  // Compétence déjà utilisée ce tour : plus moyen de changer
+  if (
+    etat.competenceDuTour !== null &&
+    etat.competenceDuTour.utilisee === true
+  ) {
+    return;
+  }
   // En contre-attaque : la compétence est utilisée tout de suite
   if (etat.contreAttaque) {
     if (competence.ultime === true) {
@@ -1162,6 +1239,7 @@ function utiliserCompetence(competence, ndc, tours) {
       ndc: ndc,
       tours: tours,
       ultime: competence.ultime === true,
+      utilisee: false,
     };
   }
 
@@ -1281,7 +1359,7 @@ function fabriquerCompetenceCombat(
 function fabriquerProtocoleCombat(protocole, points, branches, surchauffe) {
   // Le tiroir, ouvert au départ, avec le nom du protocole comme titre
   const tiroir = document.createElement("details");
-  tiroir.open = true;
+  tiroir.open = false;
 
   const titre = document.createElement("summary");
   titre.textContent = protocole.nom;
