@@ -8,8 +8,13 @@ const formulaire = document.querySelector("form");
 const messageErreur = document.getElementById("message-erreur");
 const rechercheCombat = document.getElementById("recherche-combat");
 const rechercheScenario = document.getElementById("recherche-scenario");
+const bonusCombat = document.getElementById("bonus-combat");
+const bonusScenario = document.getElementById("bonus-scenario");
 
-// Combien d'identités de chaque sorte (calculé au démarrage, servira au « Suivant »)
+// Combien d'identités données par les niveaux (calculé au démarrage)
+let baseCombat = 0;
+let baseScenario = 0;
+// Le total à choisir = niveaux + bonus (servira au « Suivant »)
 let maxCombat = 0;
 let maxScenario = 0;
 
@@ -104,6 +109,32 @@ function fabriquerCarteIdentite(identite) {
   return carte;
 }
 
+// ----------------------------------- Les identités bonus ---------------------------------
+
+// Lit un champ de bonus : un nombre entier de 0 ou plus, sinon null
+function lireBonus(champ) {
+  const nombre = Number(champ.value);
+  if (champ.value === "" || Number.isInteger(nombre) === false || nombre < 0) {
+    return null;
+  }
+  return nombre;
+}
+
+// Calcule combien d'identités choisir (niveaux + bonus) et l'écrit sur la page
+function calculerMaximums() {
+  // Un champ mal rempli compte pour 0 ici ; « Suivant » le refusera
+  maxCombat = baseCombat + (lireBonus(bonusCombat) || 0);
+  maxScenario = baseScenario + (lireBonus(bonusScenario) || 0);
+
+  nombreCombat.textContent = "Choisir " + maxCombat + " identité(s) de combat.";
+  nombreScenario.textContent =
+    "Choisir " + maxScenario + " identité(s) scénaristique(s).";
+}
+
+// Chaque chiffre écrit dans un champ de bonus refait le calcul
+bonusCombat.addEventListener("input", calculerMaximums);
+bonusScenario.addEventListener("input", calculerMaximums);
+
 // ----------------------------------- Charger la page ---------------------------------
 
 async function chargerIdentites() {
@@ -113,12 +144,21 @@ async function chargerIdentites() {
   const niveauCombat = Number(localStorage.getItem("niveauCombat"));
   const niveauScenario = Number(localStorage.getItem("niveauScenario"));
 
-  maxCombat = compterPaliers(regles.combat.niveauxIdentite, niveauCombat);
-  maxScenario = compterPaliers(regles.scenario.niveauxIdentite, niveauScenario);
+  baseCombat = compterPaliers(regles.combat.niveauxIdentite, niveauCombat);
+  baseScenario = compterPaliers(
+    regles.scenario.niveauxIdentite,
+    niveauScenario,
+  );
 
-  nombreCombat.textContent = "Choisir " + maxCombat + " identité(s) de combat.";
-  nombreScenario.textContent =
-    "Choisir " + maxScenario + " identité(s) scénaristique(s).";
+  // Les bonus déjà enregistrés : on les remet dans les champs
+  const texteBonus = localStorage.getItem("identitesBonus");
+  if (texteBonus !== null) {
+    const bonus = JSON.parse(texteBonus);
+    bonusCombat.value = bonus.combat;
+    bonusScenario.value = bonus.scenario;
+  }
+
+  calculerMaximums();
 
   // 2. La liste des identités, et ce qui décrit notre personnage
   const reponse = await fetch("data/identite.json");
@@ -160,6 +200,15 @@ formulaire.addEventListener("submit", function (evenement) {
   // On empêche la page de se recharger
   evenement.preventDefault();
 
+  // 0. Les champs de bonus doivent être des nombres entiers de 0 ou plus
+  const nombreBonusCombat = lireBonus(bonusCombat);
+  const nombreBonusScenario = lireBonus(bonusScenario);
+  if (nombreBonusCombat === null || nombreBonusScenario === null) {
+    messageErreur.textContent =
+      "Entrer un nombre d'identités bonus (0 ou plus).";
+    return;
+  }
+
   // 1. Les cases cochées de chaque sorte
   const cochesCombat = document.querySelectorAll(
     'input[name="combat"]:checked',
@@ -199,6 +248,13 @@ formulaire.addEventListener("submit", function (evenement) {
 
   // 4. On l'écrit dans le carnet, et on va voir la fiche
   localStorage.setItem("identites", JSON.stringify(identites));
+  localStorage.setItem(
+    "identitesBonus",
+    JSON.stringify({
+      combat: nombreBonusCombat,
+      scenario: nombreBonusScenario,
+    }),
+  );
   window.location.href = "creation-protocole.html";
 });
 

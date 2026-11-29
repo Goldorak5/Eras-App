@@ -21,6 +21,26 @@
       <h1>Choisir ses identités</h1>
 
       <form class="liste-choix">
+        <!-- Les identités en plus, données par le DM ou un objet -->
+        <section class="boite-resultats">
+          <h2>Identités bonus (DM)</h2>
+          <label for="bonus-combat">Identités de combat bonus</label>
+          <input
+            type="number"
+            id="bonus-combat"
+            inputmode="numeric"
+            min="0"
+            value="0"
+          />
+          <label for="bonus-scenario">Identités scénaristiques bonus</label>
+          <input
+            type="number"
+            id="bonus-scenario"
+            inputmode="numeric"
+            min="0"
+            value="0"
+          />
+        </section>
         <!-- Les identités de combat -->
         <h2>Identités de combat</h2>
         <p id="nombre-combat" class="conseil"></p>

@@ -396,6 +396,7 @@ const clesJson = [
   "pointsBonusAdn",
   "identites",
   "protocole",
+  "identitesBonus",
 ];
 
 // Les clés de travail, utiles seulement pendant la création
