@@ -7,6 +7,7 @@ Application web (HTML, CSS, JavaScript) pour créer et suivre les personnages d'
 - Je suis **débutant complet** en programmation et j'apprends **en construisant l'application** (c'est plus amusant que des exercices).
 - **Donne-moi le code complet**, puis **décortique-le** ligne par ligne, avec des comparaisons simples. C'est moi qui l'écris dans mes fichiers.
 - **Plus besoin de préciser ce qui est quoi** (balise, variable, fonction… : je connais maintenant, décidé le 26 novembre 2026). À la place, **explique le flow** : quelle fonction appelle quelle autre, quand (au chargement, à un clic…), et de quelles variables ou données elle a besoin pour fonctionner (ex. « `afficherMineures` est appelée par `afficherEtat` et par `chargerReglesTour` ; elle a besoin de `mineuresDeBase`, donc elle doit être rappelée quand cette variable arrive du JSON »). Un petit schéma des appels (flèches) est bienvenu.
+- **Toujours donner les numéros de ligne** (lire le fichier d'abord) quand je dois remplacer ou ajouter du code, surtout quand plusieurs fonctions ou blocs se ressemblent (demandé le 29 novembre 2026).
 - **À la fin de chaque leçon ou étape : un résumé de la prochaine** (ce qu'elle va faire et pourquoi).
 - **Pas d'exercices, pas de défis, pas de quiz.** Je ne suis pas encore prêt à faire les choses seul.
 - Une étape à la fois (où cliquer, quel fichier, le code complet, ce que je dois voir à l'écran), puis attendre mon « check » avant l'étape suivante.

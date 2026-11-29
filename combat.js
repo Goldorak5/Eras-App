@@ -47,11 +47,17 @@ const boiteVie = document.getElementById("boite-vie");
 const ongletDegats = document.getElementById("onglet-degats");
 const ongletSoins = document.getElementById("onglet-soins");
 const compteMineures = document.getElementById("compte-mineures");
-const boutonCritiqueMineure = document.getElementById("bouton-critique-mineure");
-const boutonAnnulerCritique = document.getElementById("bouton-annuler-critique");
+const boutonCritiqueMineure = document.getElementById(
+  "bouton-critique-mineure",
+);
+const boutonAnnulerCritique = document.getElementById(
+  "bouton-annuler-critique",
+);
 const boutonEchange = document.getElementById("bouton-echange");
 const compteMajeures = document.getElementById("compte-majeures");
-const boutonCritiqueMajeure = document.getElementById("bouton-critique-majeure");
+const boutonCritiqueMajeure = document.getElementById(
+  "bouton-critique-majeure",
+);
 const boutonAnnulerCritiqueMajeure = document.getElementById(
   "bouton-annuler-critique-majeure",
 );
@@ -237,7 +243,6 @@ function etatDeDepart() {
     echangeMajeure: false,
     competencesUtilisees: [],
     critiquesMajeures: 0,
-
   };
   enregistrerEtat();
   afficherEtat();
@@ -259,7 +264,7 @@ function nouvellePhase(titre) {
   etat.dura = valeursMax.dura;
   etat.critiquesMineures = 0;
   etat.echangeMajeure = false;
-    etat.competencesUtilisees = [];
+  etat.competencesUtilisees = [];
   etat.critiquesMajeures = 0;
   journal.push({ titre: titre, debut: Date.now(), evenements: [] });
   enregistrerEtat();
@@ -375,13 +380,13 @@ async function demarrerEtat() {
     if (etat.mineuresDuTour === undefined) {
       etat.mineuresDuTour = [];
     }
-        if (etat.critiquesMineures === undefined) {
+    if (etat.critiquesMineures === undefined) {
       etat.critiquesMineures = 0;
     }
     if (etat.echangeMajeure === undefined) {
       etat.echangeMajeure = false;
     }
-        if (etat.competencesUtilisees === undefined) {
+    if (etat.competencesUtilisees === undefined) {
       etat.competencesUtilisees = [];
     }
     if (etat.critiquesMajeures === undefined) {
@@ -748,7 +753,7 @@ function terminerTour() {
     texte = texte + " Actions mineures : " + noms.join(", ") + ".";
   }
   etat.mineuresDuTour = [];
-    if (etat.critiquesMineures > 0) {
+  if (etat.critiquesMineures > 0) {
     texte =
       texte +
       " 20 sur une action mineure : " +
@@ -799,10 +804,10 @@ function commencerTour() {
   etat.casesTour = {};
   etat.mineuresDuTour = [];
   etat.contreAttaque = false;
-    etat.competencesUtilisees = [];
+  etat.competencesUtilisees = [];
   etat.critiquesMajeures = 0;
   etat.pm = valeursMax.pm; // les PM dépensés reviennent
-    etat.critiquesMineures = 0;
+  etat.critiquesMineures = 0;
   etat.echangeMajeure = false;
 
   // 4. Le journal, puis on enregistre et on affiche tout
@@ -1254,8 +1259,7 @@ let boutonsCompetences = [];
 // Le joueur choisit une compétence pour ce tour (ou annule son choix)
 // tours : sa surchauffe (de niveau.json) ; l'ultime n'en a pas
 function utiliserCompetence(competence, ndc, tours) {
-
-    // En contre-attaque : la compétence est utilisée tout de suite
+  // En contre-attaque : la compétence est utilisée tout de suite
   if (etat.contreAttaque) {
     if (competence.ultime === true) {
       etat.ultimes.push(competence.id);
@@ -1291,7 +1295,7 @@ function utiliserCompetence(competence, ndc, tours) {
   }
 
   // Une compétence de combat, c'est l'action majeure du tour
-cocherMajeure();
+  cocherMajeure();
 
   // La boîte des dégâts suit le choix (annulé : on la ferme)
   if (etat.competenceDuTour === null) {
@@ -1739,7 +1743,6 @@ function afficherMineures() {
   }
 }
 
-
 // ----------------------------------- Les actions mineures en plus ---------------------------------
 // Le nombre d'actions mineures de chaque tour (lu dans niveau.json)
 let mineuresDeBase = 0;
@@ -1787,9 +1790,9 @@ function afficherMineuresEnPlus() {
   compteMineures.textContent =
     "Actions mineures : " + utilisees + " / " + permises;
 
-    // Il faut une majeure libre (de base ou gagnée par un 20), et aucune compétence choisie
-    boutonEchange.disabled =
-      horsTour || etat.competenceDuTour !== null || majeureDisponible() === false;
+  // Il faut une majeure libre (de base ou gagnée par un 20), et aucune compétence choisie
+  boutonEchange.disabled =
+    horsTour || etat.competenceDuTour !== null || majeureDisponible() === false;
 
   // Annuler un 20 : seulement s'il y en a un, et si les 2 mineures ne sont pas déjà dépensées
   boutonAnnulerCritique.hidden = etat.critiquesMineures === 0;
@@ -1894,9 +1897,10 @@ function majeureDisponible() {
   return majeuresPermises() > bloquees;
 }
 
-// La case « Action majeure » est cochée dès qu'une majeure est dépensée
+// La case « Action majeure » est cochée quand TOUTES les majeures permises sont dépensées
+// (un 20 en donne une de plus : la case se décoche jusqu'à ce qu'on l'utilise)
 function cocherMajeure() {
-  etat.casesTour.majeure = majeuresDepensees() > 0;
+  etat.casesTour.majeure = majeuresDepensees() >= majeuresPermises();
 }
 
 // Une compétence verrouillée par un 20 attend encore ses dégâts ?
@@ -1937,6 +1941,7 @@ function afficherMajeuresEnPlus() {
 boutonCritiqueMajeure.addEventListener("click", function () {
   verrouillerCompetence();
   etat.critiquesMajeures = etat.critiquesMajeures + 1;
+  cocherMajeure();
   enregistrerEtat();
   afficherEtat();
 });
@@ -1944,12 +1949,12 @@ boutonCritiqueMajeure.addEventListener("click", function () {
 // Erreur : on retire un 20 (la compétence reste utilisée)
 boutonAnnulerCritiqueMajeure.addEventListener("click", function () {
   etat.critiquesMajeures = etat.critiquesMajeures - 1;
+  cocherMajeure();
   enregistrerEtat();
   afficherEtat();
 });
 
 // ----------------------------------- Les onglets dégâts / soins ---------------------------------
-
 
 // Montre une seule partie de la boîte : les dégâts (true) ou les soins (false)
 function montrerOnglet(montrerDegats) {
