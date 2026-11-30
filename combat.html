@@ -33,6 +33,19 @@
       <div class="deux-colonnes">
         <!-- Colonne de gauche : ce qu'on touche pendant le combat -->
         <div class="colonne">
+          <!-- Au début de chaque phase : l'équipement -->
+          <section id="boite-preparation" class="boite-resultats">
+            <h2>Préparation du combat</h2>
+
+            <label for="choix-arme">Arme</label>
+            <select id="choix-arme"></select>
+            <p id="description-arme" class="detail-valeur"></p>
+
+            <label for="choix-accessoire">Accessoire</label>
+            <select id="choix-accessoire"></select>
+            <p id="description-accessoire" class="detail-valeur"></p>
+          </section>
+
           <!-- Les updates actives : bien en évidence -->
           <section id="boite-updates" class="boite-resultats">
             <h2>Updates</h2>
@@ -98,9 +111,7 @@
             <p id="message-lancer" class="erreur"></p>
             <p id="resultat-lancer" class="detail-valeur"></p>
             <div class="boutons-lancer">
-              <button id="bouton-infliger" type="button">
-                Infliger les dégâts
-              </button>
+              <button id="bouton-infliger" type="button">Dégâts</button>
               <button id="bouton-echec" type="button">Échec</button>
             </div>
           </section>

@@ -64,6 +64,11 @@ const boutonCritiqueMajeure = document.getElementById(
 const boutonAnnulerCritiqueMajeure = document.getElementById(
   "bouton-annuler-critique-majeure",
 );
+const boitePreparation = document.getElementById("boite-preparation");
+const choixArme = document.getElementById("choix-arme");
+const descriptionArme = document.getElementById("description-arme");
+const choixAccessoire = document.getElementById("choix-accessoire");
+const descriptionAccessoire = document.getElementById("description-accessoire");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -236,6 +241,7 @@ function afficherEtat() {
   afficherMineuresEnPlus();
   afficherMajeuresEnPlus();
   afficherObjectifs();
+  afficherEquipement();
 }
 
 // Le tout premier combat du personnage : tout au maximum, aucune update
@@ -259,6 +265,7 @@ function etatDeDepart() {
     competencesUtilisees: [],
     critiquesMajeures: 0,
     objectifs: {},
+    equipement: { arme: null, accessoire: null },
   };
   enregistrerEtat();
   afficherEtat();
@@ -416,6 +423,9 @@ async function demarrerEtat() {
     }
     if (etat.objectifs === undefined) {
       etat.objectifs = {};
+    }
+    if (etat.equipement === undefined) {
+      etat.equipement = { arme: null, accessoire: null };
     }
     // Un état enregistré avant K6d n'a pas encore PM, JDC et Durabilité
     for (const cle of ["pm", "jdc", "dura"]) {
@@ -2244,6 +2254,119 @@ ongletSoins.addEventListener("click", function () {
   montrerOnglet(false);
 });
 
+// ----------------------------------- La préparation du combat ---------------------------------
+// Les armes permises (de la sorte des protocoles) et tous les accessoires
+let armes = [];
+let accessoires = [];
+
+// Remplit un menu avec une liste d'objets ; la 1re option veut dire « aucun »
+// texteAucun : ex. « Aucune arme »
+function remplirMenu(menu, objets, texteAucun) {
+  menu.textContent = "";
+  const aucune = document.createElement("option");
+  aucune.value = "";
+  aucune.textContent = texteAucun;
+  menu.appendChild(aucune);
+  for (const objet of objets) {
+    const option = document.createElement("option");
+    option.value = objet.id;
+    option.textContent = objet.nom;
+    menu.appendChild(option);
+  }
+}
+
+// Rapporte l'objet de cette liste qui a cet id, ou null
+function trouverParId(liste, id) {
+  for (const objet of liste) {
+    if (objet.id === id) {
+      return objet;
+    }
+  }
+  return null;
+}
+
+// Rapporte les sortes d'armes des protocoles du personnage (ex. ["dayser"])
+async function trouverSortesArme() {
+  const sortes = [];
+  const texteProtocole = lireDonnee("protocole");
+  if (texteProtocole === null) {
+    return sortes;
+  }
+  const enregistre = JSON.parse(texteProtocole);
+
+  const reponse = await fetch("data/protocole.json");
+  const familles = await reponse.json();
+  for (const famille of familles) {
+    for (const protocole of famille.protocoles) {
+      // Un protocole du personnage, dont la sorte n'est pas déjà dans la liste
+      if (
+        enregistre.points[protocole.id] !== undefined &&
+        sortes.includes(protocole.arme) === false
+      ) {
+        sortes.push(protocole.arme);
+      }
+    }
+  }
+  return sortes;
+}
+
+// Lit les armes et les accessoires, puis remplit les deux menus
+async function chargerEquipement() {
+  const sortes = await trouverSortesArme();
+
+  const reponseArmes = await fetch("data/arme.json");
+  armes = [];
+  for (const arme of await reponseArmes.json()) {
+    if (sortes.includes(arme.sorte)) {
+      armes.push(arme);
+    }
+  }
+
+  const reponseAccessoires = await fetch("data/accessoire.json");
+  accessoires = await reponseAccessoires.json();
+
+  remplirMenu(choixArme, armes, "Aucune arme");
+  remplirMenu(choixAccessoire, accessoires, "Aucun accessoire");
+  afficherEquipement();
+}
+
+// Met les menus sur le choix enregistré et écrit les descriptions
+function afficherEquipement() {
+  // L'état n'est peut-être pas encore chargé
+  if (etat === null) {
+    return;
+  }
+  // null → "" (l'option « Aucune »)
+  choixArme.value = etat.equipement.arme || "";
+  choixAccessoire.value = etat.equipement.accessoire || "";
+
+  const arme = trouverParId(armes, etat.equipement.arme);
+  if (arme === null) {
+    descriptionArme.textContent = "";
+  } else {
+    descriptionArme.textContent = arme.description;
+  }
+
+  const accessoire = trouverParId(accessoires, etat.equipement.accessoire);
+  if (accessoire === null) {
+    descriptionAccessoire.textContent = "";
+  } else {
+    descriptionAccessoire.textContent = accessoire.description;
+  }
+}
+
+// Le joueur change son arme ou son accessoire
+function choisirEquipement() {
+  // "" (l'option « Aucune ») → null
+  etat.equipement.arme = choixArme.value || null;
+  etat.equipement.accessoire = choixAccessoire.value || null;
+  enregistrerEtat();
+  afficherEtat();
+}
+
+choixArme.addEventListener("change", choisirEquipement);
+choixAccessoire.addEventListener("change", choisirEquipement);
+
 // On cherche le personnage de l'adresse (ex. combat.html?id=1763...)
 if (choisirPersonnageDeLAdresse() === false) {
   messageIntrouvable.textContent = "Personnage introuvable.";
@@ -2253,6 +2376,7 @@ if (choisirPersonnageDeLAdresse() === false) {
   boiteTour.hidden = true;
   boiteUpdates.hidden = true;
   boiteVie.hidden = true;
+  boitePreparation.hidden = true;
 } else {
   remplirBascule();
   combatNom.textContent = personnageAffiche.nom;
@@ -2272,5 +2396,6 @@ if (choisirPersonnageDeLAdresse() === false) {
   chargerActionsTour();
   chargerUpdates();
   chargerReglesTour();
+  chargerEquipement();
   afficherActions(combatActions, false);
 }
