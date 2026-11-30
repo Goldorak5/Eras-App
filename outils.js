@@ -763,3 +763,21 @@ function regrouperDes(texte) {
     return parties.join(" + ");
   });
 }
+
+// Rapporte la moyenne, le minimum et le maximum d'un texte de dés
+// ex. "3D8 + 3D4" → { moyenne: 21, min: 6, max: 36 }
+// (les dés seulement : les bonus fixes sont ajoutés par la page)
+function calculerStatsDes(texte) {
+  const stats = { moyenne: 0, min: 0, max: 0 };
+  // Tous les morceaux « nDx » du texte (ex. ["3D8", "3D4"]) ; aucun → liste vide
+  const liste = texte.match(/\d*D\d+/g) || [];
+  for (const de of liste) {
+    const morceaux = de.split("D");
+    const nombre = Number(morceaux[0]) || 1; // « D6 » tout seul = 1 dé
+    const faces = Number(morceaux[1]);
+    stats.moyenne = stats.moyenne + (nombre * (faces + 1)) / 2;
+    stats.min = stats.min + nombre;
+    stats.max = stats.max + nombre * faces;
+  }
+  return stats;
+}

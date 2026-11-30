@@ -33,6 +33,7 @@ const boutonContre = document.getElementById("bouton-contre");
 const boiteLancer = document.getElementById("boite-lancer");
 const lancerTitre = document.getElementById("lancer-titre");
 const lancerDes = document.getElementById("lancer-des");
+const lancerMoyenne = document.getElementById("lancer-moyenne");
 const lancerBonus = document.getElementById("lancer-bonus");
 const zoneCibles = document.getElementById("zone-cibles");
 const lancerCibles = document.getElementById("lancer-cibles");
@@ -202,6 +203,17 @@ function afficherJournal() {
 // L'état actuel (ex. { armure: 18, vitalite: 18 }), les maximums, et la clé du carnet
 let etat = null;
 let valeursMax = {};
+// Le total de l'ADN du personnage (ex. { dexterite: 26, ... }), et le nom de chaque branche
+let adnCombat = null;
+const nomsBranches = {};
+
+// Le modificateur d'une branche (ADN ÷ 10, sans décimales), ou 0 si inconnu
+function modBranche(idBranche) {
+  if (adnCombat === null || adnCombat[idBranche] === undefined) {
+    return 0;
+  }
+  return Math.floor(adnCombat[idBranche] / 10);
+}
 let cleEtat = "";
 // Les valeurs suivies avec − / + (même ordre que sur la page)
 const clesSuivies = ["armure", "vitalite", "pm", "jdc", "dura"];
@@ -357,7 +369,12 @@ function changerEtat(cle, changement) {
 async function demarrerEtat() {
   cleEtat = "combat-" + personnageAffiche.id;
   valeursMax = await calculerValeurs();
-
+  adnCombat = await calculerAdnTotal();
+  // Les noms des branches (ex. "dexterite" → « Dextérité »)
+  const reponseAdn = await fetch("data/adn.json");
+  for (const branche of await reponseAdn.json()) {
+    nomsBranches[branche.id] = branche.nom;
+  }
   const texteEtat = localStorage.getItem(cleEtat);
   if (texteEtat === null) {
     etatDeDepart();
@@ -968,6 +985,11 @@ function afficherLancer() {
     return;
   }
   boiteLancer.hidden = false;
+  // La boîte va se placer à côté du schéma de la compétence choisie
+  const zone = zonesLancer[aLancer.competence.id];
+  if (zone !== undefined && boiteLancer.parentElement !== zone) {
+    zone.appendChild(boiteLancer);
+  }
 
   // Déjà infligés (ou échec) : les deux boutons sont grisés
   boutonInfliger.disabled = aLancer.fait;
@@ -978,22 +1000,48 @@ function afficherLancer() {
   const competence = aLancer.competence;
   const type = trouverTypeParId(competence.typeDegat);
   lancerTitre.textContent = "Dégâts : " + nomInstance();
+
   // Les dés au NDC, plus les dés bonus, regroupés par sorte
   let texte = "Aucun dé : entrer le montant calculé.";
+  let des = "";
   if (competence.des !== null) {
-    let des = calculerParNdc(competence.des, aLancer.ndc);
+    des = calculerParNdc(competence.des, aLancer.ndc);
     const bonus = lancerBonus.value.trim().toUpperCase();
     if (bonus !== "") {
       des = des + " + " + bonus;
     }
-    texte = "À lancer : " + regrouperDes(des);
+    des = regrouperDes(des);
+    texte = "À lancer : " + des;
   }
 
-  // Le DMG, seulement pour les types qui l'ajoutent
+  // Les bonus fixes : le modificateur de la branche, puis le DMG (seulement pour certains types)
+  let fixe = 0;
+  const mod = modBranche(competence.branche);
+  if (mod !== 0) {
+    fixe = fixe + mod;
+    texte =
+      texte + " (+ " + mod + " mod. " + nomsBranches[competence.branche] + ")";
+  }
   if (type.ajouteDmg) {
+    fixe = fixe + valeursMax.dmg;
     texte = texte + " (+ " + valeursMax.dmg + " DMG)";
   }
   lancerDes.textContent = texte + " · Type : " + type.nom;
+
+  // La moyenne, le minimum et le maximum (seulement s'il y a des dés)
+  if (des === "") {
+    lancerMoyenne.textContent = "";
+  } else {
+    const stats = calculerStatsDes(des);
+    lancerMoyenne.textContent =
+      "Moyenne : " +
+      Math.ceil(stats.moyenne + fixe) +
+      " (de " +
+      (stats.min + fixe) +
+      " à " +
+      (stats.max + fixe) +
+      ")";
+  }
 }
 
 // Les dés bonus changent : on réécrit la ligne « À lancer »
@@ -1069,6 +1117,14 @@ function infligerDegats() {
   const type = trouverTypeParId(competence.typeDegat);
   let montant = total;
   let texte = nomInstance() + " : " + total;
+
+  // Le modificateur de la branche de l'attaque (ex. Dextérité 26 → +2)
+  const mod = modBranche(competence.branche);
+  if (mod !== 0) {
+    montant = montant + mod;
+    texte =
+      texte + " + " + mod + " (mod. " + nomsBranches[competence.branche] + ")";
+  }
 
   if (type.ajouteDmg) {
     montant = montant + valeursMax.dmg;
@@ -1397,6 +1453,8 @@ boutonContre.addEventListener("click", function () {
 let boutonsCompetences = [];
 // Tous les compteurs d'objectifs des ultimes, avec leur compétence
 let compteursObjectifs = [];
+// La place de la boîte des dégâts dans chaque compétence (ex. { homicide: div })
+const zonesLancer = {};
 
 // Le joueur choisit une compétence pour ce tour (ou annule son choix)
 // tours : sa surchauffe (de niveau.json) ; l'ultime n'en a pas
@@ -1586,9 +1644,15 @@ function fabriquerCompetenceCombat(
   } else {
     dessin = competence.schema;
   }
+  // Le schéma et la place de la boîte des dégâts, côte à côte
+  // (la boîte vient s'y mettre quand on choisit cette compétence)
+  const zone = document.createElement("div");
+  zone.className = "schema-et-lancer";
   if (dessin !== null && dessin !== undefined) {
-    bloc.appendChild(fabriquerGrille(dessin));
+    zone.appendChild(fabriquerGrille(dessin));
   }
+  bloc.appendChild(zone);
+  zonesLancer[competence.id] = zone;
 
   return bloc;
 }
