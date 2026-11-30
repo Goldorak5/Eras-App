@@ -1,0 +1,13 @@
+[
+  {
+    "id": "dayser-suspension",
+    "nom": "Dayser de suspension",
+    "sorte": "dayser",
+    "description": "Dayser qui donne +3 en Dextérité et l'identité Suspension.",
+    "bonusAdn": { "dexterite": 3 },
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "identitesDonnees": ["suspension"],
+    "charges": null
+  }
+]

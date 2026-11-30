@@ -135,6 +135,10 @@ async function afficherProtocole() {
   const reponseAdn = await fetch("data/adn.json");
   const branches = await reponseAdn.json();
 
+  // Les sortes d'armes (pour le nom de l'arme du protocole)
+  const reponseSortes = await fetch("data/sorte-arme.json");
+  const sortesArme = await reponseSortes.json();
+
   // 2. On cherche le protocole dans chaque famille (deux boucles)
   for (const famille of familles) {
     for (const protocole of famille.protocoles) {
@@ -153,7 +157,13 @@ async function afficherProtocole() {
             "○".repeat(difficulteMax - protocole.difficulte);
         }
 
+        // L'arme : on cherche le nom de sa sorte (ex. "dayser" → « Dayser »)
         protocoleArme.textContent = protocole.arme;
+        for (const sorte of sortesArme) {
+          if (sorte.id === protocole.arme) {
+            protocoleArme.textContent = sorte.nom;
+          }
+        }
         protocoleDescription.textContent = protocole.description;
         protocolePassif.textContent = protocole.passif;
         // Une boîte par compétence, dans l'ordre (1 à 4, puis l'ultime)

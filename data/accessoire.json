@@ -1,0 +1,12 @@
+[
+  {
+    "id": "collier-vorace",
+    "nom": "Collier vorace",
+    "description": "Ajoute 1D6 de dégâts voraces.",
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": { "vorace": "1D6" },
+    "identitesDonnees": [],
+    "charges": null
+  }
+]
