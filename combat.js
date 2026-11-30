@@ -34,6 +34,8 @@ const boiteLancer = document.getElementById("boite-lancer");
 const lancerTitre = document.getElementById("lancer-titre");
 const lancerDes = document.getElementById("lancer-des");
 const lancerBonus = document.getElementById("lancer-bonus");
+const zoneCibles = document.getElementById("zone-cibles");
+const lancerCibles = document.getElementById("lancer-cibles");
 const lancerTotal = document.getElementById("lancer-total");
 const messageLancer = document.getElementById("message-lancer");
 const resultatLancer = document.getElementById("resultat-lancer");
@@ -712,7 +714,11 @@ function terminerTour() {
   if (etat.competencesUtilisees.length > 0) {
     const noms = [];
     for (const utilisee of etat.competencesUtilisees) {
-      noms.push(utilisee.nom + " (NDC " + utilisee.ndc + ")");
+      let texteCompetence = utilisee.nom + " (NDC " + utilisee.ndc;
+      if (utilisee.cibles > 1) {
+        texteCompetence = texteCompetence + ", " + utilisee.cibles + " ennemis";
+      }
+      noms.push(texteCompetence + ")");
     }
     texte = texte + " Compétences : " + noms.join(", ") + ".";
   }
@@ -820,21 +826,60 @@ function commencerTour() {
 
 // ----------------------------------- Lancer les dégâts ---------------------------------
 
-// La compétence dont on lance les dégâts : { competence, ndc, fait }, ou null
+// La compétence dont on lance les dégâts, ou null :
+// { competence, ndc, cibles (nombre d'ennemis), faites (ennemis réglés), fait (tous réglés), multi }
 let aLancer = null;
 
 // Choisit la compétence à lancer (null : on ferme la boîte)
-function choisirALancer(competence, ndc) {
+// peutChoisirCibles : true pendant son tour, false en contre-attaque (toujours 1 ennemi)
+function choisirALancer(competence, ndc, peutChoisirCibles) {
   if (competence === null) {
     aLancer = null;
   } else {
-    aLancer = { competence: competence, ndc: ndc, fait: false };
+    aLancer = {
+      competence: competence,
+      ndc: ndc,
+      cibles: 1,
+      faites: 0,
+      fait: false,
+      // Le champ « Nombre d'ennemis » : seulement pour une compétence multi-cibles
+      multi: peutChoisirCibles === true && competence.multiCible === true,
+    };
   }
   lancerBonus.value = "";
   lancerTotal.value = "";
+  lancerCibles.value = 1;
   messageLancer.textContent = "";
   resultatLancer.textContent = "";
   afficherLancer();
+}
+
+// Le nom de l'attaque en cours, avec l'ennemi si plusieurs (ex. « Maestria (ennemi 2/3) »)
+function nomInstance() {
+  const nom = aLancer.competence.nom;
+  if (aLancer.cibles === 1) {
+    return nom;
+  }
+  return nom + " (ennemi " + (aLancer.faites + 1) + "/" + aLancer.cibles + ")";
+}
+
+function demanderCibles(competence) {
+  if (competence.multiCible !== true) {
+    return 1;
+  }
+  const reponse = prompt(
+    "Combien d'ennemis sont touchés par " + competence.nom + " ?",
+    "1",
+  );
+  if (reponse === null) {
+    return null; // « Annuler »
+  }
+  const nombre = Number(reponse);
+  if (Number.isInteger(nombre) === false || nombre < 1) {
+    alert("Entrer un nombre d'ennemis (1 ou plus).");
+    return null;
+  }
+  return nombre;
 }
 
 // Rapporte le type de dégât qui a cet id (dans type-degat.json)
@@ -849,11 +894,12 @@ function trouverTypeParId(id) {
 
 // Montre les dés à lancer (avec les dés bonus), ou cache la boîte
 function afficherLancer() {
-  // Pas de compétence, ou une compétence sans dégâts : pas de boîte
+  // Pas de compétence, une compétence sans dégâts, ou tous les ennemis réglés : pas de boîte
   if (
     aLancer === null ||
     aLancer.competence.typeDegat === null ||
-    aLancer.competence.typeDegat === undefined
+    aLancer.competence.typeDegat === undefined ||
+    aLancer.fait
   ) {
     boiteLancer.hidden = true;
     return;
@@ -863,11 +909,12 @@ function afficherLancer() {
   // Déjà infligés (ou échec) : les deux boutons sont grisés
   boutonInfliger.disabled = aLancer.fait;
   boutonEchec.disabled = aLancer.fait;
-
+  // Le nombre d'ennemis : seulement si permis, et grisé dès le 1er ennemi réglé
+  zoneCibles.hidden = aLancer.multi === false;
+  lancerCibles.disabled = aLancer.faites > 0;
   const competence = aLancer.competence;
   const type = trouverTypeParId(competence.typeDegat);
-  lancerTitre.textContent = "Dégâts : " + competence.nom;
-
+  lancerTitre.textContent = "Dégâts : " + nomInstance();
   // Les dés au NDC, plus les dés bonus, regroupés par sorte
   let texte = "Aucun dé : entrer le montant calculé.";
   if (competence.des !== null) {
@@ -889,6 +936,34 @@ function afficherLancer() {
 // Les dés bonus changent : on réécrit la ligne « À lancer »
 lancerBonus.addEventListener("input", afficherLancer);
 
+// Le joueur change le nombre d'ennemis dans la boîte
+function changerCibles() {
+  const nombre = Number(lancerCibles.value);
+  if (Number.isInteger(nombre) === false || nombre < 1) {
+    messageLancer.textContent = "Entrer un nombre d'ennemis (1 ou plus).";
+    return;
+  }
+  messageLancer.textContent = "";
+  aLancer.cibles = nombre;
+
+  // La compétence garde ce nombre, qu'elle soit choisie ou déjà verrouillée par un 20
+  const id = aLancer.competence.id;
+  if (etat.competenceDuTour !== null && etat.competenceDuTour.id === id) {
+    etat.competenceDuTour.cibles = nombre;
+  }
+  for (const utilisee of etat.competencesUtilisees) {
+    if (utilisee.id === id) {
+      utilisee.cibles = nombre;
+    }
+  }
+
+  enregistrerEtat();
+  afficherEtat();
+  afficherLancer();
+}
+
+lancerCibles.addEventListener("input", changerCibles);
+
 // La même routine pour « Infliger » et « Échec » :
 // note au journal, commence la surchauffe, verrouille la compétence
 // sorte, montant, texte : pour le journal
@@ -904,7 +979,9 @@ function terminerCompetence(sorte, montant, texte) {
     verrouillerCompetence();
   }
 
-  aLancer.fait = true;
+  // Un ennemi de plus est réglé ; la boîte est finie quand tous le sont
+  aLancer.faites = aLancer.faites + 1;
+  aLancer.fait = aLancer.faites >= aLancer.cibles;
   resultatLancer.textContent = texte;
   enregistrerEtat();
   afficherEtat();
@@ -928,7 +1005,7 @@ function infligerDegats() {
   const competence = aLancer.competence;
   const type = trouverTypeParId(competence.typeDegat);
   let montant = total;
-  let texte = competence.nom + " : " + total;
+  let texte = nomInstance() + " : " + total;
 
   if (type.ajouteDmg) {
     montant = montant + valeursMax.dmg;
@@ -944,7 +1021,7 @@ function infligerDegats() {
 function echecCompetence() {
   messageLancer.textContent = "";
   const texte =
-    aLancer.competence.nom +
+    nomInstance() +
     " (NDC " +
     aLancer.ndc +
     ") : échec, le défenseur a réussi sa défense.";
@@ -1274,7 +1351,7 @@ function utiliserCompetence(competence, ndc, tours) {
     );
     enregistrerEtat();
     afficherEtat();
-    choisirALancer(competence, ndc);
+    choisirALancer(competence, ndc, false);
     return;
   }
 
@@ -1284,13 +1361,15 @@ function utiliserCompetence(competence, ndc, tours) {
     // Toucher la compétence déjà choisie : on annule
     etat.competenceDuTour = null;
   } else {
-    // Sinon : elle devient LA compétence du tour (elle remplace l'autre)
+    // Elle devient LA compétence du tour (elle remplace l'autre)
+    // 1 ennemi au départ ; le champ de la boîte des dégâts peut le changer
     etat.competenceDuTour = {
       id: competence.id,
       nom: competence.nom,
       ndc: ndc,
       tours: tours,
       ultime: competence.ultime === true,
+      cibles: 1,
     };
   }
 
@@ -1301,7 +1380,7 @@ function utiliserCompetence(competence, ndc, tours) {
   if (etat.competenceDuTour === null) {
     choisirALancer(null, 0);
   } else {
-    choisirALancer(competence, ndc);
+    choisirALancer(competence, ndc, true);
   }
 
   enregistrerEtat();
@@ -1850,6 +1929,7 @@ function verrouillerCompetence() {
     id: duTour.id,
     nom: duTour.nom,
     ndc: duTour.ndc,
+    cibles: duTour.cibles || 1,
   });
   etat.competenceDuTour = null;
 }
@@ -1874,6 +1954,19 @@ function compterCompetencesDuTour() {
   let nombre = etat.competencesUtilisees.length;
   if (etat.competenceDuTour !== null) {
     nombre = nombre + 1;
+  }
+  return nombre;
+}
+
+// Les attaques de ce tour : une par ennemi touché (une compétence normale = 1)
+// Sert à limiter les 20 : un 20 possible par ennemi attaqué
+function compterInstancesDuTour() {
+  let nombre = 0;
+  for (const utilisee of etat.competencesUtilisees) {
+    nombre = nombre + (utilisee.cibles || 1);
+  }
+  if (etat.competenceDuTour !== null) {
+    nombre = nombre + (etat.competenceDuTour.cibles || 1);
   }
   return nombre;
 }
@@ -1929,7 +2022,7 @@ function afficherMajeuresEnPlus() {
   boutonCritiqueMajeure.disabled =
     horsTour ||
     etat.echangeMajeure ||
-    etat.critiquesMajeures >= compterCompetencesDuTour();
+    etat.critiquesMajeures >= compterInstancesDuTour();
 
   // Annuler un 20 : seulement si la majeure gagnée n'est pas déjà dépensée
   boutonAnnulerCritiqueMajeure.hidden = etat.critiquesMajeures === 0;

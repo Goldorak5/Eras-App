@@ -56,7 +56,7 @@
                 Annuler un 20
               </button>
             </div>
-           <p id="compte-mineures" class="detail-valeur"></p>
+            <p id="compte-mineures" class="detail-valeur"></p>
             <div class="boutons-lancer">
               <button id="bouton-critique-mineure" type="button">
                 20 sur une action mineure
@@ -75,6 +75,12 @@
           <section id="boite-lancer" class="boite-resultats" hidden>
             <h2 id="lancer-titre">Lancer les dégâts</h2>
             <p id="lancer-des" class="detail-valeur"></p>
+
+            <!-- Seulement pour les compétences multi-cibles -->
+            <div id="zone-cibles" hidden>
+              <label for="lancer-cibles">Nombre d'ennemis</label>
+              <input id="lancer-cibles" type="number" min="1" value="1" />
+            </div>
 
             <label for="lancer-bonus">Dés bonus</label>
             <input id="lancer-bonus" type="text" placeholder="Ex. 1D6" />
