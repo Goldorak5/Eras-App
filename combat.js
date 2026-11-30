@@ -223,6 +223,7 @@ function afficherEtat() {
   afficherMineures();
   afficherMineuresEnPlus();
   afficherMajeuresEnPlus();
+  afficherObjectifs();
 }
 
 // Le tout premier combat du personnage : tout au maximum, aucune update
@@ -245,6 +246,7 @@ function etatDeDepart() {
     echangeMajeure: false,
     competencesUtilisees: [],
     critiquesMajeures: 0,
+    objectifs: {},
   };
   enregistrerEtat();
   afficherEtat();
@@ -268,6 +270,7 @@ function nouvellePhase(titre) {
   etat.echangeMajeure = false;
   etat.competencesUtilisees = [];
   etat.critiquesMajeures = 0;
+  etat.objectifs = {};
   journal.push({ titre: titre, debut: Date.now(), evenements: [] });
   enregistrerEtat();
   choisirALancer(null, 0);
@@ -394,6 +397,9 @@ async function demarrerEtat() {
     if (etat.critiquesMajeures === undefined) {
       etat.critiquesMajeures = 0;
     }
+    if (etat.objectifs === undefined) {
+      etat.objectifs = {};
+    }
     // Un état enregistré avant K6d n'a pas encore PM, JDC et Durabilité
     for (const cle of ["pm", "jdc", "dura"]) {
       if (etat[cle] === undefined) {
@@ -405,7 +411,7 @@ async function demarrerEtat() {
 }
 
 // Les boutons − / + de chaque valeur suivie
-for (const cle of clesSuivies) {
+for (const cle of ["pm", "jdc", "dura"]) {
   document
     .getElementById(cle + "-moins")
     .addEventListener("click", function () {
@@ -672,6 +678,10 @@ function afficherSurchauffes() {
     ) {
       element.bouton.disabled = true;
       element.bouton.textContent = "Déjà utilisée (cette phase)";
+    } else if (objectifManquant(element.competence)) {
+      // L'ultime attend que son objectif soit atteint
+      element.bouton.disabled = true;
+      element.bouton.textContent = "Objectif pas encore atteint";
     } else if (tours > 0) {
       element.bouton.disabled = true;
       element.bouton.textContent = "Surchauffe : " + tours + " tour(s)";
@@ -700,6 +710,59 @@ function afficherSurchauffes() {
       element.bouton.disabled = false;
       element.bouton.textContent = "Utiliser";
     }
+  }
+}
+
+// ----------------------------------- Les objectifs des ultimes ---------------------------------
+// Combien de l'objectif de cet ultime est rempli (0 au départ)
+function lireObjectif(id) {
+  return etat.objectifs[id] || 0;
+}
+
+// Rapporte true si cette compétence a un objectif pas encore atteint
+function objectifManquant(competence) {
+  if (competence.objectif === null || competence.objectif === undefined) {
+    return false;
+  }
+  return lireObjectif(competence.id) < competence.objectif;
+}
+
+// Les boutons − / + d'un objectif
+// changement : 1 pour ajouter, -1 pour enlever
+function changerObjectif(competence, changement) {
+  const avant = lireObjectif(competence.id);
+  // Jamais sous 0, jamais plus haut que l'objectif
+  const apres = Math.max(0, Math.min(competence.objectif, avant + changement));
+  if (apres === avant) {
+    return;
+  }
+
+  etat.objectifs[competence.id] = apres;
+  if (apres === competence.objectif) {
+    ajouterAuJournal(
+      "objectif",
+      apres,
+      "Objectif de " + competence.nom + " atteint : ultime prêt.",
+    );
+  }
+  enregistrerEtat();
+  afficherEtat();
+}
+
+// Écrit « 23 / 50 » dans chaque compteur
+function afficherObjectifs() {
+  // L'état n'est peut-être pas encore chargé
+  if (etat === null) {
+    return;
+  }
+  for (const element of compteursObjectifs) {
+    const competence = element.competence;
+    const nombre = lireObjectif(competence.id);
+    let texte = nombre + " / " + competence.objectif;
+    if (nombre >= competence.objectif) {
+      texte = texte + " ✓";
+    }
+    element.compte.textContent = texte;
   }
 }
 
@@ -1332,6 +1395,8 @@ boutonContre.addEventListener("click", function () {
 
 // Tous les boutons « Utiliser » de la page, avec leur compétence
 let boutonsCompetences = [];
+// Tous les compteurs d'objectifs des ultimes, avec leur compétence
+let compteursObjectifs = [];
 
 // Le joueur choisit une compétence pour ce tour (ou annule son choix)
 // tours : sa surchauffe (de niveau.json) ; l'ultime n'en a pas
@@ -1453,7 +1518,51 @@ function fabriquerCompetenceCombat(
       "Surchauffe : " + surchauffe[position] + " tour(s).";
   }
   bloc.appendChild(texteSurchauffe);
+  // L'objectif de l'ultime (ex. « 23 / 50 »), avec − / +
+  if (
+    competence.ultime === true &&
+    competence.objectif !== null &&
+    competence.objectif !== undefined
+  ) {
+    const condition = document.createElement("span");
+    condition.className = "detail-valeur";
+    condition.textContent = "Condition : " + competence.condition;
+    bloc.appendChild(condition);
 
+    const ligneObjectif = document.createElement("div");
+    ligneObjectif.className = "ligne-points";
+
+    const nomObjectif = document.createElement("span");
+    nomObjectif.className = "nom-branche";
+    nomObjectif.textContent = "Objectif";
+
+    const moins = document.createElement("button");
+    moins.type = "button";
+    moins.className = "bouton-points";
+    moins.textContent = "−";
+    moins.addEventListener("click", function () {
+      changerObjectif(competence, -1);
+    });
+
+    const compte = document.createElement("strong");
+
+    const plus = document.createElement("button");
+    plus.type = "button";
+    plus.className = "bouton-points";
+    plus.textContent = "+";
+    plus.addEventListener("click", function () {
+      changerObjectif(competence, 1);
+    });
+
+    ligneObjectif.appendChild(nomObjectif);
+    ligneObjectif.appendChild(moins);
+    ligneObjectif.appendChild(compte);
+    ligneObjectif.appendChild(plus);
+    bloc.appendChild(ligneObjectif);
+
+    // On garde le compte pour le remplir plus tard (afficherObjectifs)
+    compteursObjectifs.push({ compte: compte, competence: competence });
+  }
   // Le bouton « Utiliser » (son texte est écrit par afficherSurchauffes)
   const bouton = document.createElement("button");
   bouton.type = "button";
@@ -1570,6 +1679,7 @@ async function afficherProtocolesCombat() {
     }
   }
   afficherSurchauffes();
+  afficherObjectifs();
 }
 
 // ----------------------------------- Les identités de combat ---------------------------------
