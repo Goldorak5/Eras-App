@@ -843,8 +843,12 @@ function terminerTour() {
   // Les actions mineures faites ce tour
   if (etat.mineuresDuTour.length > 0) {
     const noms = [];
-    for (const faite of etat.mineuresDuTour) {
-      noms.push(faite.nom);
+        for (const faite of etat.mineuresDuTour) {
+      if (faite.ratee === true) {
+        noms.push(faite.nom + " (ratée)");
+      } else {
+        noms.push(faite.nom);
+      }
     }
     texte = texte + " Actions mineures : " + noms.join(", ") + ".";
   }
@@ -1846,8 +1850,20 @@ async function chargerActionsMineures() {
     boutonFaire.type = "button";
     boutonFaire.className = "bouton-utiliser";
     boutonFaire.addEventListener("click", function () {
-      faireMineure(action);
+      faireMineure(action, false);
     });
+
+    // Une action contre un ennemi peut rater : un bouton « Ratée » en plus
+    let boutonRatee = null;
+    if (action.contreEnnemi === true) {
+      boutonRatee = document.createElement("button");
+      boutonRatee.type = "button";
+      boutonRatee.className = "bouton-utiliser";
+      boutonRatee.textContent = "Ratée";
+      boutonRatee.addEventListener("click", function () {
+        faireMineure(action, true);
+      });
+    }
 
     const boutonAnnuler = document.createElement("button");
     boutonAnnuler.type = "button";
@@ -1858,9 +1874,13 @@ async function chargerActionsMineures() {
     });
 
     boutons.appendChild(boutonFaire);
+    if (boutonRatee !== null) {
+      boutons.appendChild(boutonRatee);
+    }
     boutons.appendChild(boutonAnnuler);
     boutonsMineures.push({
       boutonFaire: boutonFaire,
+      boutonRatee: boutonRatee,
       boutonAnnuler: boutonAnnuler,
       action: action,
     });
@@ -1905,14 +1925,15 @@ function compterMineure(id) {
 }
 
 // Faire une action mineure (encore une fois)
-function faireMineure(actionMineure) {
-  // On applique son effet et on note ce qui est vraiment gagné
+// ratee : true si l'action contre un ennemi a raté (elle coûte quand même)
+function faireMineure(actionMineure, ratee) {
+  // On applique son effet (seulement si réussie) et on note ce qui est vraiment gagné
   const gains = {};
-  if (actionMineure.effet !== null) {
+  if (actionMineure.effet !== null && ratee === false) {
     for (const cle in actionMineure.effet) {
       const avant = etat[cle];
       let apres = avant + actionMineure.effet[cle];
-      // Consolidation : jamais plus haut que le maximum
+      // Consolidation, Focus : jamais plus haut que le maximum
       // (mais on n'enlève rien si on est déjà au-dessus, ex. Barrière)
       if (actionMineure.limiteAuMaximum === true) {
         apres = Math.max(avant, Math.min(valeursMax[cle], apres));
@@ -1926,9 +1947,10 @@ function faireMineure(actionMineure) {
     nom: actionMineure.nom,
     cout: actionMineure.cout,
     gains: gains,
+    ratee: ratee,
   });
 
-  // Une action mineure faite : la case du tour est cochée
+  // Une action mineure faite (même ratée) : la case du tour est cochée
   etat.casesTour.mineure = true;
 
   enregistrerEtat();
@@ -1956,7 +1978,7 @@ function annulerMineure(action) {
   afficherEtat();
 }
 
-// Met à jour les deux boutons de chaque action mineure selon l'état
+// Met à jour les boutons de chaque action mineure selon l'état
 function afficherMineures() {
   // L'état n'est peut-être pas encore chargé
   if (etat === null) {
@@ -1964,25 +1986,40 @@ function afficherMineures() {
   }
   for (const element of boutonsMineures) {
     const nombre = compterMineure(element.action.id);
+    // Une action contre un ennemi a un bouton « Ratée »
+    const contreEnnemi = element.boutonRatee !== null;
 
     // « Annuler » : seulement si l'action a été faite au moins une fois
     element.boutonAnnuler.hidden = nombre === 0;
     element.boutonFaire.classList.remove("choisie");
 
+    let bloque = false;
+    let texte = "Faire";
+    if (contreEnnemi) {
+      texte = "Réussie";
+    }
+
     if (etat.tourEnCours === false) {
-      element.boutonFaire.disabled = true;
-      element.boutonFaire.textContent = "Hors de mon tour";
+      bloque = true;
+      texte = "Hors de mon tour";
     } else if (mineuresUtilisees() + element.action.cout > mineuresPermises()) {
       // Plus assez d'actions mineures pour celle-ci
-      element.boutonFaire.disabled = true;
-      element.boutonFaire.textContent = "Pas assez d'actions mineures";
+      bloque = true;
+      texte = "Pas assez d'actions mineures";
     } else if (nombre > 0) {
-      element.boutonFaire.disabled = false;
       element.boutonFaire.classList.add("choisie");
-      element.boutonFaire.textContent = "Faite " + nombre + " fois (refaire)";
-    } else {
-      element.boutonFaire.disabled = false;
-      element.boutonFaire.textContent = "Faire";
+      if (contreEnnemi) {
+        texte = "Réussie (faite " + nombre + " fois)";
+      } else {
+        texte = "Faite " + nombre + " fois (refaire)";
+      }
+    }
+
+    element.boutonFaire.disabled = bloque;
+    element.boutonFaire.textContent = texte;
+    // « Ratée » : caché quand l'action ne peut pas être faite
+    if (contreEnnemi) {
+      element.boutonRatee.hidden = bloque;
     }
   }
 }

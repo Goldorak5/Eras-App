@@ -26,14 +26,16 @@
     "nom": "Lutte offensive",
     "cout": 1,
     "resume": "Force contre Vitalité. Options : déplacer la cible, manipulation physique.",
-    "effet": null
+    "effet": null,
+    "contreEnnemi": true
   },
   {
     "id": "provocation",
     "nom": "Provocation",
     "cout": 1,
     "resume": "Robustesse contre Vitalité.",
-    "effet": null
+    "effet": null,
+    "contreEnnemi": true
   },
   {
   
@@ -77,6 +79,7 @@
     "nom": "Lancer une arme de ceinture",
     "cout": 1,
     "resume": "Grenade, couteau de lancer… (quantité maximale par combat).",
-    "effet": null
+    "effet": null,
+    "contreEnnemi": true
   }
 ]

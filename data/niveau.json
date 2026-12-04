@@ -18,6 +18,7 @@
     "ndcMax": 3,
     "surchauffe": [1, 2, 3, 4],
     "niveauxIdentite": [1, 5, 10, 15, 20, 25],
-    "mineuresParTour": 2
+    "mineuresParTour": 2,
+    "valeursPlafonnees": ["armure", "vitalite", "jdc", "dura"]
   }
 }
