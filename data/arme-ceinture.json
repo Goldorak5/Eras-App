@@ -1,0 +1,26 @@
+[
+  {
+    "id": "test-grenade",
+    "nom": "Grenade (test)",
+    "description": "Arme de test : explose sur une petite zone. Dégâts environnementaux.",
+    "des": "2D6",
+    "typeDegat": "environnemental",
+    "maxParCombat": 2
+  },
+  {
+    "id": "test-couteau",
+    "nom": "Couteau de lancer (test)",
+    "description": "Arme de test : touche une seule cible. Dégâts normaux.",
+    "des": "1D8",
+    "typeDegat": "normal",
+    "maxParCombat": 3
+  },
+    {
+    "id": "cle-de-coffre",
+    "nom": "Clé de coffre",
+    "description": "desactive l'armure dun enemi pour un tour",
+    "des": "1D6",
+    "typeDegat": "normal",
+    "maxParCombat": 3
+  }
+]

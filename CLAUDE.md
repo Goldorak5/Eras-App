@@ -57,7 +57,9 @@ Application web (HTML, CSS, JavaScript) pour créer et suivre les personnages d'
 - objectifs des ultimes (« 23 / 50 ») ;
 - préparation du combat : arme (de la sorte du protocole) et accessoire.
 
-**Prochaine étape : les armes de ceinture.** Elles se choisissent au début du combat, à côté de l'arme et de l'accessoire (`chargerEquipement()`, `etat.equipement`). Plan : `data/arme-ceinture.json` (`id`, `nom`, `description`, `des`, `typeDegat`, `maxParCombat`) ; l'action mineure « Lancer une arme de ceinture » (déjà `contreEnnemi`) enlève 1 à la quantité restante et, si réussie, ouvre la boîte « Lancer » **sans surchauffe**. **À recevoir** : la liste des armes (dés, type, quantité par combat), combien de sortes on peut emporter, et si la quantité vient de l'inventaire.
+**En cours : les armes de ceinture.** Décidé (4 décembre 2026) : **une seule sorte** par combat, choisie dans la préparation du combat ; la quantité = **`maxParCombat`** (pas d'inventaire pour l'instant) ; armes **de test** (`test-grenade`, `test-couteau`) en attendant la vraie liste.
+- **Ceinture A (donnée)** : `data/arme-ceinture.json` ; `select#choix-ceinture` + `p#description-ceinture` ; `etat.equipement.ceinture` et `etat.ceintureRestantes` ; `ceintures`, `maxCeinture()`, `choisirCeinture()` ; dans `action-mineure.json`, « Lancer une arme de ceinture » a `"effet": { "ceintureRestantes": -1 }`, `"effetMemeRatee": true` (lancée même ratée) et `"texteVide"` ; `effetImpossible(action)` bloque le bouton à 0 ; « Annuler une fois » rend l'arme (par `gains`).
+- **Ceinture B (prochaine)** : « Réussie » ouvre la boîte « Lancer » avec les dés de l'arme, **sans surchauffe** et sans toucher à la compétence du tour ; le journal nomme l'arme.
 
 **Ensuite, dans cet ordre** :
 1. Finir la fiche de combat : consommables (Backup, Trousse d'urgence), actions rapides (une fois par combat), la lutte (attendre toutes ses options), charges des identités « par tour actif / tour de combat ».
@@ -108,7 +110,7 @@ Application web (HTML, CSS, JavaScript) pour créer et suivre les personnages d'
 ## Questions en attente
 
 - Le serveur : PocketBase ou autre ? (décision de l'ami)
-- Armes de ceinture : liste, quantités, nombre de sortes, inventaire ?
+- Armes de ceinture : la vraie liste (nom, dés, type, quantité par combat).
 - La lutte : les autres options et les « à préciser ».
 - Activations de Surperception, Vigueur, Riposte.
 - Lignées des Pseumalions et leurs 3 identités ; bonus des dieux du Diem ; descriptions des races.

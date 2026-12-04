@@ -69,6 +69,8 @@ const choixArme = document.getElementById("choix-arme");
 const descriptionArme = document.getElementById("description-arme");
 const choixAccessoire = document.getElementById("choix-accessoire");
 const descriptionAccessoire = document.getElementById("description-accessoire");
+const choixCeinture = document.getElementById("choix-ceinture");
+const descriptionCeinture = document.getElementById("description-ceinture");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -265,7 +267,8 @@ function etatDeDepart() {
     competencesUtilisees: [],
     critiquesMajeures: 0,
     objectifs: {},
-    equipement: { arme: null, accessoire: null },
+    equipement: { arme: null, accessoire: null, ceinture: null },
+    ceintureRestantes: 0,
   };
   enregistrerEtat();
   afficherEtat();
@@ -290,6 +293,7 @@ function nouvellePhase(titre) {
   etat.competencesUtilisees = [];
   etat.critiquesMajeures = 0;
   etat.objectifs = {};
+    etat.ceintureRestantes = maxCeinture(); // un nouveau combat : le maximum revient
   journal.push({ titre: titre, debut: Date.now(), evenements: [] });
   enregistrerEtat();
   choisirALancer(null, 0);
@@ -426,6 +430,12 @@ async function demarrerEtat() {
     }
     if (etat.equipement === undefined) {
       etat.equipement = { arme: null, accessoire: null };
+    }
+        if (etat.equipement.ceinture === undefined) {
+      etat.equipement.ceinture = null;
+    }
+    if (etat.ceintureRestantes === undefined) {
+      etat.ceintureRestantes = 0;
     }
     // Un état enregistré avant K6d n'a pas encore PM, JDC et Durabilité
     for (const cle of ["pm", "jdc", "dura"]) {
@@ -1929,7 +1939,10 @@ function compterMineure(id) {
 function faireMineure(actionMineure, ratee) {
   // On applique son effet (seulement si réussie) et on note ce qui est vraiment gagné
   const gains = {};
-  if (actionMineure.effet !== null && ratee === false) {
+  if (
+    actionMineure.effet !== null &&
+    (ratee === false || actionMineure.effetMemeRatee === true)
+  ) {
     for (const cle in actionMineure.effet) {
       const avant = etat[cle];
       let apres = avant + actionMineure.effet[cle];
@@ -1978,6 +1991,20 @@ function annulerMineure(action) {
   afficherEtat();
 }
 
+// Rapporte true si l'effet de l'action ferait descendre une valeur sous 0
+// (ex. lancer une arme de ceinture quand il n'en reste plus)
+function effetImpossible(action) {
+  if (action.effet === null) {
+    return false;
+  }
+  for (const cle in action.effet) {
+    if (etat[cle] + action.effet[cle] < 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // Met à jour les boutons de chaque action mineure selon l'état
 function afficherMineures() {
   // L'état n'est peut-être pas encore chargé
@@ -2006,6 +2033,10 @@ function afficherMineures() {
       // Plus assez d'actions mineures pour celle-ci
       bloque = true;
       texte = "Pas assez d'actions mineures";
+    } else if (effetImpossible(element.action)) {
+      // Plus rien à utiliser (ex. plus d'arme de ceinture)
+      bloque = true;
+      texte = element.action.texteVide || "Plus rien à utiliser";
     } else if (nombre > 0) {
       element.boutonFaire.classList.add("choisie");
       if (contreEnnemi) {
@@ -2279,6 +2310,17 @@ ongletSoins.addEventListener("click", function () {
 // Les armes permises (de la sorte des protocoles) et tous les accessoires
 let armes = [];
 let accessoires = [];
+// Les armes de ceinture (arme-ceinture.json)
+let ceintures = [];
+
+// Combien d'armes de ceinture on a au début d'un combat (0 si aucune n'est choisie)
+function maxCeinture() {
+  const ceinture = trouverParId(ceintures, etat.equipement.ceinture);
+  if (ceinture === null) {
+    return 0;
+  }
+  return ceinture.maxParCombat;
+}
 
 // Remplit un menu avec une liste d'objets ; la 1re option veut dire « aucun »
 // texteAucun : ex. « Aucune arme »
@@ -2345,9 +2387,13 @@ async function chargerEquipement() {
 
   const reponseAccessoires = await fetch("data/accessoire.json");
   accessoires = await reponseAccessoires.json();
+  
+  const reponseCeintures = await fetch("data/arme-ceinture.json");
+  ceintures = await reponseCeintures.json();
 
   remplirMenu(choixArme, armes, "Aucune arme");
   remplirMenu(choixAccessoire, accessoires, "Aucun accessoire");
+    remplirMenu(choixCeinture, ceintures, "Aucune arme de ceinture");
   afficherEquipement();
 }
 
@@ -2374,6 +2420,23 @@ function afficherEquipement() {
   } else {
     descriptionAccessoire.textContent = accessoire.description;
   }
+  
+  // L'arme de ceinture : sa description, ses dés et combien il en reste
+  choixCeinture.value = etat.equipement.ceinture || "";
+  const ceinture = trouverParId(ceintures, etat.equipement.ceinture);
+  if (ceinture === null) {
+    descriptionCeinture.textContent = "";
+  } else {
+    descriptionCeinture.textContent =
+      ceinture.description +
+      " À lancer : " +
+      ceinture.des +
+      ". Restantes : " +
+      etat.ceintureRestantes +
+      " / " +
+      ceinture.maxParCombat +
+      ".";
+  }
 }
 
 // Le joueur change son arme ou son accessoire
@@ -2381,6 +2444,15 @@ function choisirEquipement() {
   // "" (l'option « Aucune ») → null
   etat.equipement.arme = choixArme.value || null;
   etat.equipement.accessoire = choixAccessoire.value || null;
+  enregistrerEtat();
+  afficherEtat();
+}
+
+// Le joueur choisit son arme de ceinture : il en a le maximum pour ce combat
+function choisirCeinture() {
+  // "" (l'option « Aucune ») → null
+  etat.equipement.ceinture = choixCeinture.value || null;
+  etat.ceintureRestantes = maxCeinture();
   enregistrerEtat();
   afficherEtat();
 }
