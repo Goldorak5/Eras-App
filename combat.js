@@ -1908,6 +1908,11 @@ async function chargerActionsMineures() {
     bloc.appendChild(ligne);
     bloc.appendChild(resume);
     bloc.appendChild(boutons);
+    
+    // L'arme de ceinture : sa boîte des dégâts viendra se placer sous l'action
+    if (action.lanceCeinture === true) {
+      zonesLancer[action.id] = bloc;
+    }
     listeMineures.appendChild(bloc);
   }
 
@@ -1965,6 +1970,11 @@ function faireMineure(actionMineure, ratee) {
 
   // Une action mineure faite (même ratée) : la case du tour est cochée
   etat.casesTour.mineure = true;
+  
+  // Une arme de ceinture réussie : la boîte des dégâts s'ouvre avec ses dés
+  if (actionMineure.lanceCeinture === true && ratee === false) {
+    lancerCeinture(actionMineure.id);
+  }
 
   enregistrerEtat();
   afficherEtat();
@@ -1983,6 +1993,11 @@ function annulerMineure(action) {
     etat[cle] = Math.max(0, etat[cle] - faite.gains[cle]);
   }
   etat.mineuresDuTour.splice(position, 1);
+  
+  // Une arme de ceinture annulée avant ses dégâts : sa boîte se ferme
+  if (action.lanceCeinture === true && aLancer !== null && aLancer.ceinture === true) {
+    reprendreLancer();
+  }
 
   // Plus aucune action mineure : la case du tour se décoche
   etat.casesTour.mineure = etat.mineuresDuTour.length > 0;
@@ -2459,6 +2474,7 @@ function choisirCeinture() {
 
 choixArme.addEventListener("change", choisirEquipement);
 choixAccessoire.addEventListener("change", choisirEquipement);
+choixCeinture.addEventListener("change", choisirCeinture);
 
 // On cherche le personnage de l'adresse (ex. combat.html?id=1763...)
 if (choisirPersonnageDeLAdresse() === false) {

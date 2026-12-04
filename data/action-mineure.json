@@ -74,15 +74,7 @@
     "resume": "Backup, Trousse d'urgence… (le Backup premium coûte 2 actions mineures).",
     "effet": null
   },
-  {
-    "id": "arme-ceinture",
-    "nom": "Lancer une arme de ceinture",
-    "cout": 1,
-    "resume": "Grenade, couteau de lancer… (quantité maximale par combat).",
-    "effet": null,
-    "contreEnnemi": true
-  },
-    {
+ {
     "id": "arme-ceinture",
     "nom": "Lancer une arme de ceinture",
     "cout": 1,
@@ -90,6 +82,7 @@
     "effet": { "ceintureRestantes": -1 },
     "effetMemeRatee": true,
     "texteVide": "Aucune arme de ceinture restante",
-    "contreEnnemi": true
+    "contreEnnemi": true,
+    "lanceCeinture": true
   }
 ]
