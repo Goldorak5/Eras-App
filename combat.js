@@ -356,9 +356,9 @@ function noterCorrection(cle, changement) {
 function changerEtat(cle, changement) {
   const nouveau = etat[cle] + changement;
 
-  // L'armure et la vitalité ne dépassent jamais leur maximum
-  // (PM, JDC et Durabilité, oui : Sprint, Focus, Barrière)
-  if ((cle === "armure" || cle === "vitalite") && nouveau > valeursMax[cle]) {
+   // Les valeurs plafonnées (niveau.json) ne dépassent jamais leur maximum
+  // (les PM, oui : Sprint)
+  if (valeursPlafonnees.includes(cle) && nouveau > valeursMax[cle]) {
     return;
   }
   // Seule la vitalité descend sous 0 (inconscient ou mort)
@@ -951,25 +951,6 @@ function nomInstance() {
     return nom;
   }
   return nom + " (ennemi " + (aLancer.faites + 1) + "/" + aLancer.cibles + ")";
-}
-
-function demanderCibles(competence) {
-  if (competence.multiCible !== true) {
-    return 1;
-  }
-  const reponse = prompt(
-    "Combien d'ennemis sont touchés par " + competence.nom + " ?",
-    "1",
-  );
-  if (reponse === null) {
-    return null; // « Annuler »
-  }
-  const nombre = Number(reponse);
-  if (Number.isInteger(nombre) === false || nombre < 1) {
-    alert("Entrer un nombre d'ennemis (1 ou plus).");
-    return null;
-  }
-  return nombre;
 }
 
 // Rapporte le type de dégât qui a cet id (dans type-degat.json)
@@ -2009,12 +1990,15 @@ function afficherMineures() {
 // ----------------------------------- Les actions mineures en plus ---------------------------------
 // Le nombre d'actions mineures de chaque tour (lu dans niveau.json)
 let mineuresDeBase = 0;
+// Les valeurs qui ne dépassent jamais leur maximum (lues dans niveau.json)
+let valeursPlafonnees = [];
 
 // Lit la règle du tour dans niveau.json, puis met à jour les boutons
 async function chargerReglesTour() {
   const reponse = await fetch("data/niveau.json");
   const regles = await reponse.json();
   mineuresDeBase = regles.combat.mineuresParTour;
+    valeursPlafonnees = regles.combat.valeursPlafonnees;
   afficherMineures();
   afficherMineuresEnPlus();
 }

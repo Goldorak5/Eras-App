@@ -42,9 +42,10 @@ images/logo.jpg    logo EC (le PNG transparent et la bannière sont à recevoir)
 
 ## Où on en est
 
-> **Pour reprendre (mis à jour le 27 novembre 2026)** :
-> - **K8d** (compétences multi-cibles) a été donnée. L'utilisateur doit l'écrire, puis dire « check ».
-> - **Ensuite : K9**, les objectifs des ultimes : un compteur « 23 / 50 » avec − / + sous chaque ultime, `etat.objectifs`, remis à zéro dans `nouvellePhase` et réparé dans `demarrerEtat`.
+> **Pour reprendre (mis à jour le 4 décembre 2026)** :
+> - **K8d ✅** (compétences multi-cibles), dans une version modifiée : au lieu d'un `prompt`, un champ « Nombre d'ennemis » (`div#zone-cibles`, `input#lancer-cibles`) dans la boîte des dégâts, avec `changerCibles` et `aLancer.multi`. Il reste une fonction `demanderCibles()` qui n'est plus appelée : elle peut être effacée.
+> - **K9 ✅** (objectifs des ultimes) : `etat.objectifs`, `lireObjectif`, `objectifManquant` (bloque l'ultime dans `afficherSurchauffes`), `changerObjectif` (journal « ultime prêt »), `afficherObjectifs`, `compteursObjectifs`.
+> - **Prochaine étape proposée** : plafonner les JDC et la Durabilité dans `changerEtat` (+ `"limiteAuMaximum": true` sur Focus) ; puis les actions mineures qui peuvent rater (`"contreEnnemi"`).
 > - **Règles notées en jouant, pas encore codées** (détails plus bas, chercher « Notes prises en jouant ») :
 >   - la lutte maintenue (options 1 et 2) ;
 >   - les actions mineures contre un ennemi qui peuvent rater (elles coûtent quand même l'action mineure) ;

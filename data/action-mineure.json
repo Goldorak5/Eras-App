@@ -36,11 +36,13 @@
     "effet": null
   },
   {
+  
     "id": "focus",
     "nom": "Focus",
     "cout": 1,
     "resume": "+1 jeton de connaissance.",
-    "effet": { "jdc": 1 }
+    "effet": { "jdc": 1 },
+    "limiteAuMaximum": true
   },
   {
     "id": "sprint",
