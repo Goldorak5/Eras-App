@@ -8,19 +8,19 @@
   {
     "id": "empire-lunaire",
     "nom": "Empire Lunaire",
-    "sigle": "EMPIRE",
+    "sigle": "EL",
     "resume": "Militaire sur la lune "
   },
   {
     "id": "resistance-du-choix-humain",
     "nom": "Résistance du choix humain",
-    "sigle": "Resistance",
+    "sigle": "RCH",
     "resume": "Anti FMR"
   },
   {
     "id": "coalition-martienne",
     "nom": "Coalition Martienne",
-    "sigle": "Mars",
+    "sigle": "CM",
     "resume": "Conquete de Lespace"
   }
 ]
