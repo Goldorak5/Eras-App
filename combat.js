@@ -179,9 +179,9 @@ function fabriquerPhaseJournal(phase, position, enCours) {
     bouton.addEventListener("click", function () {
       const accepte = confirm(
         "Supprimer « " +
-          phase.titre +
-          " » du journal ?\n\n" +
-          "Cette action est impossible à annuler.",
+        phase.titre +
+        " » du journal ?\n\n" +
+        "Cette action est impossible à annuler.",
       );
       if (accepte === false) {
         return;
@@ -293,7 +293,7 @@ function nouvellePhase(titre) {
   etat.competencesUtilisees = [];
   etat.critiquesMajeures = 0;
   etat.objectifs = {};
-    etat.ceintureRestantes = maxCeinture(); // un nouveau combat : le maximum revient
+  etat.ceintureRestantes = maxCeinture(); // un nouveau combat : le maximum revient
   journal.push({ titre: titre, debut: Date.now(), evenements: [] });
   enregistrerEtat();
   choisirALancer(null, 0);
@@ -360,7 +360,7 @@ function noterCorrection(cle, changement) {
 function changerEtat(cle, changement) {
   const nouveau = etat[cle] + changement;
 
-   // Les valeurs plafonnées (niveau.json) ne dépassent jamais leur maximum
+  // Les valeurs plafonnées (niveau.json) ne dépassent jamais leur maximum
   // (les PM, oui : Sprint)
   if (valeursPlafonnees.includes(cle) && nouveau > valeursMax[cle]) {
     return;
@@ -431,7 +431,7 @@ async function demarrerEtat() {
     if (etat.equipement === undefined) {
       etat.equipement = { arme: null, accessoire: null };
     }
-        if (etat.equipement.ceinture === undefined) {
+    if (etat.equipement.ceinture === undefined) {
       etat.equipement.ceinture = null;
     }
     if (etat.ceintureRestantes === undefined) {
@@ -463,7 +463,7 @@ for (const cle of ["pm", "jdc", "dura"]) {
 boutonNouvellePhase.addEventListener("click", function () {
   let titre = prompt(
     "Titre de la nouvelle phase de combat :\n" +
-      "(Les updates seront retirées. L'armure et la vitalité ne changent pas.)",
+    "(Les updates seront retirées. L'armure et la vitalité ne changent pas.)",
     "Combat " + (journal.length + 1),
   );
   // « Annuler » : on ne fait rien
@@ -853,7 +853,7 @@ function terminerTour() {
   // Les actions mineures faites ce tour
   if (etat.mineuresDuTour.length > 0) {
     const noms = [];
-        for (const faite of etat.mineuresDuTour) {
+    for (const faite of etat.mineuresDuTour) {
       if (faite.ratee === true) {
         noms.push(faite.nom + " (ratée)");
       } else {
@@ -934,11 +934,46 @@ function commencerTour() {
 // { competence, ndc, cibles (nombre d'ennemis), faites (ennemis réglés), fait (tous réglés), multi }
 let aLancer = null;
 
+// La compétence mise de côté pendant qu'on lance une arme de ceinture (ou null)
+let lancerEnPause = null;
+
+// « Réussie » sur « Lancer une arme de ceinture » : la boîte prend les dés de l'arme
+// idAction : l'id de l'action mineure (pour placer la boîte sous elle)
+function lancerCeinture(idAction) {
+  const arme = trouverParId(ceintures, etat.equipement.ceinture);
+  if (arme === null) {
+    return;
+  }
+  // Une compétence attend encore ses dégâts : on la met de côté
+  if (aLancer !== null && aLancer.ceinture !== true && aLancer.fait === false) {
+    lancerEnPause = aLancer;
+  }
+  // L'arme se présente comme une compétence : ses dés, son type, sans branche
+  const commeCompetence = {
+    id: idAction,
+    nom: arme.nom,
+    des: arme.des,
+    typeDegat: arme.typeDegat,
+    branche: null,
+  };
+  choisirALancer(commeCompetence, 1, false);
+  aLancer.ceinture = true;
+  afficherLancer();
+}
+
+// L'arme de ceinture est réglée (ou annulée) : la compétence mise de côté revient
+function reprendreLancer() {
+  aLancer = lancerEnPause;
+  lancerEnPause = null;
+  afficherLancer();
+}
+
 // Choisit la compétence à lancer (null : on ferme la boîte)
 // peutChoisirCibles : true pendant son tour, false en contre-attaque (toujours 1 ennemi)
 function choisirALancer(competence, ndc, peutChoisirCibles) {
   if (competence === null) {
     aLancer = null;
+        lancerEnPause = null; // nouveau tour, nouvelle phase : rien ne reste de côté
   } else {
     aLancer = {
       competence: competence,
@@ -999,6 +1034,8 @@ function afficherLancer() {
   // Déjà infligés (ou échec) : les deux boutons sont grisés
   boutonInfliger.disabled = aLancer.fait;
   boutonEchec.disabled = aLancer.fait;
+    // Une arme de ceinture : la réussite est déjà décidée (« Réussie »), pas de bouton Échec
+  boutonEchec.hidden = aLancer.ceinture === true;
   // Le nombre d'ennemis : seulement si permis, et grisé dès le 1er ennemi réglé
   zoneCibles.hidden = aLancer.multi === false;
   lancerCibles.disabled = aLancer.faites > 0;
@@ -1099,6 +1136,11 @@ function terminerCompetence(sorte, montant, texte) {
   aLancer.faites = aLancer.faites + 1;
   aLancer.fait = aLancer.faites >= aLancer.cibles;
   resultatLancer.textContent = texte;
+  
+  // L'arme de ceinture est réglée : la compétence mise de côté revient dans la boîte
+  if (aLancer.ceinture === true && aLancer.fait) {
+    reprendreLancer();
+  }
   enregistrerEtat();
   afficherEtat();
   afficherLancer();
@@ -1434,8 +1476,8 @@ function basculerTour() {
   if (oubliees.length > 0) {
     const accepte = confirm(
       "Pas encore fait : " +
-        oubliees.join(", ") +
-        ".\n\nTerminer le tour quand même ?",
+      oubliees.join(", ") +
+      ".\n\nTerminer le tour quand même ?",
     );
     if (accepte === false) {
       return;
@@ -1908,7 +1950,7 @@ async function chargerActionsMineures() {
     bloc.appendChild(ligne);
     bloc.appendChild(resume);
     bloc.appendChild(boutons);
-    
+
     // L'arme de ceinture : sa boîte des dégâts viendra se placer sous l'action
     if (action.lanceCeinture === true) {
       zonesLancer[action.id] = bloc;
@@ -1970,7 +2012,7 @@ function faireMineure(actionMineure, ratee) {
 
   // Une action mineure faite (même ratée) : la case du tour est cochée
   etat.casesTour.mineure = true;
-  
+
   // Une arme de ceinture réussie : la boîte des dégâts s'ouvre avec ses dés
   if (actionMineure.lanceCeinture === true && ratee === false) {
     lancerCeinture(actionMineure.id);
@@ -1993,7 +2035,7 @@ function annulerMineure(action) {
     etat[cle] = Math.max(0, etat[cle] - faite.gains[cle]);
   }
   etat.mineuresDuTour.splice(position, 1);
-  
+
   // Une arme de ceinture annulée avant ses dégâts : sa boîte se ferme
   if (action.lanceCeinture === true && aLancer !== null && aLancer.ceinture === true) {
     reprendreLancer();
@@ -2081,7 +2123,7 @@ async function chargerReglesTour() {
   const reponse = await fetch("data/niveau.json");
   const regles = await reponse.json();
   mineuresDeBase = regles.combat.mineuresParTour;
-    valeursPlafonnees = regles.combat.valeursPlafonnees;
+  valeursPlafonnees = regles.combat.valeursPlafonnees;
   afficherMineures();
   afficherMineuresEnPlus();
 }
@@ -2402,13 +2444,13 @@ async function chargerEquipement() {
 
   const reponseAccessoires = await fetch("data/accessoire.json");
   accessoires = await reponseAccessoires.json();
-  
+
   const reponseCeintures = await fetch("data/arme-ceinture.json");
   ceintures = await reponseCeintures.json();
 
   remplirMenu(choixArme, armes, "Aucune arme");
   remplirMenu(choixAccessoire, accessoires, "Aucun accessoire");
-    remplirMenu(choixCeinture, ceintures, "Aucune arme de ceinture");
+  remplirMenu(choixCeinture, ceintures, "Aucune arme de ceinture");
   afficherEquipement();
 }
 
@@ -2435,7 +2477,7 @@ function afficherEquipement() {
   } else {
     descriptionAccessoire.textContent = accessoire.description;
   }
-  
+
   // L'arme de ceinture : sa description, ses dés et combien il en reste
   choixCeinture.value = etat.equipement.ceinture || "";
   const ceinture = trouverParId(ceintures, etat.equipement.ceinture);
