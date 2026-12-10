@@ -73,6 +73,8 @@ const choixAccessoire = document.getElementById("choix-accessoire");
 const descriptionAccessoire = document.getElementById("description-accessoire");
 const choixCeinture = document.getElementById("choix-ceinture");
 const descriptionCeinture = document.getElementById("description-ceinture");
+const zoneProtocole = document.getElementById("zone-protocole");
+const choixProtocole = document.getElementById("choix-protocole");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -271,6 +273,8 @@ function etatDeDepart() {
     objectifs: {},
     equipement: { arme: null, accessoire: null, ceinture: null },
     ceintureRestantes: 0,
+    protocoleActif: null,
+    combatCommence: false,
   };
   enregistrerEtat();
   afficherEtat();
@@ -296,6 +300,7 @@ function nouvellePhase(titre) {
   etat.critiquesMajeures = 0;
   etat.objectifs = {};
   etat.ceintureRestantes = maxCeinture(); // un nouveau combat : le maximum revient
+  etat.combatCommence = false; // nouvelle phase : on peut refaire sa préparation
   journal.push({ titre: titre, debut: Date.now(), evenements: [] });
   enregistrerEtat();
   choisirALancer(null, 0);
@@ -438,6 +443,12 @@ async function demarrerEtat() {
     }
     if (etat.ceintureRestantes === undefined) {
       etat.ceintureRestantes = 0;
+    }
+    if (etat.protocoleActif === undefined) {
+      etat.protocoleActif = null;
+    }
+    if (etat.combatCommence === undefined) {
+      etat.combatCommence = false;
     }
     // Un état enregistré avant K6d n'a pas encore PM, JDC et Durabilité
     for (const cle of ["pm", "jdc", "dura"]) {
@@ -711,6 +722,10 @@ function afficherSurchauffes() {
       element.bouton.disabled = true;
       element.bouton.classList.add("choisie");
       element.bouton.textContent = "Utilisée ce tour";
+    } else if (estInactive(id)) {
+      // L'autre protocole : visible, mais pas utilisable
+      element.bouton.disabled = true;
+      element.bouton.textContent = "Protocole inactif";
     } else if (
       element.competence.ultime === true &&
       etat.ultimes.includes(id)
@@ -890,6 +905,8 @@ function commencerTour() {
     terminerTour();
   }
 
+  // Le combat est commencé : la préparation est bloquée jusqu'à la prochaine phase
+  etat.combatCommence = true;
   let texte = "Début du tour";
 
   // 1. La Régénération, dans la vitalité (pas si le personnage est mort)
@@ -1544,6 +1561,64 @@ let compteursObjectifs = [];
 // La place de la boîte des dégâts dans chaque compétence (ex. { homicide: div })
 const zonesLancer = {};
 
+// ----------------------------------- Le protocole actif ---------------------------------
+// Les protocoles du personnage (ex. [{ id: "assassin", nom: "Assassin" }])
+// et le protocole de chaque compétence (ex. { homicide: "assassin" })
+const protocolesPersonnage = [];
+const protocoleDeCompetence = {};
+
+// Rapporte l'id du protocole actif : le choix enregistré, sinon le premier protocole
+function protocoleActifId() {
+  if (
+    etat !== null &&
+    trouverParId(protocolesPersonnage, etat.protocoleActif) !== null
+  ) {
+    return etat.protocoleActif;
+  }
+  if (protocolesPersonnage.length > 0) {
+    return protocolesPersonnage[0].id;
+  }
+  return null;
+}
+
+// Rapporte true si cette compétence appartient à un protocole qui n'est pas actif
+function estInactive(idCompetence) {
+  const actif = protocoleActifId();
+  const sonProtocole = protocoleDeCompetence[idCompetence];
+  return actif !== null && sonProtocole !== undefined && sonProtocole !== actif;
+}
+
+// Passe à l'autre protocole (le suivant dans la liste, puis on revient au premier)
+function changerProtocole() {
+  if (protocolesPersonnage.length < 2) {
+    return;
+  }
+  const actif = protocoleActifId();
+  let position = 0;
+  for (let i = 0; i < protocolesPersonnage.length; i++) {
+    if (protocolesPersonnage[i].id === actif) {
+      position = i;
+    }
+  }
+  let suivant = position + 1;
+  if (suivant >= protocolesPersonnage.length) {
+    suivant = 0;
+  }
+  etat.protocoleActif = protocolesPersonnage[suivant].id;
+}
+
+// Remplit le menu du protocole actif (caché s'il n'y a qu'un protocole)
+function remplirProtocoles() {
+  choixProtocole.textContent = "";
+  for (const protocole of protocolesPersonnage) {
+    const option = document.createElement("option");
+    option.value = protocole.id;
+    option.textContent = protocole.nom;
+    choixProtocole.appendChild(option);
+  }
+  zoneProtocole.hidden = protocolesPersonnage.length < 2;
+}
+
 // Le joueur choisit une compétence pour ce tour (ou annule son choix)
 // tours : sa surchauffe (de niveau.json) ; l'ultime n'en a pas
 function utiliserCompetence(competence, ndc, tours) {
@@ -1768,6 +1843,7 @@ function fabriquerProtocoleCombat(protocole, points, branches, surchauffe) {
   // Seulement les compétences apprises (NDC 1 ou plus)
   let position = 0;
   for (const competence of protocole.competences) {
+    protocoleDeCompetence[competence.id] = protocole.id;
     const ndc = points[competence.id] || 0;
     if (ndc > 0) {
       bloc.appendChild(
@@ -1820,6 +1896,7 @@ async function afficherProtocolesCombat() {
       if (points === undefined) {
         continue;
       }
+      protocolesPersonnage.push({ id: protocole.id, nom: protocole.nom });
       combatProtocoles.appendChild(
         fabriquerProtocoleCombat(
           protocole,
@@ -1830,8 +1907,11 @@ async function afficherProtocolesCombat() {
       );
     }
   }
+  remplirProtocoles();
+  afficherEquipement();
   afficherSurchauffes();
   afficherObjectifs();
+  afficherMineures(); // « Changement de protocole » dépend du nombre de protocoles
 }
 
 // ----------------------------------- Les identités de combat ---------------------------------
@@ -2059,6 +2139,11 @@ function faireMineure(actionMineure, ratee) {
     lancerCeinture(actionMineure.id);
   }
 
+  // Changement de protocole : l'autre protocole devient actif
+  if (actionMineure.changeProtocole === true) {
+    changerProtocole();
+  }
+
   enregistrerEtat();
   afficherEtat();
 }
@@ -2076,6 +2161,11 @@ function annulerMineure(action) {
     etat[cle] = Math.max(0, etat[cle] - faite.gains[cle]);
   }
   etat.mineuresDuTour.splice(position, 1);
+
+  // Changement de protocole annulé : on revient à l'autre protocole
+  if (action.changeProtocole === true) {
+    changerProtocole();
+  }
 
   // Une arme de ceinture annulée avant ses dégâts : sa boîte se ferme
   if (
@@ -2096,6 +2186,10 @@ function annulerMineure(action) {
 // Rapporte true si l'effet de l'action ferait descendre une valeur sous 0
 // (ex. lancer une arme de ceinture quand il n'en reste plus)
 function effetImpossible(action) {
+  // Changer de protocole : impossible avec un seul protocole
+  if (action.changeProtocole === true && protocolesPersonnage.length < 2) {
+    return true;
+  }
   if (action.effet === null) {
     return false;
   }
@@ -2539,6 +2633,15 @@ function afficherEquipement() {
       ceinture.maxParCombat +
       ".";
   }
+
+  // Le protocole actif dans son menu
+  choixProtocole.value = protocoleActifId() || "";
+
+  // Une fois le combat commencé (1er « Début du tour »), plus rien ne change ici
+  choixArme.disabled = etat.combatCommence;
+  choixAccessoire.disabled = etat.combatCommence;
+  choixCeinture.disabled = etat.combatCommence;
+  choixProtocole.disabled = etat.combatCommence;
 }
 
 // Le joueur change son arme ou son accessoire
@@ -2562,6 +2665,15 @@ function choisirCeinture() {
 choixArme.addEventListener("change", choisirEquipement);
 choixAccessoire.addEventListener("change", choisirEquipement);
 choixCeinture.addEventListener("change", choisirCeinture);
+
+// Le joueur choisit son protocole actif (seulement avant le premier tour)
+function choisirProtocole() {
+  etat.protocoleActif = choixProtocole.value;
+  enregistrerEtat();
+  afficherEtat();
+}
+
+choixProtocole.addEventListener("change", choisirProtocole);
 
 // On cherche le personnage de l'adresse (ex. combat.html?id=1763...)
 if (choisirPersonnageDeLAdresse() === false) {

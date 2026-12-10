@@ -65,7 +65,9 @@
     "nom": "Changement de protocole",
     "cout": 1,
     "resume": "Passer à son autre protocole.",
-    "effet": null
+    "effet": null,
+    "changeProtocole": true,
+    "texteVide": "Un seul protocole"
   },
   {
     "id": "consommable",
