@@ -482,6 +482,8 @@ async function demarrerEtat() {
     }
     afficherEtat();
   }
+  // Les bonus de l'équipement (si les listes sont déjà lues)
+  recalculerEquipement(false);
 }
 
 // Les boutons − / + de chaque valeur suivie
@@ -2543,7 +2545,8 @@ let armes = [];
 let accessoires = [];
 // Les armes de ceinture (arme-ceinture.json)
 let ceintures = [];
-
+// true quand armes.json et accessoire.json sont lus
+let equipementCharge = false;
 // Combien d'armes de ceinture on a au début d'un combat (0 si aucune n'est choisie)
 function maxCeinture() {
   const ceinture = trouverParId(ceintures, etat.equipement.ceinture);
@@ -2717,7 +2720,59 @@ async function chargerEquipement() {
   const reponseConsommables = await fetch("data/consommable.json");
   consommables = await reponseConsommables.json();
   remplirMenu(choixConsommable, consommables, "Aucun consommable");
-  afficherEquipement();
+  equipementCharge = true;
+  recalculerEquipement(false);
+}
+
+// Le bonus d'ADN de l'arme et de l'accessoire, puis tout ce qui en dépend
+// ajuster : true quand le joueur vient de changer d'équipement
+//           (une valeur au maximum suit le nouveau maximum)
+async function recalculerEquipement(ajuster) {
+  // Il faut l'état ET les listes d'équipement : le premier arrivé attend l'autre
+  if (etat === null || equipementCharge === false) {
+    return;
+  }
+
+  // 1. Les bonus de l'arme et de l'accessoire, additionnés
+  const bonus = {};
+  const arme = trouverParId(armes, etat.equipement.arme);
+  if (arme !== null) {
+    ajouterBonus(bonus, arme.bonusAdn);
+  }
+  const accessoire = trouverParId(accessoires, etat.equipement.accessoire);
+  if (accessoire !== null) {
+    ajouterBonus(bonus, accessoire.bonusAdn);
+  }
+  bonusEquipement = bonus;
+
+  // 2. On recalcule les maximums et l'ADN (calculerAdnTotal lit bonusEquipement)
+  const anciens = valeursMax;
+  valeursMax = await calculerValeurs();
+  adnCombat = await calculerAdnTotal();
+
+  // 3. Une valeur qui était au maximum suit le nouveau maximum ;
+  //    les autres ne dépassent pas le nouveau maximum
+  if (ajuster === true) {
+    for (const cle of clesSuivies) {
+      if (etat[cle] === anciens[cle]) {
+        etat[cle] = valeursMax[cle];
+      } else {
+        etat[cle] = Math.min(etat[cle], valeursMax[cle]);
+      }
+    }
+  }
+
+  // 4. On redessine les valeurs et l'action rapide (la branche la plus haute peut changer)
+  afficherValeurs(combatValeurs, false, [
+    "armure",
+    "vitalite",
+    "pm",
+    "jdc",
+    "dura",
+  ]);
+  afficherActions(combatActions, false);
+  enregistrerEtat();
+  afficherEtat();
 }
 
 // Met les menus sur le choix enregistré et écrit les descriptions
@@ -2769,6 +2824,34 @@ function afficherEquipement() {
   choixAccessoire.disabled = etat.combatCommence;
   choixCeinture.disabled = etat.combatCommence;
   choixProtocole.disabled = etat.combatCommence;
+  choixConsommable.disabled = etat.combatCommence;
+
+  // Le consommable : sa description, son coût, combien il en reste
+  choixConsommable.value = etat.equipement.consommable || "";
+  const consommable = trouverParId(consommables, etat.equipement.consommable);
+  if (consommable === null) {
+    descriptionConsommable.textContent = "";
+  } else {
+    let texteConsommable =
+      consommable.description +
+      " Montant : " +
+      montantConsommable(consommable) +
+      ". Coût : " +
+      consommable.coutMineures +
+      " action(s) mineure(s). Restants : " +
+      etat.consommablesRestants +
+      " / " +
+      consommable.maxParCombat +
+      ".";
+    if (etat.chargesConsommable > 0) {
+      texteConsommable =
+        texteConsommable +
+        " Charges à venir : " +
+        etat.chargesConsommable +
+        ".";
+    }
+    descriptionConsommable.textContent = texteConsommable;
+  }
 }
 
 // Le joueur change son arme ou son accessoire
@@ -2776,8 +2859,8 @@ function choisirEquipement() {
   // "" (l'option « Aucune ») → null
   etat.equipement.arme = choixArme.value || null;
   etat.equipement.accessoire = choixAccessoire.value || null;
-  enregistrerEtat();
-  afficherEtat();
+  // Les bonus changent : on recalcule tout (et on enregistre)
+  recalculerEquipement(true);
 }
 
 // Le joueur choisit son arme de ceinture : il en a le maximum pour ce combat
@@ -2787,32 +2870,6 @@ function choisirCeinture() {
   etat.ceintureRestantes = maxCeinture();
   enregistrerEtat();
   afficherEtat();
-}
-
-choixConsommable.disabled = etat.combatCommence;
-
-// Le consommable : sa description, son coût, combien il en reste
-choixConsommable.value = etat.equipement.consommable || "";
-const consommable = trouverParId(consommables, etat.equipement.consommable);
-if (consommable === null) {
-  descriptionConsommable.textContent = "";
-} else {
-  let texteConsommable =
-    consommable.description +
-    " Montant : " +
-    montantConsommable(consommable) +
-    ". Coût : " +
-    consommable.coutMineures +
-    " action(s) mineure(s). Restants : " +
-    etat.consommablesRestants +
-    " / " +
-    consommable.maxParCombat +
-    ".";
-  if (etat.chargesConsommable > 0) {
-    texteConsommable =
-      texteConsommable + " Charges à venir : " + etat.chargesConsommable + ".";
-  }
-  descriptionConsommable.textContent = texteConsommable;
 }
 
 choixArme.addEventListener("change", choisirEquipement);

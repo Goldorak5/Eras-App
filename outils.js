@@ -3,6 +3,9 @@
 // Le personnage sauvegardé qu'on regarde (null = on lit le carnet de création)
 let personnageAffiche = null;
 
+// Les bonus d'ADN de l'équipement (ex. { dexterite: 3 })
+// Vide partout, sauf sur la fiche de combat (l'arme et l'accessoire choisis)
+let bonusEquipement = {};
 // Rapporte la donnée d'une clé, sous forme de texte, comme localStorage.getItem :
 // - dans le personnage affiché, s'il y en a un ;
 // - sinon, dans le carnet de création.
@@ -202,7 +205,8 @@ async function calculerAdnTotal() {
     const des = adn[idBranche];
     const distribues = points[idBranche] || 0;
     const bonusBranche = bonus[idBranche] || 0;
-    total[idBranche] = des + distribues + bonusBranche;
+    const bonusObjet = bonusEquipement[idBranche] || 0;
+    total[idBranche] = des + distribues + bonusBranche + bonusObjet;
   }
   return total;
 }
