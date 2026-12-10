@@ -8,5 +8,15 @@
     "bonusDegats": { "vorace": "1D6" },
     "identitesDonnees": [],
     "charges": null
+  },
+  {
+    "id": "accessoire-robuste",
+    "nom": "Accessoire robuste",
+    "description": "Donne +3 en Robustesse et +3 en Vitalité. Une charge : retirer l'update Plaie Ouverte.",
+    "bonusAdn": { "robustesse": 3, "vitalite": 3 },
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "identitesDonnees": [],
+    "charges": { "nombre": 1, "par": "phase" }
   }
 ]
