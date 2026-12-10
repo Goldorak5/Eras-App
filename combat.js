@@ -1992,16 +1992,41 @@ async function afficherProtocolesCombat() {
   afficherMineures(); // « Changement de protocole » dépend du nombre de protocoles
 }
 
+// Rapporte les identités données par l'arme et l'accessoire choisis
+// (ex. { suspension: "Dayser de suspension" } : l'id de l'identité → le nom de l'objet)
+function identitesEquipement() {
+  const donnees = {};
+  if (etat === null) {
+    return donnees;
+  }
+  const objets = [
+    trouverParId(armes, etat.equipement.arme),
+    trouverParId(accessoires, etat.equipement.accessoire),
+  ];
+  for (const objet of objets) {
+    if (objet === null || objet.identitesDonnees === undefined) {
+      continue;
+    }
+    for (const id of objet.identitesDonnees) {
+      donnees[id] = objet.nom;
+    }
+  }
+  return donnees;
+}
+
 // ----------------------------------- Les identités de combat ---------------------------------
 
 // Affiche seulement les identités de combat choisies, avec leurs charges
 async function afficherIdentitesCombat() {
   // 1. Les identités choisies (une liste d'id)
+  // (aucune identité choisie : une liste vide, l'équipement peut quand même en donner)
+  let choisies = [];
   const texteIdentites = lireDonnee("identites");
-  if (texteIdentites === null) {
-    return;
+  if (texteIdentites !== null) {
+    choisies = JSON.parse(texteIdentites);
   }
-  const choisies = JSON.parse(texteIdentites);
+  // Les identités données par l'arme et l'accessoire
+  const donnees = identitesEquipement();
 
   // 2. La liste complète des identités
   const reponse = await fetch("data/identite.json");
@@ -2012,7 +2037,11 @@ async function afficherIdentitesCombat() {
 
   // 4. Un bloc par identité de combat choisie
   for (const identite of identites) {
-    if (choisies.includes(identite.id) === false) {
+    // Ni choisie à la création, ni donnée par l'équipement : on la saute
+    if (
+      choisies.includes(identite.id) === false &&
+      donnees[identite.id] === undefined
+    ) {
       continue;
     }
     if (identite.type !== "combat") {
@@ -2039,6 +2068,14 @@ async function afficherIdentitesCombat() {
     const description = document.createElement("span");
     description.className = "detail-valeur";
     description.textContent = identite.description;
+
+    // Donnée par l'équipement : on dit par quoi
+    if (donnees[identite.id] !== undefined) {
+      const source = document.createElement("span");
+      source.className = "detail-valeur";
+      source.textContent = "Donnée par : " + donnees[identite.id];
+      bloc.appendChild(source);
+    }
     bloc.appendChild(description);
 
     combatIdentites.appendChild(bloc);
@@ -2861,6 +2898,7 @@ async function recalculerEquipement(ajuster) {
     "dura",
   ]);
   afficherRapides();
+  afficherIdentitesCombat(); // l'arme ou l'accessoire peut donner une identité
   enregistrerEtat();
   afficherEtat();
 }
