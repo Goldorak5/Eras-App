@@ -442,9 +442,7 @@
   {
     "id": "transmetal-gladiateur",
     "nom": "Transmetal - Gladiateur",
-    "interditA": [
-      "diem-ancestra"
-    ],
+    "interditA": ["diem-ancestra"],
     "description": "Le Transmétal Gladiateur forge une armure biomécanique conçue pour l'affrontement assumé. Dès la biofusion, l'alliage vivant amplifie la silhouette du porteur et impose une présence impossible à ignorer. Là où il se tient, le conflit devient inévitable. Inspirée des archétypes des combattants d'arènes à travers les âges, chaque armure développe une esthétique unique, façonnée par la volonté et l'intention martiale de son porteur. Aucun Gladiateur ne se ressemble, mais tous incarnent la même promesse : tenir face à l'adversité ennemie. À l'activation, un casque se forme et se referme sur le visage du porteur. Sa structure reflète endurance, menace ou autorité. Une fois scellé, le porteur disparaît derrière le rôle. Le Transmétal Gladiateur ne cherche ni la discrétion ni l'évitement. Il existe pour ceux qui acceptent d'être vus… et défiés.",
     "resume": "Une armure d'arène faite pour l'affrontement direct et la domination au corps-à-corps.",
     "protocoles": [
@@ -491,8 +489,8 @@
             "branche": "force",
             "nullification": null,
             "description": "Le Chevalier Mécanique déferle son énorme Clayser devant lui, tranchant une zone de 180 degrés. Cette compétence crée une tempête de lasers qui virevoltent autour du Chevalier.",
-            "effet": "Cause 2D10 + (2D10/NDC) de dégât normaux et l'update Déstabilisation. Augmente la Résistance du Chevalier Mécanique de 2 (+1/NDC) pour chaque cible touchée jusqu'à la fin de son prochain tour actif.",
-            "des": "2D10 + (2D10/NDC)",
+            "effet": "(2D10/NDC) de dégât normaux et l'update Déstabilisation. Augmente la Résistance du Chevalier Mécanique de 2 (+1/NDC) pour chaque cible touchée jusqu'à la fin de son prochain tour actif.",
+            "des": "(2D10/NDC)",
             "typeDegat": "normal",
             "multiCible": true,
             "cible": "Compétence de Zone - Horizontale",
@@ -544,7 +542,7 @@
             "nullification": null,
             "description": "Le Chevalier Mécanique tranche trois zones distinctes avec intention de démolition. Le protocole alourdit la partie supérieure du corps de l'utilisateur pour créer encore plus d'effet d'abolition à l'atterrissage de la lame brute.",
             "effet": "Cause 3D12 + (1D12/NDC) + (1D8/NDC) de dégâts normaux. Le Chevalier Mécanique peut consommer sa Résistance pour causer 3 de dégâts additionnels par point consommé. La Résistance consommée est perdue jusqu'à la fin du combat.",
-            "des": "3D12 + (1D12/NDC) + (1D8/NDC)",
+            "des": "2D12 + (1D12/NDC) + (1D8/NDC)",
             "typeDegat": "normal",
             "multiCible": true,
             "cible": "Multi-Zones (3) - Descendante (5)",
@@ -727,9 +725,7 @@
   {
     "id": "transmetal-jager",
     "nom": "Transmetal - Jäger",
-    "interditA": [
-      "diem-ancestra"
-    ],
+    "interditA": ["diem-ancestra"],
     "description": "Le Transmetal Jäger fusionne avec son porteur pour générer un arc neurologique massif, héritage direct du Pseumalion légendaire Jägermeister, célèbre pour ses talents de chasseur inégalés. Les bois mécaniques qui ornent la tête du Jäger rappellent les origines de ce Transmetal et symbolisent sa maîtrise de la traque et de la précision. À la fin de la Guerre de la Canopée, le Transmetal originel de Jägermeister se retrouva entre les mains d'un général sur Gomotun, planète réputée pour ses vastes terrains de chasse et sa résistance à une invasion extraterrestre durant le 4e règne. En hommage à cet exploit, le général confia le Transmetal à l'équipe de développement technologique, donnant naissance à la lignée des Jägers. Aujourd'hui, Gomotun reste faiblement connecté à la Fédération mais demeure loyal, et chaque transmetal Jäger en provenance direct de la planète sauvage incarne la précision, la patience et la puissance de chasse de sa planète d'origine. Le Transmetal confère à son porteur un mélange unique de puissance offensive et de mobilité, reflétant l'essence même des légendaires chasseurs de Gomotun.",
     "resume": "Chasseurs de Gomotun : arc neurologique, pièges et traque de la proie.",
     "protocoles": [
@@ -1193,9 +1189,7 @@
   {
     "id": "transmetal-sismique",
     "nom": "Transmetal - Sismique",
-    "interditA": [
-      "diem-ancestra"
-    ],
+    "interditA": ["diem-ancestra"],
     "description": "Description de la famille à venir.",
     "resume": "Le sol, la pierre et la flore deviennent l'armure et l'arme du porteur.",
     "protocoles": [
@@ -1347,8 +1341,8 @@
             "branche": "force",
             "nullification": "Réponse défensive",
             "description": "Le Séismancien dévaste le territoire en causant une impulsion si forte à partir de son transmetal que l'entièreté du terrain de guerre tremble sous cette compétence.",
-            "effet": "Cause 5D12 + (2D12/NDC) de dégât environnementaux et l'update Embourbement.",
-            "des": "5D12 + (2D12/NDC)",
+            "effet": "Cause 3D12 + (2D12/NDC) de dégât environnementaux et l'update Embourbement.",
+            "des": "3D12 + (2D12/NDC)",
             "typeDegat": "environnemental",
             "multiCible": true,
             "cible": "Environnement",

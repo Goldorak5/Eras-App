@@ -37,6 +37,8 @@ const lancerMoyenne = document.getElementById("lancer-moyenne");
 const lancerBonus = document.getElementById("lancer-bonus");
 const zoneCibles = document.getElementById("zone-cibles");
 const lancerCibles = document.getElementById("lancer-cibles");
+const zoneChoixZone = document.getElementById("zone-choix-zone");
+const lancerZone = document.getElementById("lancer-zone");
 const lancerTotal = document.getElementById("lancer-total");
 const messageLancer = document.getElementById("message-lancer");
 const resultatLancer = document.getElementById("resultat-lancer");
@@ -179,9 +181,9 @@ function fabriquerPhaseJournal(phase, position, enCours) {
     bouton.addEventListener("click", function () {
       const accepte = confirm(
         "Supprimer « " +
-        phase.titre +
-        " » du journal ?\n\n" +
-        "Cette action est impossible à annuler.",
+          phase.titre +
+          " » du journal ?\n\n" +
+          "Cette action est impossible à annuler.",
       );
       if (accepte === false) {
         return;
@@ -463,7 +465,7 @@ for (const cle of ["pm", "jdc", "dura"]) {
 boutonNouvellePhase.addEventListener("click", function () {
   let titre = prompt(
     "Titre de la nouvelle phase de combat :\n" +
-    "(Les updates seront retirées. L'armure et la vitalité ne changent pas.)",
+      "(Les updates seront retirées. L'armure et la vitalité ne changent pas.)",
     "Combat " + (journal.length + 1),
   );
   // « Annuler » : on ne fait rien
@@ -961,10 +963,10 @@ function lancerCeinture(idAction) {
   afficherLancer();
 }
 
-// L'arme de ceinture est réglée (ou annulée) : la compétence mise de côté revient
 function reprendreLancer() {
   aLancer = lancerEnPause;
   lancerEnPause = null;
+  remplirZones(); // le menu reprend les zones de la compétence revenue
   afficherLancer();
 }
 
@@ -973,7 +975,7 @@ function reprendreLancer() {
 function choisirALancer(competence, ndc, peutChoisirCibles) {
   if (competence === null) {
     aLancer = null;
-        lancerEnPause = null; // nouveau tour, nouvelle phase : rien ne reste de côté
+    lancerEnPause = null; // nouveau tour, nouvelle phase : rien ne reste de côté
   } else {
     aLancer = {
       competence: competence,
@@ -988,18 +990,46 @@ function choisirALancer(competence, ndc, peutChoisirCibles) {
   lancerBonus.value = "";
   lancerTotal.value = "";
   lancerCibles.value = 1;
+  remplirZones();
   messageLancer.textContent = "";
   resultatLancer.textContent = "";
   afficherLancer();
 }
 
-// Le nom de l'attaque en cours, avec l'ennemi si plusieurs (ex. « Maestria (ennemi 2/3) »)
+// Le nom de l'attaque en cours, avec l'ennemi si plusieurs et la zone si multi-zones
+// (ex. « Tranche Balançoire (ennemi 2/4) · Instance 2 (case centrale) »)
 function nomInstance() {
-  const nom = aLancer.competence.nom;
-  if (aLancer.cibles === 1) {
-    return nom;
+  let nom = aLancer.competence.nom;
+  if (aLancer.cibles > 1) {
+    nom = nom + " (ennemi " + (aLancer.faites + 1) + "/" + aLancer.cibles + ")";
   }
-  return nom + " (ennemi " + (aLancer.faites + 1) + "/" + aLancer.cibles + ")";
+  const zoneTouchee = zoneChoisie();
+  if (zoneTouchee !== null) {
+    nom = nom + " · " + zoneTouchee.nom;
+  }
+  return nom;
+}
+
+// Rapporte la zone choisie dans le menu, ou null si la compétence n'a pas de zones
+function zoneChoisie() {
+  if (aLancer === null || aLancer.competence.zones === undefined) {
+    return null;
+  }
+  return trouverParId(aLancer.competence.zones, lancerZone.value);
+}
+
+// Remplit le menu avec les zones de la compétence (vide si elle n'en a pas)
+function remplirZones() {
+  lancerZone.textContent = "";
+  if (aLancer === null || aLancer.competence.zones === undefined) {
+    return;
+  }
+  for (const zone of aLancer.competence.zones) {
+    const option = document.createElement("option");
+    option.value = zone.id;
+    option.textContent = zone.nom;
+    lancerZone.appendChild(option);
+  }
 }
 
 // Rapporte le type de dégât qui a cet id (dans type-degat.json)
@@ -1034,11 +1064,13 @@ function afficherLancer() {
   // Déjà infligés (ou échec) : les deux boutons sont grisés
   boutonInfliger.disabled = aLancer.fait;
   boutonEchec.disabled = aLancer.fait;
-    // Une arme de ceinture : la réussite est déjà décidée (« Réussie »), pas de bouton Échec
+  // Une arme de ceinture : la réussite est déjà décidée (« Réussie »), pas de bouton Échec
   boutonEchec.hidden = aLancer.ceinture === true;
   // Le nombre d'ennemis : seulement si permis, et grisé dès le 1er ennemi réglé
   zoneCibles.hidden = aLancer.multi === false;
   lancerCibles.disabled = aLancer.faites > 0;
+  // Le menu des zones : seulement pour une compétence multi-zones
+  zoneChoixZone.hidden = aLancer.competence.zones === undefined;
   const competence = aLancer.competence;
   const type = trouverTypeParId(competence.typeDegat);
   lancerTitre.textContent = "Dégâts : " + nomInstance();
@@ -1046,8 +1078,14 @@ function afficherLancer() {
   // Les dés au NDC, plus les dés bonus, regroupés par sorte
   let texte = "Aucun dé : entrer le montant calculé.";
   let des = "";
-  if (competence.des !== null) {
-    des = calculerParNdc(competence.des, aLancer.ndc);
+  // Une compétence multi-zones : les dés de la zone choisie
+  let desCompetence = competence.des;
+  const zoneTouchee = zoneChoisie();
+  if (zoneTouchee !== null) {
+    desCompetence = zoneTouchee.des;
+  }
+  if (desCompetence !== null) {
+    des = calculerParNdc(desCompetence, aLancer.ndc);
     const bonus = lancerBonus.value.trim().toUpperCase();
     if (bonus !== "") {
       des = des + " + " + bonus;
@@ -1117,6 +1155,9 @@ function changerCibles() {
 
 lancerCibles.addEventListener("input", changerCibles);
 
+// Le joueur change la zone touchée : les dés changent
+lancerZone.addEventListener("change", afficherLancer);
+
 // La même routine pour « Infliger » et « Échec » :
 // note au journal, commence la surchauffe, verrouille la compétence
 // sorte, montant, texte : pour le journal
@@ -1136,7 +1177,7 @@ function terminerCompetence(sorte, montant, texte) {
   aLancer.faites = aLancer.faites + 1;
   aLancer.fait = aLancer.faites >= aLancer.cibles;
   resultatLancer.textContent = texte;
-  
+
   // L'arme de ceinture est réglée : la compétence mise de côté revient dans la boîte
   if (aLancer.ceinture === true && aLancer.fait) {
     reprendreLancer();
@@ -1476,8 +1517,8 @@ function basculerTour() {
   if (oubliees.length > 0) {
     const accepte = confirm(
       "Pas encore fait : " +
-      oubliees.join(", ") +
-      ".\n\nTerminer le tour quand même ?",
+        oubliees.join(", ") +
+        ".\n\nTerminer le tour quand même ?",
     );
     if (accepte === false) {
       return;
@@ -2037,7 +2078,11 @@ function annulerMineure(action) {
   etat.mineuresDuTour.splice(position, 1);
 
   // Une arme de ceinture annulée avant ses dégâts : sa boîte se ferme
-  if (action.lanceCeinture === true && aLancer !== null && aLancer.ceinture === true) {
+  if (
+    action.lanceCeinture === true &&
+    aLancer !== null &&
+    aLancer.ceinture === true
+  ) {
     reprendreLancer();
   }
 
