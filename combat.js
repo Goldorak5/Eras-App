@@ -314,6 +314,7 @@ function nouvellePhase(titre) {
   etat.competencesUtilisees = [];
   etat.critiquesMajeures = 0;
   etat.objectifs = {};
+  etat.rapidesUtilisees = []; // une fois par combat : elles reviennent
   etat.ceintureRestantes = maxCeinture(); // un nouveau combat : le maximum revient
   etat.consommablesRestants = maxConsommable(); // un nouveau combat : le maximum revient
   etat.chargesConsommable = 0;
