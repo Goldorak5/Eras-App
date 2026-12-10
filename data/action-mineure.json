@@ -73,8 +73,10 @@
     "id": "consommable",
     "nom": "Utiliser un consommable",
     "cout": 1,
-    "resume": "Backup, Trousse d'urgence… (le Backup premium coûte 2 actions mineures).",
-    "effet": null
+    "resume": "Utiliser le consommable choisi dans la préparation du combat (le Backup premium coûte 2 actions mineures).",
+    "effet": { "consommablesRestants": -1 },
+    "utiliseConsommable": true,
+    "texteVide": "Aucun consommable restant"
   },
  {
     "id": "arme-ceinture",

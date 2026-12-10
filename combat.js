@@ -73,6 +73,10 @@ const choixAccessoire = document.getElementById("choix-accessoire");
 const descriptionAccessoire = document.getElementById("description-accessoire");
 const choixCeinture = document.getElementById("choix-ceinture");
 const descriptionCeinture = document.getElementById("description-ceinture");
+const choixConsommable = document.getElementById("choix-consommable");
+const descriptionConsommable = document.getElementById(
+  "description-consommable",
+);
 const zoneProtocole = document.getElementById("zone-protocole");
 const choixProtocole = document.getElementById("choix-protocole");
 // L'étendue du personnage (remplie quand on lit sa taille)
@@ -271,7 +275,16 @@ function etatDeDepart() {
     competencesUtilisees: [],
     critiquesMajeures: 0,
     objectifs: {},
-    equipement: { arme: null, accessoire: null, ceinture: null },
+    equipement: {
+      arme: null,
+      accessoire: null,
+      ceinture: null,
+      consommable: null,
+    },
+    ceintureRestantes: 0,
+    consommablesRestants: 0,
+    chargesConsommable: 0,
+
     ceintureRestantes: 0,
     protocoleActif: null,
     combatCommence: false,
@@ -300,6 +313,8 @@ function nouvellePhase(titre) {
   etat.critiquesMajeures = 0;
   etat.objectifs = {};
   etat.ceintureRestantes = maxCeinture(); // un nouveau combat : le maximum revient
+  etat.consommablesRestants = maxConsommable(); // un nouveau combat : le maximum revient
+  etat.chargesConsommable = 0;
   etat.combatCommence = false; // nouvelle phase : on peut refaire sa préparation
   journal.push({ titre: titre, debut: Date.now(), evenements: [] });
   enregistrerEtat();
@@ -443,6 +458,15 @@ async function demarrerEtat() {
     }
     if (etat.ceintureRestantes === undefined) {
       etat.ceintureRestantes = 0;
+    }
+    if (etat.equipement.consommable === undefined) {
+      etat.equipement.consommable = null;
+    }
+    if (etat.consommablesRestants === undefined) {
+      etat.consommablesRestants = 0;
+    }
+    if (etat.chargesConsommable === undefined) {
+      etat.chargesConsommable = 0;
     }
     if (etat.protocoleActif === undefined) {
       etat.protocoleActif = null;
@@ -920,6 +944,9 @@ function commencerTour() {
       texte = texte + " (le personnage reprend conscience)";
     }
   }
+
+  // 1b. Une charge de Backup qui attendait (sa propre ligne de journal)
+  appliquerChargeConsommable();
 
   // 2. Chaque compétence en surchauffe perd 1 tour
   for (const id in etat.surchauffes) {
@@ -2123,10 +2150,15 @@ function faireMineure(actionMineure, ratee) {
       gains[cle] = apres - avant;
     }
   }
+
+  // Un consommable : la réparation ou le soin, noté dans les gains (pour « Annuler »)
+  if (actionMineure.utiliseConsommable === true) {
+    utiliserConsommable(gains);
+  }
   etat.mineuresDuTour.push({
     id: actionMineure.id,
     nom: actionMineure.nom,
-    cout: actionMineure.cout,
+    cout: coutMineure(actionMineure),
     gains: gains,
     ratee: ratee,
   });
@@ -2225,7 +2257,10 @@ function afficherMineures() {
     if (etat.tourEnCours === false) {
       bloque = true;
       texte = "Hors de mon tour";
-    } else if (mineuresUtilisees() + element.action.cout > mineuresPermises()) {
+    } else if (
+      mineuresUtilisees() + coutMineure(element.action) >
+      mineuresPermises()
+    ) {
       // Plus assez d'actions mineures pour celle-ci
       bloque = true;
       texte = "Pas assez d'actions mineures";
@@ -2518,6 +2553,94 @@ function maxCeinture() {
   return ceinture.maxParCombat;
 }
 
+// ----------------------------------- Les consommables ---------------------------------
+// Tous les consommables (de consommable.json)
+let consommables = [];
+
+// La quantité de départ du consommable choisi (0 si aucun)
+function maxConsommable() {
+  const consommable = trouverParId(consommables, etat.equipement.consommable);
+  if (consommable === null) {
+    return 0;
+  }
+  return consommable.maxParCombat;
+}
+
+// Le montant réparé ou soigné par UNE charge (arrondi vers le haut)
+function montantConsommable(consommable) {
+  let montant = consommable.fixe;
+  if (consommable.pourcentArmure !== null) {
+    montant =
+      montant +
+      Math.ceil((valeursMax.armure * consommable.pourcentArmure) / 100);
+  }
+  if (consommable.diviseurNiveau !== null) {
+    const niveau = Number(lireDonnee("niveauCombat")) || 1;
+    montant = montant + Math.ceil(niveau / consommable.diviseurNiveau);
+  }
+  return montant;
+}
+
+// « reparation » pour l'armure, « soin » pour la vitalité (pour le journal)
+function sorteGain(cle) {
+  if (cle === "armure") {
+    return "reparation";
+  }
+  return "soin";
+}
+
+// Utilise le consommable : la 1re charge tout de suite, les autres aux prochains tours
+// gains : les gains de l'action mineure (pour pouvoir l'annuler)
+function utiliserConsommable(gains) {
+  const consommable = trouverParId(consommables, etat.equipement.consommable);
+  if (consommable === null) {
+    return;
+  }
+  const cle = consommable.cible;
+  const avant = etat[cle];
+  appliquerGain(
+    cle,
+    montantConsommable(consommable),
+    sorteGain(cle),
+    consommable.nom,
+  );
+  gains[cle] = etat[cle] - avant;
+
+  // Les charges suivantes (Backup : 2), une à chaque « Début du tour »
+  const plusTard = consommable.charges - 1;
+  etat.chargesConsommable = etat.chargesConsommable + plusTard;
+  gains.chargesConsommable = plusTard;
+}
+
+// Au début du tour : une charge de Backup qui attendait
+function appliquerChargeConsommable() {
+  if (etat.chargesConsommable <= 0) {
+    return;
+  }
+  etat.chargesConsommable = etat.chargesConsommable - 1;
+  const consommable = trouverParId(consommables, etat.equipement.consommable);
+  if (consommable === null) {
+    return;
+  }
+  appliquerGain(
+    consommable.cible,
+    montantConsommable(consommable),
+    sorteGain(consommable.cible),
+    consommable.nom + " (charge suivante)",
+  );
+}
+
+// Le coût d'une action mineure (le consommable a son propre coût : Backup premium = 2)
+function coutMineure(action) {
+  if (action.utiliseConsommable === true) {
+    const consommable = trouverParId(consommables, etat.equipement.consommable);
+    if (consommable !== null) {
+      return consommable.coutMineures;
+    }
+  }
+  return action.cout;
+}
+
 // Remplit un menu avec une liste d'objets ; la 1re option veut dire « aucun »
 // texteAucun : ex. « Aucune arme »
 function remplirMenu(menu, objets, texteAucun) {
@@ -2590,6 +2713,10 @@ async function chargerEquipement() {
   remplirMenu(choixArme, armes, "Aucune arme");
   remplirMenu(choixAccessoire, accessoires, "Aucun accessoire");
   remplirMenu(choixCeinture, ceintures, "Aucune arme de ceinture");
+
+  const reponseConsommables = await fetch("data/consommable.json");
+  consommables = await reponseConsommables.json();
+  remplirMenu(choixConsommable, consommables, "Aucun consommable");
   afficherEquipement();
 }
 
@@ -2662,9 +2789,47 @@ function choisirCeinture() {
   afficherEtat();
 }
 
+choixConsommable.disabled = etat.combatCommence;
+
+// Le consommable : sa description, son coût, combien il en reste
+choixConsommable.value = etat.equipement.consommable || "";
+const consommable = trouverParId(consommables, etat.equipement.consommable);
+if (consommable === null) {
+  descriptionConsommable.textContent = "";
+} else {
+  let texteConsommable =
+    consommable.description +
+    " Montant : " +
+    montantConsommable(consommable) +
+    ". Coût : " +
+    consommable.coutMineures +
+    " action(s) mineure(s). Restants : " +
+    etat.consommablesRestants +
+    " / " +
+    consommable.maxParCombat +
+    ".";
+  if (etat.chargesConsommable > 0) {
+    texteConsommable =
+      texteConsommable + " Charges à venir : " + etat.chargesConsommable + ".";
+  }
+  descriptionConsommable.textContent = texteConsommable;
+}
+
 choixArme.addEventListener("change", choisirEquipement);
 choixAccessoire.addEventListener("change", choisirEquipement);
 choixCeinture.addEventListener("change", choisirCeinture);
+
+// Le joueur choisit son consommable : il en a le maximum pour ce combat
+function choisirConsommable() {
+  // "" (l'option « Aucun ») → null
+  etat.equipement.consommable = choixConsommable.value || null;
+  etat.consommablesRestants = maxConsommable();
+  etat.chargesConsommable = 0;
+  enregistrerEtat();
+  afficherEtat();
+}
+
+choixConsommable.addEventListener("change", choisirConsommable);
 
 // Le joueur choisit son protocole actif (seulement avant le premier tour)
 function choisirProtocole() {

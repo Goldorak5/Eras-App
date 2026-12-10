@@ -1,0 +1,50 @@
+[
+  {
+    "id": "backup",
+    "nom": "Backup",
+    "description": "Répare 10 % de l'armure totale tout de suite, puis au début de tes 2 prochains tours actifs.",
+    "cible": "armure",
+    "pourcentArmure": 10,
+    "fixe": 0,
+    "diviseurNiveau": null,
+    "charges": 3,
+    "coutMineures": 1,
+    "maxParCombat": 1
+  },
+  {
+    "id": "backup-plus",
+    "nom": "Backup +",
+    "description": "Répare 20 % de l'armure totale tout de suite, puis au début de tes 2 prochains tours actifs.",
+    "cible": "armure",
+    "pourcentArmure": 20,
+    "fixe": 0,
+    "diviseurNiveau": null,
+    "charges": 3,
+    "coutMineures": 1,
+    "maxParCombat": 1
+  },
+  {
+    "id": "backup-premium",
+    "nom": "Backup premium",
+    "description": "Répare 30 % de l'armure totale tout de suite, puis au début de tes 2 prochains tours actifs.",
+    "cible": "armure",
+    "pourcentArmure": 30,
+    "fixe": 0,
+    "diviseurNiveau": null,
+    "charges": 3,
+    "coutMineures": 2,
+    "maxParCombat": 1
+  },
+  {
+    "id": "trousse-urgence",
+    "nom": "Trousse d'urgence",
+    "description": "Soigne 5 vitalité + 1 par tranche de 2 niveaux de combat (arrondi vers le haut).",
+    "cible": "vitalite",
+    "pourcentArmure": null,
+    "fixe": 5,
+    "diviseurNiveau": 2,
+    "charges": 1,
+    "coutMineures": 1,
+    "maxParCombat": 1
+  }
+]
