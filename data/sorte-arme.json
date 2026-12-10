@@ -3,5 +3,30 @@
     "id": "dayser",
     "nom": "Dayser",
     "description": null
+  },
+  {
+    "id": "clayser",
+    "nom": "Clayser",
+    "description": null
+  },
+  {
+    "id": "glaive-laser-et-bouclier-moderne",
+    "nom": "Glaive Laser & Bouclier Moderne",
+    "description": null
+  },
+  {
+    "id": "arc-neurologique",
+    "nom": "Arc Neurologique",
+    "description": null
+  },
+  {
+    "id": "lance-ou-gantelet-de-combat",
+    "nom": "Lance ou Gantelet de Combat",
+    "description": null
+  },
+  {
+    "id": "gantelet-de-projection",
+    "nom": "Gantelet de Projection",
+    "description": null
   }
 ]

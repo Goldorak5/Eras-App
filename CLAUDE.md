@@ -115,6 +115,8 @@ Application web (HTML, CSS, JavaScript) pour créer et suivre les personnages d'
 
 ## Questions en attente
 
+- **Protocoles entrés par Claude (10 décembre 2026)** : familles Gladiateur (Chevalier Mécanique, Mirmillon), Jäger (Pisteur, Trappeur, Cavalier Sauvage), Sismique (Séismancien) dans `protocole.json` + 5 sortes dans `sorte-arme.json`. À recevoir : pages de Damoclès, Cristallin, Forestier, description de la famille Sismique, **difficultés** (toutes à `null`). À trancher : type de dégât du Pisteur (change selon la flèche, mis à `"normal"`), branche du Cavalier Sauvage (rouge + orange, mis à Force), objectif de Jägermeister (escouade entière, `null`), sorte « Lance ou Gantelet de Combat » (un seul `id` pour l'instant), type du 1D4 de Bienvenue sur Gomotun (mis environnemental), Tranche Balançoire (seulement l'instance 1 dans `des`).
+
 - Le serveur : PocketBase ou autre ? (décision de l'ami)
 - Armes de ceinture : la vraie liste (nom, dés, type, quantité par combat).
 - La lutte : les autres options et les « à préciser ».
