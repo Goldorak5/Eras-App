@@ -74,7 +74,7 @@
     "nom": "Utiliser un consommable",
     "cout": 1,
     "resume": "Utiliser le consommable choisi dans la préparation du combat (le Backup premium coûte 2 actions mineures).",
-    "effet": { "consommablesRestants": -1 },
+    "effet": null,
     "utiliseConsommable": true,
     "texteVide": "Aucun consommable restant"
   },

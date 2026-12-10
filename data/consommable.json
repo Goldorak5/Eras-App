@@ -9,7 +9,7 @@
     "diviseurNiveau": null,
     "charges": 3,
     "coutMineures": 1,
-    "maxParCombat": 1
+    "maxParCombat": 5
   },
   {
     "id": "backup-plus",
@@ -21,7 +21,7 @@
     "diviseurNiveau": null,
     "charges": 3,
     "coutMineures": 1,
-    "maxParCombat": 1
+    "maxParCombat": 3
   },
   {
     "id": "backup-premium",
@@ -45,6 +45,6 @@
     "diviseurNiveau": 2,
     "charges": 1,
     "coutMineures": 1,
-    "maxParCombat": 1
+    "maxParCombat": 3
   }
 ]
