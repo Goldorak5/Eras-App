@@ -33,7 +33,69 @@
       <div class="deux-colonnes">
         <!-- Colonne de gauche : ce qu'on touche pendant le combat -->
         <div class="colonne">
-          <!-- Au début de chaque phase : l'équipement -->
+          <!--------------------------- L'état du combat en cours ----------------->
+          <section id="etat-combat" class="boite-resultats">
+            <h2>État du combat</h2>
+
+            <div class="ligne-points">
+              <span class="nom-branche">Armure</span>
+              <strong id="etat-armure">–</strong>
+            </div>
+
+            <div class="ligne-points">
+              <span class="nom-branche">Vitalité</span>
+              <strong id="etat-vitalite">–</strong>
+            </div>
+
+            <div class="ligne-points">
+              <span class="nom-branche">PM</span>
+              <button id="pm-moins" type="button" class="bouton-points">
+                −
+              </button>
+              <strong id="etat-pm">–</strong>
+              <button id="pm-plus" type="button" class="bouton-points">
+                +
+              </button>
+            </div>
+
+            <div class="ligne-points">
+              <span class="nom-branche">JDC</span>
+              <button id="jdc-moins" type="button" class="bouton-points">
+                −
+              </button>
+              <strong id="etat-jdc">–</strong>
+              <button id="jdc-plus" type="button" class="bouton-points">
+                +
+              </button>
+            </div>
+
+            <div class="ligne-points">
+              <span class="nom-branche">Durabilité</span>
+              <button id="dura-moins" type="button" class="bouton-points">
+                −
+              </button>
+              <strong id="etat-dura">–</strong>
+              <button id="dura-plus" type="button" class="bouton-points">
+                +
+              </button>
+            </div>
+
+            <button id="bouton-nouvelle-phase" type="button">
+              Nouvelle phase de combat
+            </button>
+          </section>
+
+          <!-- Les updates actives : bien en évidence -->
+          <section id="boite-updates" class="boite-resultats">
+            <h2>Updates</h2>
+            <div id="liste-updates"></div>
+
+            <label for="update-choix">Ajouter une update</label>
+            <select id="update-choix"></select>
+            <button id="bouton-ajouter-update" type="button">Ajouter</button>
+          </section>
+
+          <!-- Au début de chaque phase : l'équipement (cachée une fois le combat commencé) -->
           <section id="boite-preparation" class="boite-resultats">
             <h2>Préparation du combat</h2>
 
@@ -59,20 +121,6 @@
                 Commencer le combat
               </button>
             </div>
-
-            <label for="choix-consommable">Consommable à utiliser</label>
-            <select id="choix-consommable"></select>
-            <p id="description-consommable" class="detail-valeur"></p>
-          </section>
-
-          <!-- Les updates actives : bien en évidence -->
-          <section id="boite-updates" class="boite-resultats">
-            <h2>Updates</h2>
-            <div id="liste-updates"></div>
-
-            <label for="update-choix">Ajouter une update</label>
-            <select id="update-choix"></select>
-            <button id="bouton-ajouter-update" type="button">Ajouter</button>
           </section>
 
           <!-- Mon tour : l'aide-mémoire, puis un seul bouton début / fin -->
@@ -140,57 +188,6 @@
               <button id="bouton-infliger" type="button">Dégâts</button>
               <button id="bouton-echec" type="button">Échec</button>
             </div>
-          </section>
-          <!--------------------------- L'état du combat en cours ----------------->
-          <section id="etat-combat" class="boite-resultats">
-            <h2>État du combat</h2>
-
-            <div class="ligne-points">
-              <span class="nom-branche">Armure</span>
-              <strong id="etat-armure">–</strong>
-            </div>
-
-            <div class="ligne-points">
-              <span class="nom-branche">Vitalité</span>
-              <strong id="etat-vitalite">–</strong>
-            </div>
-
-            <div class="ligne-points">
-              <span class="nom-branche">PM</span>
-              <button id="pm-moins" type="button" class="bouton-points">
-                −
-              </button>
-              <strong id="etat-pm">–</strong>
-              <button id="pm-plus" type="button" class="bouton-points">
-                +
-              </button>
-            </div>
-
-            <div class="ligne-points">
-              <span class="nom-branche">JDC</span>
-              <button id="jdc-moins" type="button" class="bouton-points">
-                −
-              </button>
-              <strong id="etat-jdc">–</strong>
-              <button id="jdc-plus" type="button" class="bouton-points">
-                +
-              </button>
-            </div>
-
-            <div class="ligne-points">
-              <span class="nom-branche">Durabilité</span>
-              <button id="dura-moins" type="button" class="bouton-points">
-                −
-              </button>
-              <strong id="etat-dura">–</strong>
-              <button id="dura-plus" type="button" class="bouton-points">
-                +
-              </button>
-            </div>
-
-            <button id="bouton-nouvelle-phase" type="button">
-              Nouvelle phase de combat
-            </button>
           </section>
 
           <!-- Recevoir des dégâts ou un soin : une boîte, deux onglets -->
@@ -269,6 +266,17 @@
               </details>
             </div>
 
+            <div class="ligne-fiche">
+              <details open>
+                <summary class="titre-ligne">Consommables</summary>
+                <div class="adn-fiche">
+                  <label for="choix-consommable">Consommable à utiliser</label>
+                  <select id="choix-consommable"></select>
+                  <p id="description-consommable" class="detail-valeur"></p>
+                </div>
+              </details>
+            </div>
+
             <!-- Ensuite : à consulter au besoin -->
             <div class="ligne-fiche">
               <details>
@@ -285,6 +293,14 @@
                 <div id="combat-actions" class="adn-fiche">
                   <strong>Aucune</strong>
                 </div>
+              </details>
+            </div>
+
+            <!-- L'équipement choisi : seulement une fois le combat commencé -->
+            <div id="ligne-equipement" class="ligne-fiche" hidden>
+              <details open>
+                <summary class="titre-ligne">Équipement</summary>
+                <ul id="resume-preparation" class="adn-fiche"></ul>
               </details>
             </div>
 

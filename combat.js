@@ -81,6 +81,8 @@ const descriptionConsommable = document.getElementById(
 const boutonCommencer = document.getElementById("bouton-commencer");
 const zoneProtocole = document.getElementById("zone-protocole");
 const choixProtocole = document.getElementById("choix-protocole");
+const resumePreparation = document.getElementById("resume-preparation");
+const ligneEquipement = document.getElementById("ligne-equipement");
 // L'étendue du personnage (remplie quand on lit sa taille)
 let etendueCombat = 1;
 
@@ -2906,6 +2908,60 @@ async function recalculerEquipement(ajuster) {
   afficherEtat();
 }
 
+// Ajoute une ligne à la liste courte (ex. « Arme : Dayser de suspension »)
+function ajouterLigneResume(etiquette, texte) {
+  const ligne = document.createElement("li");
+  const gras = document.createElement("strong");
+  gras.textContent = etiquette + " : ";
+  ligne.appendChild(gras);
+  ligne.appendChild(document.createTextNode(texte));
+  resumePreparation.appendChild(ligne);
+}
+
+// Rapporte le nom d'un objet, ou le texte donné s'il n'y en a pas
+function nomOu(objet, texteAucun) {
+  if (objet === null) {
+    return texteAucun;
+  }
+  return objet.nom;
+}
+
+// La liste courte de l'équipement choisi (une fois le combat commencé)
+function afficherResumePreparation() {
+  resumePreparation.textContent = "";
+
+  // Le protocole : seulement s'il y en a deux (sinon, rien à rappeler)
+  if (protocolesPersonnage.length > 1) {
+    const protocole = trouverParId(protocolesPersonnage, protocoleActifId());
+    ajouterLigneResume("Protocole", nomOu(protocole, "Aucun"));
+  }
+
+  ajouterLigneResume(
+    "Arme",
+    nomOu(trouverParId(armes, etat.equipement.arme), "Aucune"),
+  );
+  ajouterLigneResume(
+    "Accessoire",
+    nomOu(trouverParId(accessoires, etat.equipement.accessoire), "Aucun"),
+  );
+
+  // L'arme de ceinture : avec combien il en reste
+  const ceinture = trouverParId(ceintures, etat.equipement.ceinture);
+  if (ceinture === null) {
+    ajouterLigneResume("Arme de ceinture", "Aucune");
+  } else {
+    ajouterLigneResume(
+      "Arme de ceinture",
+      ceinture.nom +
+        " (" +
+        etat.ceintureRestantes +
+        " / " +
+        ceinture.maxParCombat +
+        ")",
+    );
+  }
+}
+
 // Met les menus sur le choix enregistré et écrit les descriptions
 function afficherEquipement() {
   // L'état n'est peut-être pas encore chargé
@@ -2964,6 +3020,14 @@ function afficherEquipement() {
     boutonCommencer.textContent = "Commencer le combat";
   }
 
+  // Combat commencé : la préparation se cache, la liste « Équipement » la remplace
+  // (dans la fiche, juste au-dessus des identités)
+  boitePreparation.hidden = etat.combatCommence;
+  ligneEquipement.hidden = !etat.combatCommence;
+  if (etat.combatCommence) {
+    afficherResumePreparation();
+  }
+
   // Le consommable choisi : sa description, son montant, son coût
   choixConsommable.value = etat.equipement.consommable || "";
   const consommable = trouverParId(consommables, etat.equipement.consommable);
@@ -2999,37 +3063,7 @@ function afficherEquipement() {
 
 // Le joueur change son arme ou son accessoire
 function choisirEquipement() {
-  // "" (l'option « Aucune ») → nullchoixProtocole.addEventListener("change", choisirProtocole);
-
-  // Le joueur a fini sa préparation : le combat commence, l'équipement est bloqué
-  function commencerCombat() {
-    etat.combatCommence = true;
-
-    // Le journal garde ce qui a été choisi (ex. « Dayser de suspension, Collier vorace »)
-    const choisis = [];
-    const protocole = trouverParId(protocolesPersonnage, protocoleActifId());
-    const objets = [
-      protocole,
-      trouverParId(armes, etat.equipement.arme),
-      trouverParId(accessoires, etat.equipement.accessoire),
-      trouverParId(ceintures, etat.equipement.ceinture),
-    ];
-    for (const objet of objets) {
-      if (objet !== null) {
-        choisis.push(objet.nom);
-      }
-    }
-    let texte = "Début du combat";
-    if (choisis.length > 0) {
-      texte = texte + " : " + choisis.join(", ");
-    }
-    ajouterAuJournal("debutCombat", 0, texte + ".");
-
-    enregistrerEtat();
-    afficherEtat();
-  }
-
-  boutonCommencer.addEventListener("click", commencerCombat);
+  // "" (l'option « Aucune ») → null
   etat.equipement.arme = choixArme.value || null;
   etat.equipement.accessoire = choixAccessoire.value || null;
   // Les bonus changent : on recalcule tout (et on enregistre)
@@ -3068,6 +3102,36 @@ function choisirProtocole() {
 }
 
 choixProtocole.addEventListener("change", choisirProtocole);
+
+// Le joueur a fini sa préparation : le combat commence, l'équipement est bloqué
+function commencerCombat() {
+  etat.combatCommence = true;
+
+  // Le journal garde ce qui a été choisi (ex. « Dayser de suspension, Collier vorace »)
+  const choisis = [];
+  const protocole = trouverParId(protocolesPersonnage, protocoleActifId());
+  const objets = [
+    protocole,
+    trouverParId(armes, etat.equipement.arme),
+    trouverParId(accessoires, etat.equipement.accessoire),
+    trouverParId(ceintures, etat.equipement.ceinture),
+  ];
+  for (const objet of objets) {
+    if (objet !== null) {
+      choisis.push(objet.nom);
+    }
+  }
+  let texte = "Début du combat";
+  if (choisis.length > 0) {
+    texte = texte + " : " + choisis.join(", ");
+  }
+  ajouterAuJournal("debutCombat", 0, texte + ".");
+
+  enregistrerEtat();
+  afficherEtat();
+}
+
+boutonCommencer.addEventListener("click", commencerCombat);
 
 // ----------------------------------- Les actions rapides ---------------------------------
 // Les boutons de chaque action rapide affichée
