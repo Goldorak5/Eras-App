@@ -52,7 +52,8 @@
     "actionRapide": {
       "nom": "Surperception",
       "description": "Redonne tous les jetons de connaissance, puis +2 à la contre-attaque pour le reste du tour de combat.",
-      "activation": null
+      "activation": null,
+      "remplit": ["jdc"]
     }
   },
   {
@@ -66,7 +67,8 @@
     "actionRapide": {
       "nom": "Barrière",
       "description": "+5 Durabilité pour le reste du tour de combat.",
-      "activation": "Le personnage est ciblé par une compétence."
+      "activation": "Le personnage est ciblé par une compétence.",
+      "effet": { "dura": 5 }
     }
   },
   {
@@ -80,7 +82,8 @@
     "actionRapide": {
       "nom": "Vigueur",
       "description": "Se soigne de mod. Vitalité + mod. Robustesse dans son armure et sa vitalité, puis +1 réparation et +1 soin pour chaque tour actif restant dans le tour de combat.",
-      "activation": null
+      "activation": null,
+      "soinMods": ["vitalite", "robustesse"]
     }
   },
   {
