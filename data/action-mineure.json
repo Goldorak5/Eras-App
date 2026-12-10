@@ -25,9 +25,30 @@
     "id": "lutte-offensive",
     "nom": "Lutte offensive",
     "cout": 1,
-    "resume": "Force contre Vitalité. Options : déplacer la cible, manipulation physique.",
+    "resume": "Force contre Vitalité. Réussie : la lutte commence (ensuite : déplacer le personnage lutté ou maintenir la lutte).",
     "effet": null,
-    "contreEnnemi": true
+    "contreEnnemi": true,
+    "commenceLutte": true
+  },
+  {
+    "id": "deplacer-lutte",
+    "nom": "Déplacer le personnage lutté",
+    "cout": 1,
+    "resume": "Pendant une lutte : déplacer le personnage lutté avec soi.",
+    "effet": null,
+    "requiertLutte": true,
+    "texteVide": "Aucune lutte en cours"
+  },
+  {
+    "id": "maintenir-lutte",
+    "nom": "Maintenir la lutte",
+    "cout": 1,
+    "resume": "Pendant une lutte : la garder. Ratée : la lutte finit.",
+    "effet": null,
+    "contreEnnemi": true,
+    "requiertLutte": true,
+    "finitLutteSiRatee": true,
+    "texteVide": "Aucune lutte en cours"
   },
   {
     "id": "provocation",

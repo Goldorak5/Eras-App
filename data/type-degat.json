@@ -19,6 +19,7 @@
     "directVitalite": false,
     "reponsesInterdites": ["bloque"],
     "bonusContreEntite": { "robotique": 20 },
+    "plusieursInstances": true,
     "reductionParDura": null
   },
   {

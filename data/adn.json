@@ -83,7 +83,8 @@
       "nom": "Vigueur",
       "description": "Se soigne de mod. Vitalité + mod. Robustesse dans son armure et sa vitalité, puis +1 réparation et +1 soin pour chaque tour actif restant dans le tour de combat.",
       "activation": null,
-      "soinMods": ["vitalite", "robustesse"]
+      "soinMods": ["vitalite", "robustesse"],
+      "parTourActifRestant": 1
     }
   },
   {

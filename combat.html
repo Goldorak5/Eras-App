@@ -33,6 +33,50 @@
       <div class="deux-colonnes">
         <!-- Colonne de gauche : ce qu'on touche pendant le combat -->
         <div class="colonne">
+          <!-- Les updates actives : tout en haut, bien en évidence -->
+          <section id="boite-updates" class="boite-resultats">
+            <!-- Un tiroir : fermé, une petite ligne montre les updates actives -->
+            <details id="tiroir-updates" class="tiroir-boite" open>
+              <summary><h2>Updates</h2></summary>
+              <div class="contenu-tiroir">
+                <div id="liste-updates"></div>
+
+                <label for="update-choix">Ajouter une update</label>
+                <select id="update-choix"></select>
+                <button id="bouton-ajouter-update" type="button">Ajouter</button>
+              </div>
+            </details>
+            <p id="resume-updates" class="detail-valeur" hidden></p>
+          </section>
+
+          <!-- Au début de chaque phase : l'équipement, sous les updates (cachée une fois le combat commencé) -->
+          <section id="boite-preparation" class="boite-resultats">
+            <h2>Préparation du combat</h2>
+
+            <div id="zone-protocole">
+              <label for="choix-protocole">Protocole actif</label>
+              <select id="choix-protocole"></select>
+            </div>
+
+            <label for="choix-arme">Arme</label>
+            <select id="choix-arme"></select>
+            <p id="description-arme" class="detail-valeur"></p>
+
+            <label for="choix-accessoire">Accessoire</label>
+            <select id="choix-accessoire"></select>
+            <p id="description-accessoire" class="detail-valeur"></p>
+
+            <label for="choix-ceinture">Arme de ceinture</label>
+            <select id="choix-ceinture"></select>
+            <p id="description-ceinture" class="detail-valeur"></p>
+
+            <div class="boutons-lancer">
+              <button id="bouton-commencer" type="button">
+                Commencer le combat
+              </button>
+            </div>
+          </section>
+
           <!--------------------------- L'état du combat en cours ----------------->
           <section id="etat-combat" class="boite-resultats">
             <h2>État du combat</h2>
@@ -80,76 +124,58 @@
               </button>
             </div>
 
+            <!-- Les dégâts cybernétiques qui restent à appliquer -->
+            <div id="liste-cyber"></div>
+
             <button id="bouton-nouvelle-phase" type="button">
               Nouvelle phase de combat
             </button>
           </section>
 
-          <!-- Les updates actives : bien en évidence -->
-          <section id="boite-updates" class="boite-resultats">
-            <h2>Updates</h2>
-            <div id="liste-updates"></div>
-
-            <label for="update-choix">Ajouter une update</label>
-            <select id="update-choix"></select>
-            <button id="bouton-ajouter-update" type="button">Ajouter</button>
-          </section>
-
-          <!-- Au début de chaque phase : l'équipement (cachée une fois le combat commencé) -->
-          <section id="boite-preparation" class="boite-resultats">
-            <h2>Préparation du combat</h2>
-
-            <div id="zone-protocole">
-              <label for="choix-protocole">Protocole actif</label>
-              <select id="choix-protocole"></select>
-            </div>
-
-            <label for="choix-arme">Arme</label>
-            <select id="choix-arme"></select>
-            <p id="description-arme" class="detail-valeur"></p>
-
-            <label for="choix-accessoire">Accessoire</label>
-            <select id="choix-accessoire"></select>
-            <p id="description-accessoire" class="detail-valeur"></p>
-
-            <label for="choix-ceinture">Arme de ceinture</label>
-            <select id="choix-ceinture"></select>
-            <p id="description-ceinture" class="detail-valeur"></p>
-
-            <div class="boutons-lancer">
-              <button id="bouton-commencer" type="button">
-                Commencer le combat
-              </button>
-            </div>
-          </section>
-
           <!-- Mon tour : l'aide-mémoire, puis un seul bouton début / fin -->
           <section id="boite-tour" class="boite-resultats">
-            <h2>Mon tour</h2>
-            <div id="cases-tour"></div>
-            <p id="compte-majeures" class="detail-valeur"></p>
-            <div class="boutons-lancer">
-              <button id="bouton-critique-majeure" type="button">
-                20 sur une action majeure
-              </button>
-              <button id="bouton-annuler-critique-majeure" type="button">
-                Annuler un 20
-              </button>
-            </div>
-            <p id="compte-mineures" class="detail-valeur"></p>
-            <div class="boutons-lancer">
-              <button id="bouton-critique-mineure" type="button">
-                20 sur une action mineure
-              </button>
-              <button id="bouton-annuler-critique" type="button">
-                Annuler un 20
-              </button>
-            </div>
-            <button id="bouton-echange" type="button">
-              Échanger ma majeure contre 2 mineures
-            </button>
+            <!-- Un tiroir : fermé, le titre et le bouton du tour restent visibles -->
+            <details id="tiroir-tour" class="tiroir-boite" open>
+              <summary><h2 id="titre-tour">Mon tour</h2></summary>
+              <div class="contenu-tiroir">
+                <div id="cases-tour"></div>
+                <p id="compte-majeures" class="detail-valeur"></p>
+                <div class="boutons-lancer">
+                  <button id="bouton-critique-majeure" type="button">
+                    20 sur une action majeure
+                  </button>
+                  <button id="bouton-annuler-critique-majeure" type="button">
+                    Annuler un 20
+                  </button>
+                </div>
+                <p id="compte-mineures" class="detail-valeur"></p>
+                <div class="boutons-lancer">
+                  <button id="bouton-critique-mineure" type="button">
+                    20 sur une action mineure
+                  </button>
+                  <button id="bouton-annuler-critique" type="button">
+                    Annuler un 20
+                  </button>
+                </div>
+                <button id="bouton-echange" type="button">
+                  Séparer ma majeure en 2 mineures
+                </button>
+                <button id="bouton-tour-combat" type="button">
+                  Nouveau tour de combat
+                </button>
+              </div>
+            </details>
+            <!-- Toujours visibles, même tiroir fermé -->
             <button id="bouton-tour" type="button">Début du tour</button>
             <button id="bouton-contre" type="button">Contre-attaque</button>
+            <!-- Seulement pendant une lutte -->
+            <p id="ligne-lutte" class="detail-valeur" hidden>
+              Lutte en cours : déplacer le personnage lutté ou maintenir la lutte
+              (actions mineures).
+            </p>
+            <button id="bouton-fin-lutte" type="button" hidden>
+              Fin de la lutte
+            </button>
           </section>
 
           <!-- Lancer les dégâts de la compétence choisie -->
@@ -169,6 +195,12 @@
             <div id="zone-choix-zone" hidden>
               <label for="lancer-zone">Zone touchée</label>
               <select id="lancer-zone"></select>
+            </div>
+
+            <!-- Seulement pour les dégâts cybernétiques -->
+            <div id="zone-lancer-instances" hidden>
+              <label for="lancer-instances">Nombre d'instances (tours actifs)</label>
+              <input id="lancer-instances" type="number" min="1" value="1" />
             </div>
 
             <label for="lancer-bonus">Dés bonus</label>
@@ -217,6 +249,12 @@
               <div id="zone-dura" hidden>
                 <label for="degat-dura">Durabilité consommée</label>
                 <input id="degat-dura" type="number" min="0" value="0" />
+              </div>
+
+              <!-- Seulement pour les dégâts cybernétiques -->
+              <div id="zone-instances" hidden>
+                <label for="degat-instances">Nombre d'instances (tours actifs)</label>
+                <input id="degat-instances" type="number" min="1" value="1" />
               </div>
               <p id="message-degat" class="erreur"></p>
               <p id="resultat-degat" class="detail-valeur"></p>
@@ -323,6 +361,21 @@
       </div>
     </main>
     <script src="outils.js"></script>
+    <!-- La fiche de combat, en plusieurs fichiers : l'ordre compte (voir le haut de combat.js) -->
+    <script src="combat-elements.js"></script>
+    <script src="combat-journal.js"></script>
+    <script src="combat-etat.js"></script>
+    <script src="combat-degats.js"></script>
+    <script src="combat-updates.js"></script>
+    <script src="combat-tour.js"></script>
+    <script src="combat-protocoles.js"></script>
+    <script src="combat-majeures.js"></script>
+    <script src="combat-lancer.js"></script>
+    <script src="combat-identites.js"></script>
+    <script src="combat-mineures.js"></script>
+    <script src="combat-consommables.js"></script>
+    <script src="combat-equipement.js"></script>
+    <script src="combat-rapides.js"></script>
     <script src="combat.js"></script>
   </body>
 </html>

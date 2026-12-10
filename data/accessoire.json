@@ -17,6 +17,6 @@
     "bonusValeurs": {},
     "bonusDegats": {},
     "identitesDonnees": [],
-    "charges": { "nombre": 1, "par": "phase" }
+    "charges": { "nombre": 1, "par": "phase", "retireUpdate": "plaie-ouverte" }
   }
 ]

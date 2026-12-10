@@ -43,38 +43,27 @@ Application web (HTML, CSS, JavaScript) pour créer et suivre les personnages d'
 - `"personnages"` : la liste des personnages terminés (`id` = `Date.now()`). `"idEnModification"` quand on modifie un personnage.
 - `"combat-" + id` : l'état du combat d'un personnage (`etat`) ; `"journal-" + id` : son journal (liste de phases).
 
-**`combat.js` (environ 2 400 lignes)** : le modèle à suivre : un clic change `etat` → `enregistrerEtat()` → `afficherEtat()`, qui redessine tout (`afficherSurchauffes`, `afficherTour`, `afficherUpdates`, `afficherMineures`, `afficherMineuresEnPlus`, `afficherMajeuresEnPlus`, `afficherObjectifs`, `afficherEquipement`…). Toute nouvelle étiquette de `etat` doit être ajoutée à **5 endroits** : `etatDeDepart`, `nouvellePhase`, `commencerTour` et/ou `terminerTour` si elle se remet à zéro, et la réparation des anciens états dans `demarrerEtat` (`=== undefined`).
+**La fiche de combat = 15 fichiers** (découpée par Claude le 10 décembre 2026), chargés **dans cet ordre** par `combat.html` : `combat-elements.js` (tous les `getElementById`) → `combat-journal.js` → `combat-etat.js` (**le cœur** : `etat`, `enregistrerEtat`, `afficherEtat`, `etatDeDepart`, `nouvellePhase`, `demarrerEtat`) → `combat-degats.js` → `combat-updates.js` → `combat-tour.js` → `combat-protocoles.js` → `combat-majeures.js` → `combat-lancer.js` → `combat-identites.js` → `combat-mineures.js` → `combat-consommables.js` → `combat-equipement.js` → `combat-rapides.js` → `combat.js` (seulement le démarrage). Chaque fichier commence par un en-tête qui explique son rôle et son flow. **Règle** : un `addEventListener(..., maFonction)` va dans le même fichier que `maFonction` (ou plus loin). Le modèle à suivre : un clic change `etat` → `enregistrerEtat()` → `afficherEtat()`, qui redessine tout. Toute nouvelle étiquette de `etat` va à **5 endroits** : `etatDeDepart`, `nouvellePhase`, `commencerTour` et/ou `terminerTour` (dans `combat-tour.js`) si elle se remet à zéro, et la réparation dans `demarrerEtat` (`=== undefined`).
 
-## Où on en est (4 décembre 2026)
+## Où on en est (10 décembre 2026)
 
-**Fait** : toute la création, la sauvegarde de plusieurs personnages, la fiche détaillée, Modifier/Supprimer, et la fiche de combat jusqu'à :
-- état du combat (armure, vitalité, PM, JDC, Durabilité avec − / +, plafonnés selon `niveau.json` > `valeursPlafonnees`) ;
-- recevoir des dégâts (calcul automatique) et des soins/réparations ;
-- updates avec compteurs ; journal par phase ;
-- « Début du tour » / « Terminer le tour », aide-mémoire du tour, contre-attaque ;
-- compétences (une par majeure, surchauffe dès « Infliger » ou « Échec », multi-cibles avec « Nombre d'ennemis ») ;
-- actions mineures (plusieurs fois, coût, Réussie/Ratée pour `"contreEnnemi"`), 20 sur une mineure ou une majeure, échange de la majeure ;
-- objectifs des ultimes (« 23 / 50 ») ;
-- préparation du combat : arme (de la sorte du protocole) et accessoire.
+**Fait** : toute la création, la sauvegarde de plusieurs personnages, la fiche détaillée, Modifier/Supprimer, le site en ligne (**https://goldorak5.github.io/Eras-App/**, GitHub Pages : chaque Push origin le met à jour), et la fiche de combat :
+- état du combat, dégâts reçus (calcul automatique), soins/réparations, updates, journal par phase ;
+- tour (Début / Terminer), contre-attaque, compétences (surchauffe, multi-cibles, multi-zones), critiques, échange de la majeure, objectifs des ultimes ;
+- actions mineures (coût, Réussie/Ratée), changement de protocole (protocole actif, l'autre grisé) ;
+- ordre de la colonne de gauche : **Updates** (tout en haut), **préparation du combat** (protocole, arme, accessoire, arme de ceinture) + bouton **« Commencer le combat »** (bloque la préparation, débloque « Début du tour ») ; ensuite la préparation se cache et un tiroir **Équipement** (au-dessus des identités) la résume ; « Nouvelle phase » la fait revenir ;
+- bonus de l'équipement : `bonusAdn` (dans `calculerAdnTotal` par `bonusEquipement`), `bonusDegats` (ligne « Équipement : + 1D6 Vorace, à infliger à part »), `identitesDonnees` (ex. Suspension) ;
+- **consommables** : toutes les sortes à la fois (`etat.consommablesRestants` et `etat.chargesConsommable` = un tiroir par id), menu « Consommable à utiliser » sous les actions mineures ;
+- **actions rapides** (une fois par phase, `etat.rapidesUtilisees`) : Barrière +5 Dura, Surperception remplit les JDC, Vigueur soigne mod. Vit + mod. Rob + 1 par tour actif restant (demandé par `prompt`).
 
-**En cours : les armes de ceinture.** Décidé (4 décembre 2026) : **une seule sorte** par combat, choisie dans la préparation du combat ; la quantité = **`maxParCombat`** (pas d'inventaire pour l'instant) ; armes **de test** (`test-grenade`, `test-couteau`) en attendant la vraie liste.
-- **Ceinture A ✅ (4 décembre 2026, après 2 corrections : ancien bloc « arme-ceinture » en double dans `action-mineure.json`, écoute `choixCeinture` oubliée)**. L'utilisateur a ajouté une 3e arme, **Clé de coffre** (1D6 normal, max 3, « désactive l'armure d'un ennemi pour un tour »). Détail : `data/arme-ceinture.json` ; `select#choix-ceinture` + `p#description-ceinture` ; `etat.equipement.ceinture` et `etat.ceintureRestantes` ; `ceintures`, `maxCeinture()`, `choisirCeinture()` ; dans `action-mineure.json`, « Lancer une arme de ceinture » a `"effet": { "ceintureRestantes": -1 }`, `"effetMemeRatee": true` (lancée même ratée) et `"texteVide"` ; `effetImpossible(action)` bloque le bouton à 0 ; « Annuler une fois » rend l'arme (par `gains`).
-- **Ceinture B (donnée le 4 décembre 2026)** : `"lanceCeinture": true` dans `action-mineure.json` ; `lancerEnPause`, `lancerCeinture(idAction)` (fausse compétence `{ id, nom, des, typeDegat, branche: null }`, `aLancer.ceinture = true`), `reprendreLancer()` ; `zonesLancer[action.id] = bloc` ; « Échec » caché pour une arme. Demandé : « Réussie » ouvre la boîte « Lancer » avec les dés de l'arme, **sans surchauffe** et sans toucher à la compétence du tour ; le journal nomme l'arme.
-
-**Demandé (4 décembre 2026), étape après Ceinture B : « Commencer le combat »**. L'arme, l'accessoire et l'arme de ceinture sont **bloqués jusqu'au prochain combat**. Plan : bouton `#bouton-commencer` dans la préparation ; `etat.combatCommence` (true/false, 5 endroits) ; une fois commencé, les menus sont cachés et l'équipement choisi s'affiche dans un **tiroir qu'on peut fermer** (`<details>` « Équipement » : arme, accessoire, arme de ceinture avec « Restantes ») ; « Nouvelle phase de combat » remet `combatCommence = false` et rouvre la préparation.
-
-**Demandé aussi (4 décembre 2026), à faire avec « Commencer le combat » (même principe de tiroir)** : la boîte **Updates** devient un tiroir qu'on peut fermer ; **fermé**, une petite ligne sous le titre montre les updates actives avec leur **pastille de couleur**, sans la description. **Pareil pour « Mon tour »** (trop gros) : un tiroir qu'on peut fermer (idée : fermé, le titre garde l'essentiel, ex. « Mon tour (en cours) » ; le bouton Début/Terminer le tour reste visible si possible).
-
-**Demandé (4 décembre 2026) : les dégâts Cybernétiques en plusieurs instances.** Ils s'appliquent sur **plusieurs tours actifs** (d'ennemis et/ou d'alliés). Il faut entrer **le nombre de tours** (d'instances) **quand on les reçoit** et **quand on les donne**. Idée : en recevant, le montant et le nombre d'instances sont gardés dans `etat` ; un rappel « Cybernétique : 2 instances restantes » avec un bouton « Appliquer une instance » (même calcul que « Recevoir ») ; en donnant, le journal note « × N tours ». **Confirmé** : chaque instance fait **le même montant** ; la **première s'applique tout de suite** ; une instance par **tour actif de n'importe qui** (ennemi ou allié) → sans serveur, un **bouton « Appliquer une instance »** que le joueur touche lui-même.
+**Fiche de combat finie par Claude le 10 décembre 2026** (l'utilisateur l'a demandé) : charges des identités (`etat.chargesIdentites`, remises selon `par`) + bouton « Nouveau tour de combat » ; la lutte (`etat.lutteEnCours`, mineures « Déplacer le personnage lutté » et « Maintenir la lutte », `requiertLutte`, bouton « Fin de la lutte ») ; Cybernétique en plusieurs instances (`plusieursInstances` dans `type-degat.json`, `etat.cyberInstances`, bouton « Appliquer une instance » ; en donnant, « × N instances » au journal) ; charges de l'équipement (`etat.chargesEquipement`, `retireUpdate`) dans le tiroir Équipement ; tiroirs Updates (fermé : pastilles) et Mon tour (fermé : « Mon tour (en cours) », Début du tour et Contre-attaque restent visibles).
 
 **Ensuite, dans cet ordre** :
-1. Finir la fiche de combat : consommables (Backup, Trousse d'urgence), actions rapides (une fois par combat), la lutte (attendre toutes ses options), charges des identités « par tour actif / tour de combat ».
-2. **Découper `combat.js`** en plusieurs fichiers (décidé le 4 décembre 2026, **seulement quand la fiche de combat est finie**). Idée : `combat-etat.js`, `combat-tour.js`, `combat-competences.js`, `combat-lancer.js`, `combat-mineures.js`, `combat-degats.js`, `combat-updates.js`, `combat-journal.js`, `combat-equipement.js`, puis `combat.js` qui démarre tout ; chargés dans l'ordre dans `combat.html`.
-3. **Montée de niveau** d'un personnage terminé.
-4. **Boutons −10 −1 +1 +10** au lieu des champs à remplir, **dans une branche à part** (idée de l'utilisateur et de l'ami ; à préciser : quelles valeurs ; les pas dans le JSON).
-5. Fiche scénaristique (jets d'interaction, optique, charges de succès, inventaire, professions).
-6. Identités des Pseumalions par lignée + Chimère Mécanique (étape L, attendre les nouvelles lignées).
-7. Plus tard : serveur, partage des fiches, vue du DM, campagnes, bestiaire, F5c (« retiré du manuel »), fiche vide pour les personnages existants.
+1. **Montée de niveau** d'un personnage terminé.
+2. **Boutons −10 −1 +1 +10** au lieu des champs à remplir, **dans une branche à part**.
+3. Fiche scénaristique (jets d'interaction, optique, charges de succès, inventaire, professions).
+4. Identités des Pseumalions par lignée + Chimère Mécanique (attendre les nouvelles lignées).
+5. Plus tard : serveur, partage des fiches, vue du DM, campagnes, bestiaire, fiche vide pour les personnages existants.
 
 ## Règles d'Eras Collision utiles
 
@@ -92,6 +81,7 @@ Application web (HTML, CSS, JavaScript) pour créer et suivre les personnages d'
 - **Protocoles** : une famille = 3 protocoles ; le joueur en a au plus **2**, le 2e à partir du niveau de combat 10. Un protocole = passif + compétences 1 à 4 + ultime, chacune NDC 0 à 3, jamais plus haut que la compétence d'avant. Surchauffe : compétence 1 à 4 = 1 à 4 tours ; ultime = 1 fois par phase, après son **objectif** (ex. 50 points soignés). L'arme équipée doit être de la sorte du protocole (ex. Dayser).
 
 ### Combat
+- **Tour actif** = le tour d'**un** personnage ; **tour de combat** = tous les personnages du combat ont joué. Les « tours actifs restants » dépendent du nombre de personnages : l'application les **demande** (ex. Vigueur : +1 réparation et +1 soin par tour actif restant, appliqués d'un coup pour l'instant).
 - **Tour actif** : 1 action majeure (une compétence), **2 actions mineures** (`mineuresParTour`), 1 action de profession, un déplacement (PM), des JDC. Ordre selon l'initiative.
 - **PM** reviennent au maximum à chaque début de tour ; ils peuvent dépasser le maximum (Sprint). **JDC** : pour toute la phase, ne dépassent pas le maximum (Focus non plus). **Durabilité** : revient seulement à une nouvelle phase ; ne dépasse pas le maximum (Consolidation non plus), **sauf Barrière** (action rapide de Robustesse : +5, peut dépasser).
 - **Nouvelle phase de combat** : tout est remis à neuf (updates retirées, JDC, Dura, surchauffes, objectifs…) **sauf l'armure et la vitalité** (on se soigne en phase scénaristique).
@@ -104,9 +94,9 @@ Application web (HTML, CSS, JavaScript) pour créer et suivre les personnages d'
   - **DMG** s'ajoute seulement aux dégâts normaux et environnementaux.
 - **Updates** (`update.json`, 4 catégories : bénéfique, incapacitant, malicieux, mobilité) : réappliquée = compteur remis au départ, pas d'empilement.
 - **Actions mineures** (`action-mineure.json`) : Consolidation, État défensif (2), Démolition, Lutte offensive, Provocation, Focus, Sprint, Accélération (2), Changement de protocole, consommable, arme de ceinture ; plus l'action mineure de la (des) branche(s) la plus haute. Celles **contre un ennemi** peuvent rater : elles coûtent quand même l'action.
-- **Actions rapides** (une fois par combat, branche la plus haute, condition d'activation) : Interruption (Force), Déflexion (Dex), Riposte (Préc), Surperception (Logique), Barrière (Rob), Vigueur (Vit), Hypervitesse (Vitesse). Détails dans `HISTORIQUE.md`.
-- **La lutte** (notée en jouant, pas codée) : gagner une lutte de plus de 10 = lutte **maintenue** : la cible ne peut plus se déplacer ni Éviter, jusqu'au début du tour (de qui ? à préciser), et doit dépenser une action mineure pour se libérer (jet ? à préciser). Option 2 : le lutteur dépense une mineure pour se déplacer avec la cible (avec ses PM ? à préciser). Attendre les autres options.
-- **Équipement** : 1 arme + 1 accessoire choisis au début du combat, impossibles à changer pendant. Consommables : 1 mineure chacun (Backup premium : 2). **Backup** 10 % / **Backup +** 20 % / **Backup premium** 30 % de l'armure totale, 3 charges (à l'activation, puis aux 2 tours actifs suivants). **Trousse d'urgence** : 5 vitalité + `Math.ceil(niveau de combat / 2)`. Armes de ceinture : 1 mineure, quantité maximale par combat. L'inventaire se gère sur la future fiche scénaristique.
+- **Actions rapides** (une fois par combat, branche la plus haute, condition d'activation) : Interruption (Force), Déflexion (Dex), Riposte (Préc), Surperception (Logique), Barrière (Rob), Vigueur (Vit), Hypervitesse (Vitesse). Détails dans `HISTORIQUE.md`. **Interruption, Déflexion, Riposte, Hypervitesse** et les activations de Surperception et Riposte se jouent **sur la table** (l'application note seulement « Utilisée »).
+- **La lutte** : une fois la lutte réussie, le lutteur peut faire **seulement 2 choses** : 1) **déplacer** le personnage lutté, 2) **maintenir** la lutte (10 décembre 2026). Gagner une lutte de plus de 10 = lutte maintenue : la cible ne peut plus se déplacer ni Éviter, et doit dépenser une action mineure pour se libérer.
+- **Équipement** : 1 arme + 1 accessoire choisis au début du combat, impossibles à changer pendant. **Consommables : on peut apporter toutes les sortes**, par phase : **Backup 5**, **Backup + 3**, **Backup premium 1**, **Trousse d'urgence 3** ; 1 mineure chacun (Backup premium : 2). Backup 10 % / Backup + 20 % / Backup premium 30 % de l'armure totale, 3 charges (à l'activation, puis aux 2 tours actifs suivants). Trousse d'urgence : 5 vitalité + `Math.ceil(niveau de combat / 2)`. Armes de ceinture : 1 mineure, quantité maximale par combat. **Pas d'autres armes, armes de ceinture ni accessoires pour l'instant.**
 
 ### Phase scénaristique (pour plus tard)
 - Jet d'interaction 1d20 : le DM choisit la branche et l'**optique** (Ridicule 1–10, Facile 11–20, Simple 21–30, Manœuvre 31–40, Complexe 41–50, Exigeant 51–60, Difficile 61–70, Intense 71–80, Épique 81–90, Irréel 91+). Chiffre à faire = 10, +2 par palier d'optique au-dessus du palier de l'ADN, −2 par palier en dessous. Réussi = une **charge de succès** (3 par branche → +3 × ADN à l'expérience scénaristique).
@@ -115,11 +105,8 @@ Application web (HTML, CSS, JavaScript) pour créer et suivre les personnages d'
 
 ## Questions en attente
 
-- **Protocoles entrés par Claude (10 décembre 2026)** : familles Gladiateur (Chevalier Mécanique, Mirmillon), Jäger (Pisteur, Trappeur, Cavalier Sauvage), Sismique (Séismancien) dans `protocole.json` + 5 sortes dans `sorte-arme.json`. À recevoir : pages de Damoclès, Cristallin, Forestier, description de la famille Sismique, **difficultés** (toutes à `null`). À trancher : type de dégât du Pisteur (change selon la flèche, mis à `"normal"`), branche du Cavalier Sauvage (rouge + orange, mis à Force), objectif de Jägermeister (escouade entière, `null`), sorte « Lance ou Gantelet de Combat » (un seul `id` pour l'instant), type du 1D4 de Bienvenue sur Gomotun (mis environnemental), Tranche Balançoire (seulement l'instance 1 dans `des`).
-
+- **Protocoles entrés par Claude** (Gladiateur, Jäger, Sismique) : à recevoir : pages de Damoclès, Cristallin, Forestier, description de la famille Sismique. **Pas besoin** : les difficultés, le type du Pisteur (aucun personnage ne l'a). Choix laissés à Claude (gardés) : Cavalier Sauvage en Force, Jägermeister sans objectif, « Lance ou Gantelet de Combat » = une sorte, Bienvenue sur Gomotun environnemental.
 - Le serveur : PocketBase ou autre ? (décision de l'ami)
-- Armes de ceinture : la vraie liste (nom, dés, type, quantité par combat).
-- La lutte : les autres options et les « à préciser ».
-- Activations de Surperception, Vigueur, Riposte.
+- La lutte : coût en actions mineures de « Déplacer » et « Maintenir » (mis à 1 mineure chacun par Claude, à confirmer).
 - Lignées des Pseumalions et leurs 3 identités ; bonus des dieux du Diem ; descriptions des races.
 - Le logo en PNG transparent, la bannière, le manuel en PDF. Les images doivent appartenir au jeu avant toute vente.
