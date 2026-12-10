@@ -78,6 +78,7 @@ const choixConsommable = document.getElementById("choix-consommable");
 const descriptionConsommable = document.getElementById(
   "description-consommable",
 );
+const boutonCommencer = document.getElementById("bouton-commencer");
 const zoneProtocole = document.getElementById("zone-protocole");
 const choixProtocole = document.getElementById("choix-protocole");
 // L'étendue du personnage (remplie quand on lit sa taille)
@@ -938,8 +939,6 @@ function commencerTour() {
     terminerTour();
   }
 
-  // Le combat est commencé : la préparation est bloquée jusqu'à la prochaine phase
-  etat.combatCommence = true;
   let texte = "Début du tour";
 
   // 1. La Régénération, dans la vitalité (pas si le personnage est mort)
@@ -1569,7 +1568,11 @@ function afficherTour() {
     return;
   }
 
-  if (etat.tourEnCours) {
+  // Pas de tour avant d'avoir commencé le combat (la préparation d'abord)
+  boutonTour.disabled = etat.combatCommence === false;
+  if (etat.combatCommence === false) {
+    boutonTour.textContent = "Commencer le combat d'abord";
+  } else if (etat.tourEnCours) {
     boutonTour.textContent = "Terminer le tour";
   } else {
     boutonTour.textContent = "Début du tour";
@@ -2953,6 +2956,14 @@ function afficherEquipement() {
   choixCeinture.disabled = etat.combatCommence;
   choixProtocole.disabled = etat.combatCommence;
 
+  // Le bouton « Commencer le combat » : une seule fois par phase
+  boutonCommencer.disabled = etat.combatCommence;
+  if (etat.combatCommence) {
+    boutonCommencer.textContent = "Combat commencé";
+  } else {
+    boutonCommencer.textContent = "Commencer le combat";
+  }
+
   // Le consommable choisi : sa description, son montant, son coût
   choixConsommable.value = etat.equipement.consommable || "";
   const consommable = trouverParId(consommables, etat.equipement.consommable);
@@ -2988,7 +2999,37 @@ function afficherEquipement() {
 
 // Le joueur change son arme ou son accessoire
 function choisirEquipement() {
-  // "" (l'option « Aucune ») → null
+  // "" (l'option « Aucune ») → nullchoixProtocole.addEventListener("change", choisirProtocole);
+
+  // Le joueur a fini sa préparation : le combat commence, l'équipement est bloqué
+  function commencerCombat() {
+    etat.combatCommence = true;
+
+    // Le journal garde ce qui a été choisi (ex. « Dayser de suspension, Collier vorace »)
+    const choisis = [];
+    const protocole = trouverParId(protocolesPersonnage, protocoleActifId());
+    const objets = [
+      protocole,
+      trouverParId(armes, etat.equipement.arme),
+      trouverParId(accessoires, etat.equipement.accessoire),
+      trouverParId(ceintures, etat.equipement.ceinture),
+    ];
+    for (const objet of objets) {
+      if (objet !== null) {
+        choisis.push(objet.nom);
+      }
+    }
+    let texte = "Début du combat";
+    if (choisis.length > 0) {
+      texte = texte + " : " + choisis.join(", ");
+    }
+    ajouterAuJournal("debutCombat", 0, texte + ".");
+
+    enregistrerEtat();
+    afficherEtat();
+  }
+
+  boutonCommencer.addEventListener("click", commencerCombat);
   etat.equipement.arme = choixArme.value || null;
   etat.equipement.accessoire = choixAccessoire.value || null;
   // Les bonus changent : on recalcule tout (et on enregistre)
