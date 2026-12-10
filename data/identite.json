@@ -44,6 +44,61 @@
     "charges": { "nombre": 1, "par": "tourCombat" }
   },
   {
+    "id": "adaptation",
+    "nom": "Adaptation",
+    "type": "combat",
+    "description": "Le personnage gagne +1 aux jets défensifs lorsqu'il est ciblé consécutivement par la même cible ennemie. Dès que la cible sélectionne une autre cible, Adaptation perd les bonus accumulés.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": null
+  },
+  {
+    "id": "contre-puissance",
+    "nom": "Contre-Puissance",
+    "type": "combat",
+    "description": "Lors de la contre-attaque, la compétence utilisée n'est pas affectée par la surchauffe.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": null
+  },
+  {
+    "id": "borne-de-combat",
+    "nom": "Borné de Combat",
+    "type": "combat",
+    "description": "Répare l'armure du personnage de son modificateur de Robustesse au début de son tour actif.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": null
+  },
+  {
+    "id": "explosif",
+    "nom": "Explosif",
+    "type": "combat",
+    "description": "Augmente de 1 le rayon d'une compétence de zone sélectionnée au début de la phase de combat.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": null
+  },
+  {
+    "id": "vampire",
+    "nom": "Vampire",
+    "type": "combat",
+    "description": "Vole la prochaine régénération des cibles touchées par une compétence offensive du personnage. La régénération volée sera appliquée à la prochaine instance de celle du personnage avant de retourner aux cibles affectées.",
+    "reserveeA": [],
+    "bonusAdn": {},
+    "bonusValeurs": {},
+    "bonusDegats": {},
+    "charges": null
+  },
+  {
     "id": "test-combat-b",
     "nom": "Test combat B",
     "type": "combat",
